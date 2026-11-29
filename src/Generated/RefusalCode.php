@@ -240,6 +240,7 @@ enum RefusalCode: string
     case Unreasonable = 'WIRE-6';
     case AlreadyFills = 'WIRE-7';
     case VpnDeclined = 'WIRE-8';
+    case MediaShared = 'WIRE-9';
     case NotASearch = 'WISH-1';
     case NotAPlace = 'WISH-2';
     case NotAskable = 'WISH-3';

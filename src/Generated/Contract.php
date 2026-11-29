@@ -21,5 +21,5 @@ final class Contract
     /**
      * The lemonfiber revision the artefact was vendored from.
      */
-    public const string SOURCE = 'c65ec163acfb28e978836e17d490c204237fd50b';
+    public const string SOURCE = '36f0eda3a29771eaf7bddc4c1d44d7c737005a9a';
 }
