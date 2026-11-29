@@ -1,7 +1,7 @@
 {
     "format": 1,
-    "commit": "674d6cfdf920d4e8bdb4da8b6d3c340d9b020c7b",
-    "time": "2026-11-28T17:12:27Z",
+    "commit": "14da4a1c437b3d676bf2d53be3e2a2e393d16e45",
+    "time": "2026-11-29T17:23:08Z",
     "verdict": "passed",
     "score": 100.0,
     "trees": [
@@ -93,7 +93,6 @@
         {
             "path": "src/ActionRequest.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
@@ -111,7 +110,6 @@
         {
             "path": "src/Base64Url.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
@@ -123,31 +121,26 @@
         {
             "path": "src/Client.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
             "path": "src/Contract/Api.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
             "path": "src/DeviceAttestation.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
             "path": "src/Envelope/EnvelopeReader.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
             "path": "src/Envelope/Payload.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         }
     ]
