@@ -1,7 +1,7 @@
 {
     "format": 1,
-    "commit": "82686a6804b9446b741bef3114ae9919f388bb14",
-    "time": "2026-11-30T03:13:22Z",
+    "commit": "721e38e92c3c6f376a8db2f13d9d42804a0f2751",
+    "time": "2026-11-30T12:25:32Z",
     "verdict": "passed",
     "score": 100.0,
     "trees": [
@@ -99,13 +99,11 @@
         {
             "path": "src/Admission.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
             "path": "src/Admitted.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
@@ -117,7 +115,6 @@
         {
             "path": "src/BundleFile.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
