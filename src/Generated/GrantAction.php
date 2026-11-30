@@ -22,7 +22,7 @@ final class GrantAction extends ActionRequest
 
     /**
      * @param  string|null  $name  Who an action addressed to somebody in the household is for, as they sign in.
-     * @param  string|null  $device  The id a player keeps for the device it plays on, which a grant opens a session for.
+     * @param  string|null  $device  The id a player keeps for the device it plays on, which a grant, a browser's play and a channel opened for a browser open a session for.
      */
     public function __construct(
         public readonly ?string $name = null,
