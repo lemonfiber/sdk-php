@@ -189,6 +189,7 @@ final class RefusalDescription
             RefusalCode::NotALineCount => 'Raised where how many log lines to begin with is not a number within the ceiling.',
             RefusalCode::NotAChoice => 'Raised where a parameter that takes a yes or a no is neither true nor false.',
             RefusalCode::MemberAndDefaults => 'Raised where a household read named a member and asked for the household\'s defaults as well.',
+            RefusalCode::NoReleaseToExplain => 'Raised where a release\'s score was asked about without both the release and the media type that scores it, or with a media type that is neither tv nor movies.',
             RefusalCode::Cannot => 'The flag cannot be honoured by this command, and never will be.',
             RefusalCode::NotYet => 'The flag is not honoured by this command yet.',
             RefusalCode::RemovalMoved => 'Said where the offer answered is not the one a reading of the removal makes now.',

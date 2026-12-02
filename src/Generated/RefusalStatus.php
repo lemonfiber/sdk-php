@@ -189,6 +189,7 @@ final class RefusalStatus
             RefusalCode::NotALineCount => 400,
             RefusalCode::NotAChoice => 400,
             RefusalCode::MemberAndDefaults => 400,
+            RefusalCode::NoReleaseToExplain => 400,
             RefusalCode::Cannot => 400,
             RefusalCode::NotYet => 400,
             RefusalCode::RemovalMoved => 400,
