@@ -19,13 +19,19 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-import-type MusicChoice from Shapes
  * @phpstan-import-type Proof from Shapes
  * @phpstan-import-type StackEdit from Shapes
+ * @phpstan-type FormatContribution array{format: string, score: int}
+ * @phpstan-type LimitChange array{from: int, limit: ProfileLimit, profile: string, to: int}
  * @phpstan-type PresetChoice array{means: string, needs_transcoding_here: bool, preset: string, resolution: string, scope: string, size_per_hour: string, transcoding: string}
+ * @phpstan-type ProfileLimit 'minimum'|'cutoff'
  * @phpstan-type QualityOffered array{formats: list<string>, media_types: list<string>, presets: list<string>}
- * @phpstan-type QualityReport array{changes?: string|null, choices: list<PresetChoice>, customised: bool, disposition: Disposition, music?: MusicChoice|null, offered: QualityOffered, overwritten?: StackEdit|null, rehearsed: bool, sync?: list<QualitySync>}
- * @phpstan-type QualitySync array{curator: string, diff: SyncDiff, differences: list<string>, media_type: string, proof: Proof, state: SyncState}
+ * @phpstan-type QualityReport array{changes?: string|null, choices: list<PresetChoice>, customised: bool, disposition: Disposition, explained?: ScoreExplained|null, music?: MusicChoice|null, offered: QualityOffered, overwritten?: StackEdit|null, rehearsed: bool, sync?: list<QualitySync>}
+ * @phpstan-type QualitySync array{applied?: SyncApplied|null, curator: string, diff: SyncDiff, differences: list<string>, media_type: string, proof: Proof, state: SyncState}
  * @phpstan-type ScoreChange array{format: string, from?: int|null, profile: string, to: int}
- * @phpstan-type SyncDiff array{formats_created: list<string>, formats_removed: list<string>, profiles_created: list<string>, scores_changed: list<ScoreChange>}
- * @phpstan-type SyncState 'unconfigured'|'in-sync'|'drift'|'previewed'|'waiting'|'failed'|'conflict'|'source-unavailable'
+ * @phpstan-type ScoreExplained array{curator?: string|null, cutoff?: int|null, formats: list<FormatContribution>, media_type: string, minimum?: int|null, profile?: string|null, release: string, standing: ScoreStanding, total: int, why?: string|null}
+ * @phpstan-type ScoreStanding 'below-minimum'|'taken'|'at-cutoff'|'unprofiled'|'unknown'
+ * @phpstan-type SyncApplied array{outcome: 'written'}|array{outcome: 'rehearsed'}|array{outcome: 'unchanged'}|array{outcome: 'kept', path: string}|array{outcome: 'refused', why: string}
+ * @phpstan-type SyncDiff array{formats_created: list<string>, formats_removed: list<string>, limits_changed?: list<LimitChange>, profiles_created: list<string>, scores_changed: list<ScoreChange>}
+ * @phpstan-type SyncState 'unconfigured'|'in-sync'|'drift'|'previewed'|'waiting'|'failed'|'unreached'|'conflict'|'source-unavailable'
  * @phpstan-type Data QualityReport
  */
 final class QualityEnvelope

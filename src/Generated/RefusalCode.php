@@ -190,6 +190,7 @@ enum RefusalCode: string
     case NotALineCount = 'READ-14';
     case NotAChoice = 'READ-15';
     case MemberAndDefaults = 'READ-16';
+    case NoReleaseToExplain = 'READ-17';
     case Cannot = 'REHEARSE-1';
     case NotYet = 'REHEARSE-2';
     case RemovalMoved = 'REMOVE-7';
