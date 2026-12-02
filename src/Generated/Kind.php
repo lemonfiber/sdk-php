@@ -21,6 +21,7 @@ enum Kind: string
     case Askable = 'askable';
     case AskableKinds = 'askable-kinds';
     case Asked = 'asked';
+    case Automations = 'automations';
     case Backup = 'backup';
     case Bandwidth = 'bandwidth';
     case Beside = 'beside';
