@@ -13,7 +13,7 @@ use Lemonfiber\Sdk\ActionRequest;
 /**
  * The `up` action, as the contract lists it.
  *
- * `offer` carries the operator's yes to what it would cost.
+ * `offer`, `approved` carry the operator's yes to what it would cost.
  */
 final class UpAction extends ActionRequest
 {
@@ -26,11 +26,13 @@ final class UpAction extends ActionRequest
      * @param  list<string>  $forms  The forms to act on.
      * @param  list<string>  $services  The services to act on, leaving the rest of the form alone.
      * @param  string|null  $offer  Carries the operator's yes. What was read before answering — the offer a repair's yes was read in, the listing a restore's was, what a replacement would stop — as it named itself.
+     * @param  list<string>  $approved  Carries the operator's yes. Every value a recipe would carry elsewhere that is approved, as `value@destination`, every privileged shape, as `shape@service`, and every credential granted to a plugin, as `setting@plugin`, exactly as the reading lists them.
      */
     public function __construct(
         public readonly array $forms = [],
         public readonly array $services = [],
         public readonly ?string $offer = null,
+        public readonly array $approved = [],
     ) {}
 
     public function action(): string
@@ -43,7 +45,7 @@ final class UpAction extends ActionRequest
      */
     public function consent(): array
     {
-        return ['offer'];
+        return ['offer', 'approved'];
     }
 
     /**
@@ -63,6 +65,7 @@ final class UpAction extends ActionRequest
             'forms' => $this->forms,
             'services' => $this->services,
             'offer' => $this->offer,
+            'approved' => $this->approved,
         ];
     }
 }

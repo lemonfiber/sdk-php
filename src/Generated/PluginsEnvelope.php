@@ -22,6 +22,8 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-import-type PluginConstraint from Shapes
  * @phpstan-import-type PluginEvidence from Shapes
  * @phpstan-import-type PluginGrant from Shapes
+ * @phpstan-import-type PluginShape from Shapes
+ * @phpstan-import-type PluginTaking from Shapes
  * @phpstan-import-type PluginVerdict from Shapes
  * @phpstan-import-type StackMoveTaken from Shapes
  * @phpstan-import-type StepCame from Shapes
@@ -67,7 +69,6 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-type PluginRun array{args: list<string>, timeout_s?: int|null}
  * @phpstan-type PluginRunProof array{expect: Expect, proof: string, run: PluginRun, service: string, title: string, why: string}
  * @phpstan-type PluginSecret array{captured?: bool, for?: string|null, id: string, lapses_s?: int|null, minted?: bool, needed_to_start?: bool, needs?: array<string, list<ServiceConstant>>, of: string, was?: string|null, why: string}
- * @phpstan-type PluginShape 'egress-guard'|'render'
  * @phpstan-type PluginSharing array{adapter: string, at: string, upstream: string}
  * @phpstan-type PluginSource array{from: string, plugin: string, standing: PluginSourceStanding}
  * @phpstan-type PluginSourceStanding array{standing: 'reachable'}|array{standing: 'unreachable', why: string}|array{standing: 'unasked', why: string}
@@ -76,7 +77,6 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-type PluginStopped array{recipe: string, step: string, title: string}
  * @phpstan-type PluginStopping array{host: string, said?: string|null, steps?: list<PluginStopped>}
  * @phpstan-type PluginSubstituted array{capability: string, plugin: string, service: string}
- * @phpstan-type PluginTaking array{approval: string, devices: list<string>, grants: list<string>, grouped: bool, service: string, shape: PluginShape}
  * @phpstan-type PluginUnfilled array{capability: string, filled_by: string}
  * @phpstan-type PluginUpdate array{from: string, install: PluginInstall, interrupts: list<string>, plugin: string, reshipped: list<PluginReshipped>, restored?: PluginRestored|null, stopped?: string|null, to: string, went_back: UndoReversal}
  * @phpstan-type PluginVerification array{broke: list<PluginChangedCheck>, unsettled: list<PluginChangedCheck>}
