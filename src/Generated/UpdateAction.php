@@ -13,7 +13,7 @@ use Lemonfiber\Sdk\ActionRequest;
 /**
  * The `update` action, as the contract lists it.
  *
- * `offer`, `confirm` carry the operator's yes to what it would cost.
+ * `offer`, `confirm`, `approved` carry the operator's yes to what it would cost.
  */
 final class UpdateAction extends ActionRequest
 {
@@ -27,12 +27,14 @@ final class UpdateAction extends ActionRequest
      * @param  string|null  $service  The one service to act on instead of the whole stack.
      * @param  string|null  $offer  Carries the operator's yes. What was read before answering — the offer a repair's yes was read in, the listing a restore's was, what a replacement would stop — as it named itself.
      * @param  bool  $confirm  Carries the operator's yes. Whether a cost the action would incur was agreed to in advance.
+     * @param  list<string>  $approved  Carries the operator's yes. Every value a recipe would carry elsewhere that is approved, as `value@destination`, every privileged shape, as `shape@service`, and every credential granted to a plugin, as `setting@plugin`, exactly as the reading lists them.
      */
     public function __construct(
         public readonly bool $wait = false,
         public readonly ?string $service = null,
         public readonly ?string $offer = null,
         public readonly bool $confirm = false,
+        public readonly array $approved = [],
     ) {}
 
     public function action(): string
@@ -45,7 +47,7 @@ final class UpdateAction extends ActionRequest
      */
     public function consent(): array
     {
-        return ['offer', 'confirm'];
+        return ['offer', 'confirm', 'approved'];
     }
 
     /**
@@ -66,6 +68,7 @@ final class UpdateAction extends ActionRequest
             'service' => $this->service,
             'offer' => $this->offer,
             'confirm' => $this->confirm,
+            'approved' => $this->approved,
         ];
     }
 }

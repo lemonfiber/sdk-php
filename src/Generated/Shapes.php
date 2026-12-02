@@ -57,7 +57,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type MemberRequest array{also_asked?: list<string>, arrived?: Instant|null, asked?: Instant|null, estimate?: Estimate|null, id: string, kind?: TitleKind|null, media?: string|null, refused?: Refused|null, shelf_id?: string|null, state?: RequestState|null, title?: string|null, unit?: TitleUnit|null, waiting_days?: int|null, year?: int|null}
  * @phpstan-type MemberStanding 'invited'|'expired'|'declined'|'active'|'suspended'
  * @phpstan-type Moment 'onset'|'resolved'
- * @phpstan-type MoveOffered array{configured_by?: string|null, plugin: string, service: string}
+ * @phpstan-type MoveOffered array{approvals?: list<string>, configured_by?: string|null, plugin: string, service: string, taking?: list<PluginTaking>}
  * @phpstan-type MovedReport array{from: int, service: string, to: int}
  * @phpstan-type MusicChoice array{format: string, means: string, note: string, scope: string, size_per_hour: string, targets: string}
  * @phpstan-type MusicUnit 'album'|'artist'
@@ -72,6 +72,8 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type PluginEvidence 'recordings'|'service'
  * @phpstan-type PluginFailingAsDeclared array{constraint: PluginConstraint, fixture: string, held: string, place?: string|null, reason: string}
  * @phpstan-type PluginGrant array{at?: Instant|null, credential: string, for: string, of: string}
+ * @phpstan-type PluginShape 'egress-guard'|'render'
+ * @phpstan-type PluginTaking array{approval: string, devices: list<string>, grants: list<string>, grouped: bool, service: string, shape: PluginShape}
  * @phpstan-type PluginVerdict array{outcome: 'passed'}|array{faults: list<string>, outcome: 'failed'}|array{outcome: 'unproven', why: string}|array{declared: list<PluginFailingAsDeclared>, outcome: 'failing-as-declared'}|array{outcome: 'open', why: string}
  * @phpstan-type Policy 'trusted'|'within-a-limit'|'everything-waits'
  * @phpstan-type Problem array{cause?: mixed, code: Code, detail?: string|null, meaning: string, remedies: list<Remedy>, retry_after?: int|null, severity: ProblemSeverity, state: ProblemState, steps?: list<ProblemStep>, summary: string}
@@ -121,7 +123,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type Unrated 'held-back'|'let-through'
  * @phpstan-type UnsupportedReport array{because: string, what: string}
  * @phpstan-type Unvetted array{overlay: string, services: list<string>}
- * @phpstan-type UpInstallOffered array{offer?: string|null, plugin: string, why?: string|null}
+ * @phpstan-type UpInstallOffered array{approvals?: list<string>, offer?: string|null, plugin: string, taking?: list<PluginTaking>, why?: string|null}
  * @phpstan-type Validation array{observed: string, outcome: 'valid'}|array{detail: string, outcome: 'rejected'}|array{detail: string, outcome: 'unreachable'}|array{detail: string, outcome: 'degraded'}
  * @phpstan-type ValueOrigin array{origin: 'bundled'}|array{origin: 'operator'}|array{named: string, origin: 'plugin'}|array{origin: 'unknown', why: string}|array{named: string, origin: 'overridden', replaced: mixed}|array{named: string, origin: 'orphaned'}
  * @phpstan-type ValueReplaced array{from: mixed, value?: string|null, withheld: bool}
