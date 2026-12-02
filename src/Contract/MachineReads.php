@@ -422,6 +422,16 @@ interface MachineReads
     public const string COPYING_ENDPOINT = '/api/copying';
 
     /**
+     * The endpoint answering with each automation the stack runs, as the `automations`
+     * envelope ({@see \Lemonfiber\Sdk\Generated\AutomationsEnvelope}): its kind, the service
+     * id it runs under, and its proof: whether it is working, unproven or unknown, when it last
+     * ran, what it ran against and why it is not working. It is answered to the operator and
+     * to a `read` or `act` key, and refused to a member, a key scoped to one and a client that
+     * proves no credential. It takes nothing.
+     */
+    public const string AUTOMATIONS_ENDPOINT = '/api/automations';
+
+    /**
      * The endpoint answering with what the download queue holds, as the `queue` envelope
      * ({@see \Lemonfiber\Sdk\Generated\QueueEnvelope}): whether healing acts, the strikes and
      * grace window in force, every unhealthy download with its curator, release, classification
