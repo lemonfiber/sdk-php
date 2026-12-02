@@ -80,6 +80,8 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type ProblemSeverity 'advisory'|'warning'|'error'|'critical'
  * @phpstan-type ProblemState 'actionable'|'guided'|'remediable'|'unknown'|'suppressed'
  * @phpstan-type ProblemStep array{came: StepCame, landed: bool, recipe: string, step: string}
+ * @phpstan-type Proof array{against: string, checked?: int|null, state: ProofState, why?: string|null}
+ * @phpstan-type ProofState 'working'|'unproven'|'unknown'
  * @phpstan-type Protocols array{torrent: bool, usenet: bool}
  * @phpstan-type Pulling 'fetching'|'stopped'
  * @phpstan-type Rated array{allows: list<string>, fell_back: bool, holds_back: list<string>}

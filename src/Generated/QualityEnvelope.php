@@ -17,10 +17,9 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  *
  * @phpstan-import-type Disposition from Shapes
  * @phpstan-import-type MusicChoice from Shapes
+ * @phpstan-import-type Proof from Shapes
  * @phpstan-import-type StackEdit from Shapes
  * @phpstan-type PresetChoice array{means: string, needs_transcoding_here: bool, preset: string, resolution: string, scope: string, size_per_hour: string, transcoding: string}
- * @phpstan-type Proof array{against: string, checked?: int|null, state: ProofState, why?: string|null}
- * @phpstan-type ProofState 'working'|'unproven'|'unknown'
  * @phpstan-type QualityOffered array{formats: list<string>, media_types: list<string>, presets: list<string>}
  * @phpstan-type QualityReport array{changes?: string|null, choices: list<PresetChoice>, customised: bool, disposition: Disposition, music?: MusicChoice|null, offered: QualityOffered, overwritten?: StackEdit|null, rehearsed: bool, sync?: list<QualitySync>}
  * @phpstan-type QualitySync array{curator: string, diff: SyncDiff, differences: list<string>, media_type: string, proof: Proof, state: SyncState}
