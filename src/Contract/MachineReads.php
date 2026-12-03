@@ -432,6 +432,16 @@ interface MachineReads
     public const string AUTOMATIONS_ENDPOINT = '/api/automations';
 
     /**
+     * The endpoint answering with the subtitle finder, as the `subtitles` envelope
+     * ({@see \Lemonfiber\Sdk\Generated\SubtitlesEnvelope}): where it stands, the language
+     * profile, each provider with its state and whether it is in use, each item missing a
+     * wanted language, and the proof of its wiring. It is answered to the operator and to a
+     * `read` or `act` key, and refused to a member, a key scoped to one and a client that
+     * proves no credential. It takes nothing.
+     */
+    public const string SUBTITLES_ENDPOINT = '/api/subtitles';
+
+    /**
      * The endpoint answering with what the download queue holds, as the `queue` envelope
      * ({@see \Lemonfiber\Sdk\Generated\QueueEnvelope}): whether healing acts, the strikes and
      * grace window in force, every unhealthy download with its curator, release, classification

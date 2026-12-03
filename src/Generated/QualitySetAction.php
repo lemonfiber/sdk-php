@@ -24,7 +24,7 @@ final class QualitySetAction extends ActionRequest
 
     /**
      * @param  string|null  $preset  The quality preset, or the music format, as it is written.
-     * @param  string|null  $mediaType  The media type a quality choice applies to.
+     * @param  string|null  $mediaType  The media type a quality choice applies to, or the one item a subtitle fetch is for is filed as.
      * @param  bool  $confirm  Carries the operator's yes. Whether a cost the action would incur was agreed to in advance.
      */
     public function __construct(
