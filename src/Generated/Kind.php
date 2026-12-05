@@ -116,6 +116,7 @@ enum Kind: string
     case Stored = 'stored';
     case Stuck = 'stuck';
     case Substitution = 'substitution';
+    case SubtitleFlag = 'subtitle-flag';
     case Subtitles = 'subtitles';
     case Title = 'title';
     case Trace = 'trace';

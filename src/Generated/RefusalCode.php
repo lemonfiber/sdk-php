@@ -109,6 +109,8 @@ enum RefusalCode: string
     case NoLiveTv = 'PLAY-10';
     case NotTheirStream = 'PLAY-11';
     case NotTheirPass = 'PLAY-12';
+    case NotALanguage = 'PLAY-20';
+    case Unflagged = 'PLAY-21';
     case Unreadable = 'PLUGIN-2';
     case Refused = 'PLUGIN-3';
     case Unrecorded = 'PLUGIN-4';

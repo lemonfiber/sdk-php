@@ -22,7 +22,7 @@ final class PlayAction extends ActionRequest
 
     /**
      * @param  string|null  $device  The id a player keeps for the device it plays on, which a grant, a browser's play and a channel opened for a browser open a session for.
-     * @param  string|null  $id  The thing an action is about, by its id: the title or episode a player's progress is on, by the identifier the shelf lists it under, the title a member asks for, by the identifier their search listed it under, or the wake a phone confirms.
+     * @param  string|null  $id  The thing an action is about, by its id: the title or episode a player's progress is on or a subtitle is flagged on, by the identifier the shelf lists it under, the title a member asks for, by the identifier their search listed it under, or the wake a phone confirms.
      * @param  string|null  $pass  The pass a browser holds, handed back for a new one around the same session.
      */
     public function __construct(

@@ -108,6 +108,8 @@ final class RefusalStatus
             RefusalCode::NoLiveTv => 404,
             RefusalCode::NotTheirStream => 404,
             RefusalCode::NotTheirPass => 403,
+            RefusalCode::NotALanguage => 400,
+            RefusalCode::Unflagged => 409,
             RefusalCode::Unreadable => 404,
             RefusalCode::Refused => 400,
             RefusalCode::Unrecorded => 500,
