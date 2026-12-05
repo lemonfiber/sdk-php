@@ -108,6 +108,8 @@ final class RefusalDescription
             RefusalCode::NoLiveTv => 'Said where the member\'s own account may not watch live TV, or the server has none.',
             RefusalCode::NotTheirStream => 'Said where the live stream named is not one the core opened for this member.',
             RefusalCode::NotTheirPass => 'Said where the pass handed back does not open for this member and title.',
+            RefusalCode::NotALanguage => 'Said where a member names a subtitle\'s language by something that is not an ISO 639-1 code.',
+            RefusalCode::Unflagged => 'Said where a member\'s flag of a subtitle cannot be acted on.',
             RefusalCode::Unreadable => 'The source names no plugin this build can read.',
             RefusalCode::Refused => 'The manifest is read and this build refuses what it declares.',
             RefusalCode::Unrecorded => 'The record of what is installed cannot be read.',
