@@ -442,6 +442,16 @@ interface MachineReads
     public const string SUBTITLES_ENDPOINT = '/api/subtitles';
 
     /**
+     * The endpoint answering with the household's subtitle languages, as the
+     * `subtitle-languages` envelope ({@see \Lemonfiber\Sdk\Generated\SubtitleLanguagesEnvelope}):
+     * each by its English name, in the household's order of preference, and none where none is
+     * set. It names no code, setting, provider or finder state. It is answered to the operator,
+     * a member, a key scoped to a member and a `read` or `act` key, and refused to a client that
+     * proves no credential. It takes nothing.
+     */
+    public const string SUBTITLE_LANGUAGES_ENDPOINT = '/api/subtitles/languages';
+
+    /**
      * The endpoint answering with what the download queue holds, as the `queue` envelope
      * ({@see \Lemonfiber\Sdk\Generated\QueueEnvelope}): whether healing acts, the strikes and
      * grace window in force, every unhealthy download with its curator, release, classification
