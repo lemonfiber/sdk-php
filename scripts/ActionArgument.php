@@ -42,14 +42,13 @@ use UnexpectedValueException;
  */
 final readonly class ActionArgument
 {
+    /** Each JSON type this writes, to the PHP type it is written as. */
+    public const array SCALARS = ['string' => 'string', 'boolean' => 'bool', 'integer' => 'int', 'number' => 'float'];
     /** The keywords an argument's schema may hold; any other is a constraint this cannot write. */
     private const array UNDERSTOOD = ['type', 'items', 'additionalProperties', 'default', 'description', 'title', 'format', 'minimum', 'maximum'];
 
-    /** What one item of a list a parameter takes may say of itself: one plain type, with its format and bounds. */
+    /** What one item of a list a parameter takes may say of itself where it is one plain type: its format and bounds. */
     private const array AN_ITEM_HOLDS = ['type', 'format', 'minimum', 'maximum'];
-
-    /** Each JSON type this writes, to the PHP type it is written as. */
-    private const array SCALARS = ['string' => 'string', 'boolean' => 'bool', 'integer' => 'int', 'number' => 'float'];
 
     private const string ARRAY = 'array';
 
@@ -160,7 +159,7 @@ final readonly class ActionArgument
         $values = $schema['additionalProperties'] ?? null;
 
         return match ($base) {
-            self::ARRAY => sprintf('list<%s>', $this->docType($this->itemType($items), is_array($items) ? $items : [])),
+            self::ARRAY => sprintf('list<%s>', new ActionRecord()->shapeOf($items) ?? $this->docType($this->itemType($items), is_array($items) ? $items : [])),
             self::OBJECT => sprintf('array<string, %s>', $this->docType($this->valueType($values), is_array($values) ? $values : [])),
             default => $this->scalarType($base, $schema),
         };
@@ -220,7 +219,7 @@ final readonly class ActionArgument
     {
         $fits = match (true) {
             $default === null => $nullable,
-            $base === self::ARRAY => is_array($default) && array_is_list($default) && $this->allOf($default, $this->itemType($schema['items'] ?? null)),
+            $base === self::ARRAY => is_array($default) && array_is_list($default) && ($default === [] || (new ActionRecord()->shapeOf($schema['items'] ?? null) === null && $this->allOf($default, $this->itemType($schema['items'] ?? null)))),
             $base === self::OBJECT => is_array($default) && $this->keyedByName($default) && $this->allOf($default, $this->valueType($schema['additionalProperties'] ?? null)),
             default => $this->isOf($default, $base),
         };

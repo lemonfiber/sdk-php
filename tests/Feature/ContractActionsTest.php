@@ -75,6 +75,17 @@ function aList(): array
     return ['default' => [], 'description' => 'The forms to act on.', 'items' => ['type' => 'string'], 'type' => 'array'];
 }
 
+/**
+ * An object of the string fields named, each of them required.
+ *
+ * @param  list<string>  $fields
+ * @return array<string, mixed>
+ */
+function aRecord(array $fields): array
+{
+    return ['type' => 'object', 'properties' => array_fill_keys($fields, ['type' => 'string']), 'required' => $fields];
+}
+
 it('writes a class per action, taking each argument by name with its type and default', function (): void {
     $tree = ContractTree::withFile(json_encode(contractActing([
         'stop-seeding' => anAction('stop-seeding', [
@@ -199,6 +210,18 @@ it('refuses a list of actions it cannot write as classes, names what is wrong, a
     'a map whose default holds another type' => [['set' => anAction('set', [['name' => 'values', 'type' => ['additionalProperties' => ['type' => 'string'], 'default' => ['a' => 1], 'type' => 'object']]])], 'the default {"a":1}'],
     'values of a map on something other than a map' => [['set' => anAction('set', [['name' => 'value', 'type' => ['additionalProperties' => ['type' => 'string'], 'type' => 'string']]])], 'with `additionalProperties`, which only a map holds'],
     'a list of objects' => [['set' => anAction('set', [['name' => 'value', 'type' => ['items' => ['type' => 'object'], 'type' => 'array']]])], 'a list of something other than one plain type'],
+    'a list of records with a record for its default' => [['set' => anAction('set', [['name' => 'keys', 'type' => ['default' => [['pem' => 'a']], 'items' => aRecord(['pem']), 'type' => 'array']]])], 'the default [{"pem":"a"}]'],
+    'a list of records with a field that is not one plain type' => [['set' => anAction('set', [['name' => 'keys', 'type' => ['items' => ['properties' => ['pem' => ['type' => 'object']], 'type' => 'object'], 'type' => 'array']]])], 'a list of something other than one plain type'],
+    'a list of records with a field that holds a constraint' => [['set' => anAction('set', [['name' => 'keys', 'type' => ['items' => ['properties' => ['pem' => ['enum' => ['a'], 'type' => 'string']], 'type' => 'object'], 'type' => 'array']]])], 'a list of something other than one plain type'],
+    'a list of records with a field a shape cannot name' => [['set' => anAction('set', [['name' => 'keys', 'type' => ['items' => ['properties' => ['the-pem' => ['type' => 'string']], 'type' => 'object'], 'type' => 'array']]])], 'a list of something other than one plain type'],
+    'a list of records requiring a field they do not hold' => [['set' => anAction('set', [['name' => 'keys', 'type' => ['items' => ['required' => ['issuer']] + aRecord(['pem']), 'type' => 'array']]])], 'a list of something other than one plain type'],
+    'a list of records listing their required fields as a map' => [['set' => anAction('set', [['name' => 'keys', 'type' => ['items' => ['required' => ['a' => 'pem']] + aRecord(['pem']), 'type' => 'array']]])], 'a list of something other than one plain type'],
+    'a list of records requiring a field by something other than its name' => [['set' => anAction('set', [['name' => 'keys', 'type' => ['items' => ['required' => [1]] + aRecord(['pem']), 'type' => 'array']]])], 'a list of something other than one plain type'],
+    'a list of records that hold a constraint' => [['set' => anAction('set', [['name' => 'keys', 'type' => ['items' => aRecord(['pem']) + ['additionalProperties' => false], 'type' => 'array']]])], 'a list of something other than one plain type'],
+    'a list of records with no fields' => [['set' => anAction('set', [['name' => 'keys', 'type' => ['items' => ['properties' => [], 'type' => 'object'], 'type' => 'array']]])], 'a list of something other than one plain type'],
+    'a list of one of a record and a plain type' => [['set' => anAction('set', [['name' => 'keys', 'type' => ['items' => ['anyOf' => [aRecord(['pem']), ['type' => 'string']]], 'type' => 'array']]])], 'a list of something other than one plain type'],
+    'a list of one of no records' => [['set' => anAction('set', [['name' => 'keys', 'type' => ['items' => ['oneOf' => []], 'type' => 'array']]])], 'a list of something other than one plain type'],
+    'a list of one of records beside a constraint' => [['set' => anAction('set', [['name' => 'keys', 'type' => ['items' => ['anyOf' => [aRecord(['pem'])], 'type' => 'object'], 'type' => 'array']]])], 'a list of something other than one plain type'],
     'consent in an argument it does not take' => [['forget' => anAction('forget', consent: ['confirm'])], 'says consent travels in `confirm`, which it does not take'],
     'two actions written as one class' => [['ab-c' => anAction('ab-c'), 'a-bc' => anAction('a-bc')], 'would be written as ABcAction, as another action already is'],
     'a class this already writes' => [['key-callable' => anAction('key-callable')], 'KeyCallableAction, a class this already writes'],
@@ -263,6 +286,40 @@ it('leaves a definition an argument reaches within itself a reference, to be ref
     ]);
 
     expect(ContractTree::generate($tree)['stderr'])->toContain('which a parameter cannot hold');
+
+    ContractTree::remove($tree);
+});
+
+it('takes a list of objects of named plain fields, or of one of several, as a list of array shapes, and sends each as an object', function (): void {
+    $tree = ContractTree::withDirectory([
+        'index.json' => ['api_version' => 1, 'actions' => ['trust' => 'actions/trust.json'], 'kinds' => ['word' => 'kinds/word.json']],
+        'actions/trust.json' => anAction('trust', [
+            ['name' => 'signers', 'type' => ['default' => [], 'description' => 'Who signs.', 'items' => ['$ref' => '../defs/Signer.json'], 'type' => 'array']],
+            ['name' => 'marks', 'type' => ['items' => [
+                'description' => 'A mark.',
+                'properties' => ['at' => ['format' => 'uint64', 'type' => 'integer'], 'kept' => ['type' => 'boolean'], 'weight' => ['type' => 'number'], 'note' => ['description' => 'Why.', 'type' => 'string']],
+                'required' => ['at'],
+                'title' => 'Mark',
+                'type' => 'object',
+            ], 'type' => 'array']],
+        ]),
+        'defs/Signer.json' => [
+            '$schema' => 'https://json-schema.org/draft/2020-12/schema',
+            'description' => 'Who signs.',
+            'anyOf' => [aRecord(['pem']), ['description' => 'A keyless identity.'] + aRecord(['issuer', 'subject'])],
+        ],
+        'kinds/word.json' => aWordKind(),
+    ]);
+
+    $result = ContractTree::generate($tree);
+    $source = (string) file_get_contents($tree . '/src/Generated/TrustAction.php');
+
+    expect($result['status'])->toBe(0)
+        ->and($source)->toContain('public readonly array $signers = [],')
+        ->and($source)->toContain('@param  list<array{pem: string}|array{issuer: string, subject: string}>  $signers  Who signs.')
+        ->and($source)->toContain('@param  list<array{at: int, kept?: bool, weight?: float, note?: string}>  $marks')
+        ->and(askTheActions($tree, 'new Lemonfiber\Sdk\Generated\TrustAction(marks: [["at" => 1]], signers: [["pem" => "k"], ["issuer" => "i", "subject" => "s"]])->payload()'))
+        ->toBe('{"signers":[{"pem":"k"},{"issuer":"i","subject":"s"}],"marks":[{"at":1}]}');
 
     ContractTree::remove($tree);
 });
