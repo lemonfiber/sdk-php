@@ -44,21 +44,13 @@ final readonly class ActionRecord
      */
     public function shapeOf(mixed $item): ?string
     {
-        if (! is_array($item)) {
-            return null;
-        }
-
-        $branches = $item['anyOf'] ?? $item['oneOf'] ?? null;
-
-        if ($branches === null) {
+        if (! is_array($item) || (! array_key_exists('anyOf', $item) && ! array_key_exists('oneOf', $item))) {
             return $this->record($item);
         }
 
-        if (! is_array($branches) || ! array_is_list($branches) || $branches === [] || array_diff(array_keys($item), self::A_UNION_HOLDS) !== []) {
-            return null;
-        }
-
-        $shapes = array_map($this->record(...), $branches);
+        $branches = $item['anyOf'] ?? $item['oneOf'] ?? null;
+        $union = is_array($branches) && array_is_list($branches) && $branches !== [] && array_diff(array_keys($item), self::A_UNION_HOLDS) === [];
+        $shapes = $union ? array_map($this->record(...), $branches) : [null];
 
         return in_array(null, $shapes, true) ? null : implode('|', $shapes);
     }
@@ -74,11 +66,22 @@ final readonly class ActionRecord
 
         $properties = $schema['properties'] ?? null;
         $required = $schema['required'] ?? [];
+        $named = is_array($properties) && $properties !== [] && ! array_is_list($properties) && is_array($required) && array_is_list($required);
+        $fields = $named ? $this->fields($properties, $required) : null;
 
-        if (! is_array($properties) || $properties === [] || array_is_list($properties) || ! is_array($required) || ! array_is_list($required)) {
-            return null;
-        }
+        return $fields === null ? null : 'array{' . implode(', ', $fields) . '}';
+    }
 
+    /**
+     * Each field of a record as an array shape writes it, or nothing where one is not a named plain field or a
+     * required field is not among them.
+     *
+     * @param  array<mixed, mixed>  $properties
+     * @param  list<mixed>  $required
+     * @return list<string>|null
+     */
+    private function fields(array $properties, array $required): ?array
+    {
         $fields = [];
 
         foreach ($properties as $name => $field) {
@@ -93,7 +96,7 @@ final readonly class ActionRecord
 
         $held = array_all($required, static fn(mixed $name): bool => is_string($name) && array_key_exists($name, $properties));
 
-        return $held ? 'array{' . implode(', ', $fields) . '}' : null;
+        return $held ? $fields : null;
     }
 
     /**
