@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lemonfiber\Sdk\Scripts;
 
 require_once __DIR__ . '/ActionArgument.php';
+require_once __DIR__ . '/ActionRecord.php';
 require_once __DIR__ . '/Actions.php';
 require_once __DIR__ . '/ActionSource.php';
 require_once __DIR__ . '/GeneratedSource.php';

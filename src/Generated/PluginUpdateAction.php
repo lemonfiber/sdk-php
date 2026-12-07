@@ -26,6 +26,7 @@ final class PluginUpdateAction extends ActionRequest
      * @param  string|null  $offer  Carries the operator's yes. What was read before answering — the offer a repair's yes was read in, the listing a restore's was, what a replacement would stop — as it named itself.
      * @param  string|null  $plugin  The plugin an update or a removal acts on, by the id the record of what is installed lists it under.
      * @param  string|null  $source  Where a plugin comes from: its name in the catalogue, its directory on this machine or the `plugin.toml` inside it, or a git repository, at a branch, tag or commit named after its last `@`.
+     * @param  list<array{pem: string}|array{issuer: string, subject: string}>  $signers  Who the operator names as signing a plugin's images: each a P-256 public key as `{"pem": …}`, or a keyless identity as `{"issuer": …, "subject": …}`. Checked for a source the operator names, and never applied to a plugin named from the catalogue or the bundle.
      * @param  list<string>  $approved  Carries the operator's yes. Every value a recipe would carry elsewhere that is approved, as `value@destination`, every privileged shape, as `shape@service`, and every credential granted to a plugin, as `setting@plugin`, exactly as the reading lists them.
      * @param  list<string>  $inputs  Every value the operator supplies for an input a recipe asks for, as `name=value`. What follows the `=` may be a secret, and is never repeated back.
      */
@@ -33,6 +34,7 @@ final class PluginUpdateAction extends ActionRequest
         public readonly ?string $offer = null,
         public readonly ?string $plugin = null,
         public readonly ?string $source = null,
+        public readonly array $signers = [],
         public readonly array $approved = [],
         public readonly array $inputs = [],
     ) {}
@@ -67,6 +69,7 @@ final class PluginUpdateAction extends ActionRequest
             'offer' => $this->offer,
             'plugin' => $this->plugin,
             'source' => $this->source,
+            'signers' => $this->signers,
             'approved' => $this->approved,
             'inputs' => $this->inputs,
         ];
