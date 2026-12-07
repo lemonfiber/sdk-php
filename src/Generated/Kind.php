@@ -17,6 +17,7 @@ enum Kind: string
     case Adoption = 'adoption';
     case Alert = 'alert';
     case Alerts = 'alerts';
+    case Approval = 'approval';
     case Archives = 'archives';
     case Askable = 'askable';
     case AskableKinds = 'askable-kinds';
