@@ -16,6 +16,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type Alert array{affected: list<string>, check: string, exit?: int|null, id?: string|null, kind: string, meaning: string, moment: Moment, notification?: 'problem'|'completion'|'update'|'backup'|'request'|'member'|'ready', remedies: list<string>, severity: ProblemSeverity, summary: string}
  * @phpstan-type Apis string|list<string>
  * @phpstan-type AskingStanding 'unlimited'|'within-quota'|'near-quota'|'quota-exhausted'
+ * @phpstan-type Based array{image: string, release: string, basis: 'recorded', digests: list<string>}|array{image: string, release: string, basis: 'unproven', why: string}|array{image: string, release: string, basis: 'refused', why: string}
  * @phpstan-type BookUnit 'book'|'author'|'series'
  * @phpstan-type Candidate array{bytes: int, consequence?: string|null, name: string, standing: SeedingStanding}
  * @phpstan-type CarryingReport array{backup_first: bool, because: string, existing: string, ours: string, refused: bool, service: string, verdict: string}
@@ -41,6 +42,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type Finding array{category: DoctorCategory, caused_by?: string|null, check: string, disruptive?: Disruptive|null, onset?: Instant|null, origin: ValueOrigin, said?: string|null, service?: string|null, service_name?: string|null, title: string, verdict: DoctorVerdict}
  * @phpstan-type Footprint array{estimated_mib: int, unestimated: list<string>}
  * @phpstan-type Forwarded array{now?: int|null, pushed: bool, was?: int|null}
+ * @phpstan-type Freshness array{as: 'live'}|array{as: 'as_of', at: Instant}
  * @phpstan-type FrontDoorBeside array{address?: Address|null, because: string, facing: Facing, reaches: FrontDoorReaches, service: string, unaddressed?: string|null}
  * @phpstan-type FrontDoorReaches 'here'|'not-here'|'unknown'
  * @phpstan-type FrontDoorReport array{address?: Address|null, beside: list<FrontDoorBeside>, chosen?: Chosen|null, facing?: Facing|null, meaning: string, reaches: FrontDoorReaches, service?: string|null, standing: FrontDoorStanding, unaddressed?: string|null}
@@ -50,6 +52,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type HouseholdReport array{allows?: string|null, available: bool, filtering?: string|null, findings: list<Obstacle>, members: list<HouseholdMember>, noted: list<string>, policy?: Policy|null, rehearsed: bool}
  * @phpstan-type Instant int
  * @phpstan-type KeyPurpose 'home-assistant'|'mcp'|'other'
+ * @phpstan-type Level 'unknown'|'ample'|'advisory'|'warning'|'critical'|'exhausted'
  * @phpstan-type Line array{detail: string, said: string, step: WalkthroughStep}
  * @phpstan-type Medium 'film'|'series'|'episode'|'other'
  * @phpstan-type MemberAccess array{administrator: bool, age_limit?: int|null, disabled: bool, every_library: bool, libraries: list<string>, rated?: Rated|null, restriction: Restriction, unrated: Unrated}
@@ -95,6 +98,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type RequestState 'waiting-for-approval'|'declined'|'failed'|'getting'|'partly-here'|'here'|'gone'
  * @phpstan-type Requirement array{feature: string, shipped_in: list<string>, url?: string|null, withdrawn?: bool}
  * @phpstan-type Restriction 'unrestricted'|'rating-limited'|'library-limited'|'both'|'inconsistent'
+ * @phpstan-type Role 'data'|'services'|'images'
  * @phpstan-type RunHealth 'not-run'|'succeeded'|'failed'
  * @phpstan-type ScheduledRun array{ended: Instant, exit?: int|null, log: list<string>, started: Instant}
  * @phpstan-type ScheduledService array{fired: bool, health: RunHealth, id: string, last?: ScheduledRun|null, name: string, running: bool, skipped: int}
@@ -132,6 +136,8 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type Vanished array{forms: list<string>, plugin: string}
  * @phpstan-type VideoKind 'tv'|'movies'
  * @phpstan-type Violation array{location: string, message: string}
+ * @phpstan-type Volume array{at: string, committed: int, free?: int|null, level: Level, limit?: int|null, point: string, projected?: int|null, reading: Freshness, role: Role}
+ * @phpstan-type Vouch array{built_on?: Based|null, digest: string, image: string, service: string, by: string, provenance: 'signed'}|array{built_on?: Based|null, digest: string, image: string, service: string, provenance: 'unproven', why: string}|array{built_on?: Based|null, digest: string, image: string, service: string, provenance: 'refused', why: string}
  * @phpstan-type Waiting array{service: string, wants: list<Wanted>}
  * @phpstan-type WalkthroughStep 'choosing'|'searching'|'grabbing'|'downloading'|'importing'|'scanning'|'available'
  * @phpstan-type Wanted array{choices?: list<string>|null, kind: 'setting', setting: string}|array{kind: 'secret', secret: string}|array{kind: 'service', service: string}

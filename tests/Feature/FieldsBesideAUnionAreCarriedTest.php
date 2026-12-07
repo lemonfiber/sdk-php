@@ -28,6 +28,6 @@ it('carries the fields beside a union in every branch of it, and every branch', 
     }
 })->with([
     'the running copy' => ['CopyingEnvelope.php', 'RunningCopy', ['scope: CopiedScope', 'what: CopyWhat', 'part: string'], ["state: 'working'", "limit: int, state: 'paced'", "state: 'stalled', wrote: Instant"]],
-    'a plugin image vouched for' => ['PluginProvenanceEnvelope.php', 'Vouch', ['digest: string', 'image: string', 'service: string'], ["by: string, provenance: 'signed'", "provenance: 'unproven', why: string", "provenance: 'refused', why: string"]],
-    'what an image is built on' => ['PluginProvenanceEnvelope.php', 'Based', ['image: string', 'release: string'], ["basis: 'recorded', digests: list<string>", "basis: 'unproven', why: string", "basis: 'refused', why: string"]],
+    'a plugin image vouched for' => ['Shapes.php', 'Vouch', ['digest: string', 'image: string', 'service: string'], ["by: string, provenance: 'signed'", "provenance: 'unproven', why: string", "provenance: 'refused', why: string"]],
+    'what an image is built on' => ['Shapes.php', 'Based', ['image: string', 'release: string'], ["basis: 'recorded', digests: list<string>", "basis: 'unproven', why: string", "basis: 'refused', why: string"]],
 ]);

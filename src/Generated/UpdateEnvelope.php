@@ -20,9 +20,11 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-import-type StackEdit from Shapes
  * @phpstan-import-type StackMoveTaken from Shapes
  * @phpstan-import-type Unvetted from Shapes
+ * @phpstan-import-type Volume from Shapes
  * @phpstan-type Ending 'updated'|'not-fetched'|'not-started'|'not-reached'
  * @phpstan-type Jump 'major'|'minor'|'patch'|'untellable'
- * @phpstan-type StackUpdateReport array{applied: list<UpdateApplied>, backup?: string|null, changelog: Notes, changes: list<UpdateChange>, confirmed: bool, guards?: list<StackMoveTaken>, halted?: string|null, in_flight: list<string>, moved?: list<StackMoveTaken>, moves?: list<MoveOffered>, offer: string, rehearsed: bool, stack_edits: list<StackEdit>, state: UpdateState, unvetted?: Unvetted|null}
+ * @phpstan-type Room array{found: 'measured', volume: Volume}|array{found: 'unverified', reason: string}
+ * @phpstan-type StackUpdateReport array{applied: list<UpdateApplied>, backup?: string|null, changelog: Notes, changes: list<UpdateChange>, confirmed: bool, guards?: list<StackMoveTaken>, halted?: string|null, in_flight: list<string>, moved?: list<StackMoveTaken>, moves?: list<MoveOffered>, offer: string, pulled_into?: Room|null, rehearsed: bool, stack_edits: list<StackEdit>, state: UpdateState, unvetted?: Unvetted|null}
  * @phpstan-type UpdateApplied array{detail?: string|null, ending: Ending, from: string, reversal: UpdateReversal, service: string, to: string}
  * @phpstan-type UpdateChange array{because: string, current: string, irreversible: bool, jump: Jump, refused: bool, service: string, target: string}
  * @phpstan-type UpdateReversal 'rollback'|'restore'
