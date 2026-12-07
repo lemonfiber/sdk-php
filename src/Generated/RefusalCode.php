@@ -49,6 +49,8 @@ enum RefusalCode: string
     case NotARevocation = 'ASK-14';
     case BundleNotHeld = 'BUNDLE-8';
     case ReplacementMoved = 'CRED-4';
+    case GivenRejected = 'CRED-6';
+    case GivenUnanswered = 'CRED-7';
     case NotADeviceName = 'DEVICE-1';
     case DeviceNameTaken = 'DEVICE-2';
     case PublicHalfTaken = 'DEVICE-3';
@@ -160,6 +162,8 @@ enum RefusalCode: string
     case KeyUnreadable = 'PLUGIN-51';
     case UndeclaredForm = 'PLUGIN-52';
     case UnclaimedRecipe = 'PLUGIN-53';
+    case UnsignedAsNamed = 'PLUGIN-54';
+    case NamedKeyUnreadable = 'PLUGIN-55';
     case NotAPushName = 'PUSH-1';
     case PushNameTaken = 'PUSH-2';
     case PushNotHttps = 'PUSH-3';
