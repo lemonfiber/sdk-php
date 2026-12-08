@@ -238,6 +238,7 @@ final class RefusalDescription
             RefusalCode::ProjectEdited => 'Raised when a change would write over a generated project the operator has edited.',
             RefusalCode::ResetMoved => 'Raised where the offer a reset answers is not the one a reading of it makes now.',
             RefusalCode::ServiceUnfenced => 'Raised where a start names a fenced service no fence can be written for.',
+            RefusalCode::ServiceUnegressed => 'Raised where a start names a service declaring egress no egress can be written for.',
             RefusalCode::RootRefused => 'Raised where `DATA_ROOT` names an NFS export lemonfiber cannot write into the mount options, so no project is written from it.',
             RefusalCode::MovedForGood => 'Raised when a run moved one of lemonfiber\'s own guards onto its plugin, which no undo or removal puts back.',
             RefusalCode::UpdateMoved => 'Raised where an update names an offer that is not the one a fresh look at the releases builds.',
