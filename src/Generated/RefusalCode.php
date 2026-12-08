@@ -167,6 +167,7 @@ enum RefusalCode: string
     case UnclaimedRecipe = 'PLUGIN-53';
     case UnsignedAsNamed = 'PLUGIN-54';
     case NamedKeyUnreadable = 'PLUGIN-55';
+    case KeyForUndeclared = 'PLUGIN-56';
     case NotAPushName = 'PUSH-1';
     case PushNameTaken = 'PUSH-2';
     case PushNotHttps = 'PUSH-3';

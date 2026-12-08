@@ -166,6 +166,7 @@ final class RefusalStatus
             RefusalCode::UnclaimedRecipe => 400,
             RefusalCode::UnsignedAsNamed => 400,
             RefusalCode::NamedKeyUnreadable => 400,
+            RefusalCode::KeyForUndeclared => 400,
             RefusalCode::NotAPushName => 400,
             RefusalCode::PushNameTaken => 409,
             RefusalCode::PushNotHttps => 400,
