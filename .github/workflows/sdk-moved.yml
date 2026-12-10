@@ -1,6 +1,6 @@
 # Tell the companion when the client it locks has moved.
 #
-# `lemonfiber-companion` reaches a stack through this package and through nothing
+# `lemonfiber-native` reaches a stack through this package and through nothing
 # else — its `ARCHITECTURE.md` says so, and its `sdk` module is the only adapter
 # allowed to name it. It takes this package as `dev-main`, so `composer.lock`
 # pins an exact commit and `composer install` is content with one from any point
@@ -37,7 +37,7 @@ jobs:
       contents: read
     uses: lemonfiber/spec/.github/workflows/tell.yml@059588568abd1b5e72b35f6ddd1274a3928cd0a9 # v1.0.193
     with:
-      repos: lemonfiber-companion
+      repos: lemonfiber-native
       workflow: sdk-bump.yml
     secrets:
       RELEASE_APP_KEY: ${{ secrets.RELEASE_APP_KEY }}
