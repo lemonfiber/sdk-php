@@ -67,7 +67,7 @@ active library
 
 That is the output with only the `library` form running and healthy. A form is a named
 part of the stack, such as `library` or `tv`; see
-[forms](https://docs.lemonfiber.app/running/forms-and-slices/).
+[forms](https://lemonfiber.app/docs/running/forms-and-slices).
 
 A failure is an exception: `Unreachable` when nothing answered, `RequestFailed` when
 lemonfiber answered and refused. Each carries a sentence you can show a person.
@@ -77,9 +77,9 @@ lemonfiber answered and refused. Each carries a sentence you can show a person.
 - [The guide](docs/guide.md): connecting from another machine, signing in with a password,
   actions and repairs, jobs, logs, the live event stream, every exception and testing
   with a mock.
-- [The web API](https://docs.lemonfiber.app/api/): the envelope every answer arrives in,
+- [The web API](https://lemonfiber.app/docs/api): the envelope every answer arrives in,
   every payload kind and the field-by-field reference.
-- [The command reference](https://docs.lemonfiber.app/commands/every-command/): every
+- [The command reference](https://lemonfiber.app/docs/commands/every-command): every
   read and action is a command, and takes the same arguments.
 - [The changelog](CHANGELOG.md): every change, generated from the commit history by
   `composer changelog`.
