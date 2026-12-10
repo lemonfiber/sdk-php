@@ -449,7 +449,7 @@ lists, with the status it is answered with (`status()`). A code this package doe
 not know, as a newer lemonfiber may send, gives a null `code()`; read the refusal
 by `status()` alone. `refusal()` gives the whole problem document: code,
 severity, summary, meaning, remedies and detail. The codes are listed in
-[every error by code](https://docs.lemonfiber.app/fixing/every-error-by-code/).
+[every error by code](https://lemonfiber.app/docs/fixing/every-error-by-code).
 
 ## Testing without a stack
 
@@ -476,7 +476,7 @@ $client = Client::onPort(9000, 'a-token', Duration::ofSeconds(10))->withMockClie
 Package versions follow semver. The wire has `api_version`, a whole
 number that only goes up; `Api::VERSION` is the one this package speaks, and many
 package versions can speak the same one. See
-[two version numbers](https://docs.lemonfiber.app/api/two-version-numbers/).
+[two version numbers](https://lemonfiber.app/docs/api/two-version-numbers).
 
 ## Where the types come from
 
