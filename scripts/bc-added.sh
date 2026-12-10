@@ -15,7 +15,7 @@ base="$1"
 head="$2"
 check=vendor-bin/bc/vendor/bin/roave-backward-compatibility-check
 
-lock="$(gh api repos/lemonfiber/lemonfiber-companion/contents/composer.lock -H 'Accept: application/vnd.github.raw')"
+lock="$(gh api repos/lemonfiber/lemonfiber-native/contents/composer.lock -H 'Accept: application/vnd.github.raw')"
 pin="$(printf '%s' "${lock}" | jq -r '[.packages[], (.["packages-dev"] // [])[]] | map(select(.name == "lemonfiber/sdk-php")) | first | .source.reference // empty')"
 if [[ -z "${pin}" ]]; then
   echo "::error::The companion's lockfile names no commit of lemonfiber/sdk-php, so there is nothing to compare against." >&2
