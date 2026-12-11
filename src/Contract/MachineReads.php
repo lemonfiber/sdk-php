@@ -400,6 +400,15 @@ interface MachineReads
     public const string BOOT_ENDPOINT = '/api/boot';
 
     /**
+     * The endpoint answering with the walkthrough worth offering this stack, as the
+     * `walkthrough-offer` envelope ({@see \Lemonfiber\Sdk\Generated\WalkthroughOfferEnvelope}):
+     * the shape of walk to offer, or the reason a walk would stop at, which is what is missing
+     * before one is worth offering. Reading it starts no walk. It is answered to the operator
+     * and a key that reads, and refused to a member. It takes nothing.
+     */
+    public const string WALKTHROUGH_OFFER_ENDPOINT = '/api/walkthrough/offer';
+
+    /**
      * The endpoint answering with what the outside watcher sees, as the `watcher` envelope
      * ({@see \Lemonfiber\Sdk\Generated\WatcherEnvelope}): the plugin filling `status.watch`,
      * whether its monitor answers and why not, when it was asked, every monitor it holds with
