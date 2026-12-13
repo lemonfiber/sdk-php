@@ -15,7 +15,8 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
 /**
  * The `certificate` envelope, shaped as the contract describes it.
  *
- * @phpstan-type CertificateReport array{consequence: string, fingerprint?: string|null, rehearsed: bool, replaced: bool}
+ * @phpstan-import-type Pairing from Shapes
+ * @phpstan-type CertificateReport array{browsers: string, compare?: string|null, consequence: string, device_keys?: list<string>|null, fingerprint?: string|null, offer?: string|null, pairing?: Pairing|null, push_endpoints?: list<string>|null, rehearsed: bool, replaced: bool, unpaired?: string|null}
  * @phpstan-type Data CertificateReport
  */
 final class CertificateEnvelope

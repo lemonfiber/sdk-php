@@ -40,6 +40,7 @@ enum Kind: string
     case Dashboard = 'dashboard';
     case DeviceChallenge = 'device-challenge';
     case DeviceKey = 'device-key';
+    case DeviceKeyMetadata = 'device-key-metadata';
     case DeviceKeys = 'device-keys';
     case Doctor = 'doctor';
     case Ended = 'ended';
@@ -90,6 +91,7 @@ enum Kind: string
     case Pull = 'pull';
     case PushEndpoint = 'push-endpoint';
     case PushEndpoints = 'push-endpoints';
+    case PushKey = 'push-key';
     case Quality = 'quality';
     case Queue = 'queue';
     case Ran = 'ran';
@@ -129,6 +131,7 @@ enum Kind: string
     case Update = 'update';
     case Upgrade = 'upgrade';
     case Version = 'version';
+    case Wake = 'wake';
     case Walkthrough = 'walkthrough';
     case WalkthroughOffer = 'walkthrough-offer';
     case Watch = 'watch';

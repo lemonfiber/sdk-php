@@ -17,8 +17,9 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  *
  * @phpstan-import-type DeviceKeyBacking from Shapes
  * @phpstan-import-type Instant from Shapes
- * @phpstan-type DeviceKeyListing array{keys: list<ListedDeviceKey>, rehearsed: bool, revoked?: string|null}
- * @phpstan-type ListedDeviceKey array{app: string, backing: DeviceKeyBacking, fingerprint: string, name: string, registered: Instant, revoked?: Instant|null, used?: Instant|null}
+ * @phpstan-type DeviceKeyListing array{keys: list<ListedDeviceKey>, metadata?: DeviceKeyMetadata|null, rehearsed: bool, revoked?: string|null}
+ * @phpstan-type DeviceKeyMetadata array{imported: Instant, next_update: Instant, serial: int}
+ * @phpstan-type ListedDeviceKey array{app: string, backing: DeviceKeyBacking, credential?: string|null, fingerprint: string, name: string, registered: Instant, revoked?: Instant|null, used?: Instant|null}
  * @phpstan-type Data DeviceKeyListing
  */
 final class DeviceKeysEnvelope
