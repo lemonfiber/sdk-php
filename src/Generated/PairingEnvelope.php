@@ -15,9 +15,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
 /**
  * The `pairing` envelope, shaped as the contract describes it.
  *
- * @phpstan-import-type Instant from Shapes
- * @phpstan-type Pairing array{caution?: string|null, compare: string, material: PairingMaterial, replacing: string, until: Instant, written: string}
- * @phpstan-type PairingMaterial array{address: string, expires: Instant, fingerprint: string, stack: string}
+ * @phpstan-import-type Pairing from Shapes
  * @phpstan-type Data Pairing
  */
 final class PairingEnvelope

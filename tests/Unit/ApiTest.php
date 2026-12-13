@@ -82,6 +82,7 @@ it('names the reads it holds a path for, and holds no path it has no caller for'
         ->and(Api::WIRING_ENDPOINT)->toBe('/api/wiring')
         ->and(Api::SETTINGS_ENDPOINT)->toBe('/api/settings')
         ->and(Api::BOOT_ENDPOINT)->toBe('/api/boot')
+        ->and(Api::WALKTHROUGH_OFFER_ENDPOINT)->toBe('/api/walkthrough/offer')
         ->and(Api::WATCHER_ENDPOINT)->toBe('/api/watcher')
         ->and(Api::COPYING_ENDPOINT)->toBe('/api/copying')
         ->and(Api::AUTOMATIONS_ENDPOINT)->toBe('/api/automations')
