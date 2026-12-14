@@ -27,6 +27,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type Condition 'inactive'|'degraded'|'partial'|'active'
  * @phpstan-type ConflictReport array{held_by: string, port: int, wanted_by: string}
  * @phpstan-type Counted array{limit?: int|null, period?: string|null, remaining?: int|null, used: int}
+ * @phpstan-type CredentialTaken array{state: 'accepted'}|array{state: 'refused', why: string}
  * @phpstan-type Criticality 'critical'|'core'|'important'|'enhancing'|'optional'
  * @phpstan-type DashboardProtocol 'usenet'|'torrent'
  * @phpstan-type DeviceKeyBacking 'strongbox'|'enclave'|'tee'|'security-key'|'platform'
