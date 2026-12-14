@@ -34,6 +34,8 @@ enum RefusalCode: string
     case NotACodeRequest = 'ADMIT-18';
     case NoSession = 'ADMIT-19';
     case WakeUnasked = 'ADMIT-20';
+    case NoLine = 'ANNOUNCE-1';
+    case NoSuchFilter = 'ANNOUNCE-2';
     case NoSuchAction = 'ASK-1';
     case MissingArgument = 'ASK-2';
     case UnrecognisedArgument = 'ASK-3';
@@ -48,6 +50,7 @@ enum RefusalCode: string
     case NotAnIdempotencyKey = 'ASK-12';
     case IdempotencyKeyReused = 'ASK-13';
     case NotARevocation = 'ASK-14';
+    case NotRun = 'AUTOMATION-1';
     case BundleNotHeld = 'BUNDLE-8';
     case ReplacementMoved = 'CRED-4';
     case GivenRejected = 'CRED-6';
@@ -288,6 +291,8 @@ enum RefusalCode: string
     case NoPicture = 'WISH-13';
     case NotChecked = 'WISH-15';
     case Unrecognised = 'WORD-1';
+    case Halted = 'XSEED-1';
+    case CrossDevice = 'XSEED-2';
 
     /**
      * The case a code names, or none where there is no code or one this list does not name.

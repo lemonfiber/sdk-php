@@ -33,6 +33,8 @@ final class RefusalDescription
             RefusalCode::NotACodeRequest => 'Raised when what was sent to ask for or finish a sign-in by a code cannot be read.',
             RefusalCode::NoSession => 'Raised when this machine would not supply the bytes a session\'s secret is made of.',
             RefusalCode::WakeUnasked => 'Raised when a wake is confirmed by the wake cookie without the surface\'s own header.',
+            RefusalCode::NoLine => 'Raised where a replay named no announce line, or one longer than a line can be.',
+            RefusalCode::NoSuchFilter => 'Raised where a replay named a filter the announce watcher has not loaded.',
             RefusalCode::NoSuchAction => 'Raised where no action goes by the name that was asked for.',
             RefusalCode::MissingArgument => 'Raised where an action was not given an argument it needs.',
             RefusalCode::UnrecognisedArgument => 'Raised where an argument was given a value that names nothing.',
@@ -47,6 +49,7 @@ final class RefusalDescription
             RefusalCode::NotAnIdempotencyKey => 'Raised where an action\'s `Idempotency-Key` is not one to 255 visible characters, or is given more than once.',
             RefusalCode::IdempotencyKeyReused => 'Raised where an `Idempotency-Key` already sent with one action and its arguments is sent with another.',
             RefusalCode::NotARevocation => 'Raised where the body of a revocation is not `dry_run` alone.',
+            RefusalCode::NotRun => 'Raised where an automation the stack does not run was asked about or asked to act.',
             RefusalCode::BundleNotHeld => 'Raised when a name does not name one of the bundles this run kept.',
             RefusalCode::ReplacementMoved => 'Raised where a replacement of the media server\'s internal certificate answers an offer that is not the one a fresh reading builds.',
             RefusalCode::GivenRejected => 'Raised where a credential given to be kept is refused by the service it is for.',
@@ -287,6 +290,8 @@ final class RefusalDescription
             RefusalCode::NoPicture => 'Said where a title a member may ask for has no picture to show them.',
             RefusalCode::NotChecked => 'Said where a title the member\'s own search just found could not be looked up again for their ask, so it was neither asked for nor called unknown.',
             RefusalCode::Unrecognised => 'A word this product does not explain, as a refusal that says what it does. Through the error model rather than a bare line, so it carries a code and a way forward like every other refusal — and the way forward is the list itself, which is short enough to be the answer rather than a pointer at one. It lies in the naming: the word is the whole of what was asked for, and there is no entry for it. A surface that reported this as its own failure would be telling a caller to try again at something that will never work.',
+            RefusalCode::Halted => 'Raised where a cross-seed search was asked while the torrent client refuses the credential the tool holds for it.',
+            RefusalCode::CrossDevice => 'Raised where a cross-seed search was asked while the link directory and a source root are not on one filesystem.',
         };
     }
 }

@@ -24,7 +24,7 @@ final class BandwidthAction extends ActionRequest
      * @param  string|null  $down  How much of the line downloads may take, as a share or a rate.  Carried as it was written and read in the core, like `unrated` above and for the same reason: a surface that decided what `50%` meant would be a second answer to the question, and the two would part company on the first change to either — which a household would meet as an evening that went wrong on one surface and not on another.
      * @param  string|null  $up  How much of it uploads may take, set apart from the download.
      * @param  string|null  $active  The hours the household is awake, as `HH:MM-HH:MM` on the wall clock.
-     * @param  string|null  $line  What the line carries, as `<down>/<up>`, where the operator knows.
+     * @param  string|null  $line  What the household's line carries, as `<down>/<up>`, where the operator knows; or the announce line a replay decides, as the channel delivered it.
      * @param  string|null  $cap  A monthly allowance for what the stack itself moves.
      * @param  string|null  $exceeded  What is to happen when that cap is reached, decided in advance.
      * @param  int<0, max>|null  $unrestrictedFor  How many minutes to lift the limits for, and no longer.
