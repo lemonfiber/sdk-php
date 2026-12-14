@@ -33,6 +33,7 @@ enum RefusalCode: string
     case SignsInByPassword = 'ADMIT-17';
     case NotACodeRequest = 'ADMIT-18';
     case NoSession = 'ADMIT-19';
+    case WakeUnasked = 'ADMIT-20';
     case NoSuchAction = 'ASK-1';
     case MissingArgument = 'ASK-2';
     case UnrecognisedArgument = 'ASK-3';
