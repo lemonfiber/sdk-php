@@ -33,6 +33,8 @@ final class RefusalStatus
             RefusalCode::NotACodeRequest => 400,
             RefusalCode::NoSession => 500,
             RefusalCode::WakeUnasked => 403,
+            RefusalCode::NoLine => 400,
+            RefusalCode::NoSuchFilter => 404,
             RefusalCode::NoSuchAction => 404,
             RefusalCode::MissingArgument => 400,
             RefusalCode::UnrecognisedArgument => 400,
@@ -47,6 +49,7 @@ final class RefusalStatus
             RefusalCode::NotAnIdempotencyKey => 400,
             RefusalCode::IdempotencyKeyReused => 400,
             RefusalCode::NotARevocation => 400,
+            RefusalCode::NotRun => 404,
             RefusalCode::BundleNotHeld => 404,
             RefusalCode::ReplacementMoved => 400,
             RefusalCode::GivenRejected => 400,
@@ -287,6 +290,8 @@ final class RefusalStatus
             RefusalCode::NoPicture => 404,
             RefusalCode::NotChecked => 503,
             RefusalCode::Unrecognised => 404,
+            RefusalCode::Halted => 409,
+            RefusalCode::CrossDevice => 409,
         };
     }
 }

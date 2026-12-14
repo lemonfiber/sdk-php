@@ -17,6 +17,7 @@ enum Kind: string
     case Adoption = 'adoption';
     case Alert = 'alert';
     case Alerts = 'alerts';
+    case Announce = 'announce';
     case Approval = 'approval';
     case Archives = 'archives';
     case Askable = 'askable';
@@ -37,6 +38,7 @@ enum Kind: string
     case Config = 'config';
     case Copying = 'copying';
     case Credentials = 'credentials';
+    case CrossSeed = 'cross-seed';
     case Dashboard = 'dashboard';
     case DeviceChallenge = 'device-challenge';
     case DeviceKey = 'device-key';
