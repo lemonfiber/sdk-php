@@ -109,6 +109,7 @@ enum Kind: string
     case Settled = 'settled';
     case Setup = 'setup';
     case SignInCode = 'sign-in-code';
+    case SignedOut = 'signed-out';
     case Space = 'space';
     case Stack = 'stack';
     case Standing = 'standing';

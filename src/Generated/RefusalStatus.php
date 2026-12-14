@@ -32,6 +32,7 @@ final class RefusalStatus
             RefusalCode::SignsInByPassword => 409,
             RefusalCode::NotACodeRequest => 400,
             RefusalCode::NoSession => 500,
+            RefusalCode::WakeUnasked => 403,
             RefusalCode::NoSuchAction => 404,
             RefusalCode::MissingArgument => 400,
             RefusalCode::UnrecognisedArgument => 400,
