@@ -56,6 +56,17 @@ A wrong password raises `PasswordWasRefused`, and too many of them
 `TooManyAttempts`. `Admission::onPort($port, $wait)` is the same door on this
 machine.
 
+A client signs out by ending the session it carries:
+
+```php
+use Lemonfiber\Sdk\Generated\SignedOutEnvelope;
+
+SignedOutEnvelope::in($client->signOut())->data['ended'];   // whether a session was ended
+```
+
+`ended` says whether a session the stack held was ended. The request is sent
+once.
+
 A household whose accounts an outside service keeps, such as plex.tv, signs a
 member in by a code that service approves instead:
 

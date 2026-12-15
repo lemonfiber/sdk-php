@@ -16,6 +16,7 @@ use Lemonfiber\Sdk\Http\PushEndpointRequest;
 use Lemonfiber\Sdk\Http\ReadRequest;
 use Lemonfiber\Sdk\Http\ReleaseRequest;
 use Lemonfiber\Sdk\Http\RevokeKeyRequest;
+use Lemonfiber\Sdk\Http\SignOutRequest;
 use Lemonfiber\Sdk\KeyMint;
 use Lemonfiber\Sdk\Logs;
 use Lemonfiber\Sdk\MintProof;
@@ -94,6 +95,7 @@ function everyRequestBuilt(): array
         ],
         ReleaseRequest::class => [new ReleaseRequest('a1b2')],
         RevokeKeyRequest::class => [new RevokeKeyRequest('ha')],
+        SignOutRequest::class => [new SignOutRequest()],
     ];
 }
 
