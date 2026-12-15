@@ -15,25 +15,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
 /**
  * The `bandwidth` envelope, shaped as the contract describes it.
  *
- * @phpstan-import-type Pulling from Shapes
- * @phpstan-type Answer array{answered: 'held', down: BandwidthHeld, period?: Period|null, up: BandwidthHeld}|array{answered: 'silent', said: string}
- * @phpstan-type BandwidthHeld array{accepted?: int|null, asked?: int|null, moving?: int|null, verdict: BandwidthVerdict}
- * @phpstan-type BandwidthReading array{limit: Limit, resolved: Resolved, says: string}
- * @phpstan-type BandwidthVerdict 'unasked'|'nothing-to-limit'|'holding'|'ignored'|'overrunning'
- * @phpstan-type Cap array{exceeded: WhenExceeded, monthly: int}
- * @phpstan-type Capacity array{down: int, source: Source, taken: int, through_tunnel: bool, up: int}
- * @phpstan-type Holding array{answer: Answer, client: string, pulling?: Pulling|null}
- * @phpstan-type Limit array{as: 'unlimited'}|array{as: 'share', at: int}|array{as: 'absolute', at: int}
- * @phpstan-type Metered array{down: int, excludes: string, incomplete: list<string>, month: string, up: int}
- * @phpstan-type Period 'active'|'quiet'
- * @phpstan-type Reached 'within'|'warning'|'exceeded'
- * @phpstan-type Resolved array{is: 'unlimited'}|array{bytes_per_second: int, is: 'at'}|array{is: 'unmeasured'}
- * @phpstan-type RespiteStanding array{standing: 'none'}|array{seconds: int, standing: 'in-force'}|array{seconds: int, standing: 'expired'}
- * @phpstan-type Restraint 'unlimited'|'limited'|'scheduled-active'|'scheduled-quiet'|'overridden'|'cap-warning'|'cap-exceeded'
- * @phpstan-type Rhythm array{from: string, to: string}
- * @phpstan-type Sharing array{acting?: string|null, applied: bool, cap?: Cap|null, capacity?: Capacity|null, cautions: list<string>, clients: list<Holding>, down: BandwidthReading, means: string, metered?: Metered|null, ratio?: string|null, reached?: Reached|null, rehearsed: bool, respite: RespiteStanding, respite_says?: string|null, restraint: Restraint, rhythm?: Rhythm|null, untouched: list<string>, up: BandwidthReading, zone?: string|null}
- * @phpstan-type Source 'declared'|'observed'
- * @phpstan-type WhenExceeded 'pause'|'throttle'|'continue'
+ * @phpstan-import-type Sharing from Shapes
  * @phpstan-type Data Sharing
  */
 final class BandwidthEnvelope

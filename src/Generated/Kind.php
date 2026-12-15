@@ -133,6 +133,7 @@ enum Kind: string
     case Untuned = 'untuned';
     case Update = 'update';
     case Upgrade = 'upgrade';
+    case Upkeep = 'upkeep';
     case Version = 'version';
     case Wake = 'wake';
     case Walkthrough = 'walkthrough';
