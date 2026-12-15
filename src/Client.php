@@ -25,6 +25,7 @@ use Lemonfiber\Sdk\Http\LemonfiberConnector;
 use Lemonfiber\Sdk\Http\ReadRequest;
 use Lemonfiber\Sdk\Http\ReleaseRequest;
 use Lemonfiber\Sdk\Http\RunToken;
+use Lemonfiber\Sdk\Http\SignOutRequest;
 use Lemonfiber\Sdk\Http\StreamingEventSource;
 use Lemonfiber\Sdk\Time\Duration;
 use Lemonfiber\Sdk\Time\SystemClock;
@@ -197,6 +198,24 @@ final readonly class Client
     public function whatBecameOf(string $job): JobStanding
     {
         return $this->connector->answer(ReadRequest::job(PathSegment::ofAJob($job)));
+    }
+
+    /**
+     * End the session this client presents.
+     *
+     * The answer is the `signed-out` envelope ({@see Generated\SignedOutEnvelope}), whose `ended`
+     * says whether a session the stack held was ended. Sent once.
+     *
+     * @return Envelope<mixed>
+     *
+     * @throws ApiVersionMismatch
+     * @throws RequestFailed
+     * @throws Unreachable
+     * @throws UnreadableResponse
+     */
+    public function signOut(): Envelope
+    {
+        return $this->connector->answer(new SignOutRequest());
     }
 
     /**
