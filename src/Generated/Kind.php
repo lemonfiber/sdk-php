@@ -81,6 +81,7 @@ enum Kind: string
     case Password = 'password';
     case Pausing = 'pausing';
     case Play = 'play';
+    case PlaybackStats = 'playback-stats';
     case Playing = 'playing';
     case PluginCatalogue = 'plugin-catalogue';
     case PluginClaims = 'plugin-claims';
@@ -134,6 +135,7 @@ enum Kind: string
     case Update = 'update';
     case Upgrade = 'upgrade';
     case Version = 'version';
+    case ViewingHistory = 'viewing-history';
     case Wake = 'wake';
     case Walkthrough = 'walkthrough';
     case WalkthroughOffer = 'walkthrough-offer';

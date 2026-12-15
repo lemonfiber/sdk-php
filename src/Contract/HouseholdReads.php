@@ -138,6 +138,20 @@ interface HouseholdReads
     public const string WATCHING_ENDPOINT = '/api/watching';
 
     /**
+     * The endpoint answering with what one member has watched, newest first.
+     *
+     * It answers with the `viewing-history` envelope, so
+     * {@see \Lemonfiber\Sdk\Generated\ViewingHistoryEnvelope} is what reads it: whether the
+     * history is kept and answered, where it begins, and each play with when it started and how
+     * far through it got.
+     *
+     * It takes `member`, which a member's own session, or a key scoped to them, replaces with
+     * themselves, so it is only ever their own. It is refused to the operator and to a key
+     * whose scope is not one member's: a household's viewing is nobody else's to read.
+     */
+    public const string WATCHED_ENDPOINT = '/api/watched';
+
+    /**
      * The endpoint answering with the live TV channels one member may watch, each
      * with the programme on it now.
      *

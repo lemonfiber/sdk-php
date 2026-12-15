@@ -16,15 +16,14 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * The `announce` envelope, shaped as the contract describes it.
  *
  * @phpstan-import-type CredentialTaken from Shapes
- * @phpstan-import-type Instant from Shapes
  * @phpstan-import-type Proof from Shapes
- * @phpstan-type AnnounceChannel array{last_line?: Instant|null, name: string, network: string, state: AnnounceChannelState, tracker: string}
+ * @phpstan-type AnnounceChannel array{last_line?: int|null, name: string, network: string, state: AnnounceChannelState, tracker: string}
  * @phpstan-type AnnounceChannelState 'connected'|'disconnected'
  * @phpstan-type AnnounceDestination array{credential: CredentialTaken, name: string}
  * @phpstan-type AnnounceReport array{channels: list<AnnounceChannel>, destinations: list<AnnounceDestination>, filters: list<FilterRead>, held: list<HeldMatch>, proof: Proof, rehearsed: bool, reloaded?: Reloaded|null, replayed?: Replayed|null, state: AnnounceState, unparsed: int, watcher: string}
  * @phpstan-type AnnounceState 'unproven'|'ready'|'watching'|'holding'|'degraded'|'disconnected'
  * @phpstan-type AnnounceUncaught array{filter: string, why: string}
- * @phpstan-type FilterRead array{cap?: GrabCap|null, capped: bool, destination: string, enabled: bool, grabs: int, last_matched?: Instant|null, name: string, silent: bool}
+ * @phpstan-type FilterRead array{cap?: GrabCap|null, capped: bool, destination: string, enabled: bool, grabs: int, last_matched?: int|null, name: string, silent: bool}
  * @phpstan-type GrabCap array{grabs: int, window: int}
  * @phpstan-type HeldBecause array{state: 'capped'}|array{destination: string, state: 'unanswered', why: string}
  * @phpstan-type HeldMatch array{because: HeldBecause, filter: string, release: string}

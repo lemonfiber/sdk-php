@@ -16,13 +16,12 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * The `cross-seed` envelope, shaped as the contract describes it.
  *
  * @phpstan-import-type CredentialTaken from Shapes
- * @phpstan-import-type Instant from Shapes
  * @phpstan-import-type Proof from Shapes
  * @phpstan-type ClientStanding array{state: 'accepted'}|array{state: 'halted', why: string}
  * @phpstan-type CrossSeedIndexer array{answered: IndexerAnswered, name: string}
  * @phpstan-type CrossSeedLink 'hardlink'|'symlink'
  * @phpstan-type CrossSeedMatch array{decision: MatchDecision, tracker: string}
- * @phpstan-type CrossSeedPass array{dry_run: bool, ended?: Instant|null, indexers: list<CrossSeedIndexer>, started: Instant}
+ * @phpstan-type CrossSeedPass array{dry_run: bool, ended?: int|null, indexers: list<CrossSeedIndexer>, started: int}
  * @phpstan-type CrossSeedReport array{client: ClientStanding, indexers: list<IndexerCredential>, items: list<MatchedItem>, pass?: CrossSeedPass|null, proof: Proof, rehearsed: bool, searched?: Searched|null, state: CrossSeedState, tool: string}
  * @phpstan-type CrossSeedState 'unproven'|'ready'|'searching'|'seeding'|'degraded'|'no-match'
  * @phpstan-type IndexerAnswered array{state: 'answered'}|array{state: 'failed', why: string}
