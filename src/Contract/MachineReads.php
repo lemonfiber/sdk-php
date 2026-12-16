@@ -463,6 +463,14 @@ interface MachineReads
     public const string ANNOUNCE_ENDPOINT = '/api/announce';
 
     /**
+     * The endpoint answering with playback statistics ({@see \Lemonfiber\Sdk\Generated\PlaybackStatsEnvelope}):
+     * the recorder's state and proof, the backfill, the days kept and each day's totals, naming no
+     * member and no title. It takes nothing, is refused to a member and a key scoped to one, and
+     * says it is unconfigured where no media server reports playback.
+     */
+    public const string PLAYBACK_STATS_ENDPOINT = '/api/playback-stats';
+
+    /**
      * The endpoint answering with the subtitle finder, as the `subtitles` envelope
      * ({@see \Lemonfiber\Sdk\Generated\SubtitlesEnvelope}): where it stands, the language
      * profile, each provider with its state and whether it is in use, each item missing a

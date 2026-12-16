@@ -43,6 +43,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type DoctorVerdict array{note?: string|null, outcome: 'pass'}|array{cause?: Problem|null, code: Code, detail?: string|null, meaning: string, outcome: 'warn', remedies: list<Remedy>, retry_after?: int|null, severity: ProblemSeverity, state: ProblemState, steps?: list<ProblemStep>, summary: string}|array{cause?: Problem|null, code: Code, detail?: string|null, meaning: string, outcome: 'fail', remedies: list<Remedy>, retry_after?: int|null, severity: ProblemSeverity, state: ProblemState, steps?: list<ProblemStep>, summary: string}|array{outcome: 'unverified', reason: string, remedy: Remedy}|array{outcome: 'skipped', reason: string}
  * @phpstan-type Dropped array{needs: StackProtocol, profile: string}
  * @phpstan-type Entry array{reference?: string|null, requirements: list<string>, summary: string}
+ * @phpstan-type EpisodeNumbers array{number: int, season: int}
  * @phpstan-type Estimate array{bytes: int, measured: bool}
  * @phpstan-type Facing 'asking'|'watching'|'shelf'|'operators'|'carriage'|'unstated'
  * @phpstan-type Filtered array{forms: list<string>, id: string, name: string, needs: StackProtocol, profile: string}
