@@ -67,10 +67,38 @@ function whatWasRaised(Closure $ask): ?Throwable
     return timed($ask)[1];
 }
 
-/** How many request heads a peer was sent. */
-function howManyAsked(AnsweringListener $peer): int
+/** How long the heads a peer wrote down must stay as many before they are counted, in seconds. */
+const SETTLED_SECONDS = 0.3;
+
+/** How many request heads a peer has written down so far. */
+function headsHeard(AnsweringListener $peer): int
 {
     return substr_count($peer->heard(), 'HTTP/1.1');
+}
+
+/**
+ * How many request heads a peer was sent, once as many have stayed written
+ * down for a settled spell or the leeway is spent: the peer writes each head
+ * down in a process of its own, which may come after the call returned.
+ */
+function howManyAsked(AnsweringListener $peer): int
+{
+    $clock = new SystemClock();
+    $until = $clock->elapsedSeconds() + LEEWAY_SECONDS;
+    $heard = headsHeard($peer);
+    $since = $clock->elapsedSeconds();
+
+    while ($clock->elapsedSeconds() < $until && $clock->elapsedSeconds() - $since < SETTLED_SECONDS) {
+        usleep(A_MOMENT_MICROSECONDS);
+        $now = headsHeard($peer);
+
+        if ($now !== $heard) {
+            $heard = $now;
+            $since = $clock->elapsedSeconds();
+        }
+    }
+
+    return $heard;
 }
 
 /** How many request heads a peer that answers nothing was sent, once it has written the first down or the leeway is spent. */
@@ -79,11 +107,11 @@ function howManyReachedASilentPeer(AnsweringListener $peer): int
     $clock = new SystemClock();
     $until = $clock->elapsedSeconds() + LEEWAY_SECONDS;
 
-    while (howManyAsked($peer) === 0 && $clock->elapsedSeconds() < $until) {
+    while (headsHeard($peer) === 0 && $clock->elapsedSeconds() < $until) {
         usleep(A_MOMENT_MICROSECONDS);
     }
 
-    return howManyAsked($peer);
+    return headsHeard($peer);
 }
 
 it('gives up on a peer that never answers once the wait is over, however many attempts a read allows', function (bool $encrypted): void {
