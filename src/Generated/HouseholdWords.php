@@ -21,6 +21,7 @@ final class HouseholdWords
     public const array NAMES = [
         'apprise',
         'audiobookshelf',
+        'autobrr',
         'bazarr',
         'bindery',
         'byparr',
@@ -28,10 +29,12 @@ final class HouseholdWords
         'calibre',
         'calibre web automated',
         'configarr',
+        'cross seed',
         'dashy',
         'docker',
         'emby',
         'flaresolverr',
+        'gatus',
         'gluetun',
         'gotify',
         'homepage',
@@ -63,6 +66,7 @@ final class HouseholdWords
         'traefik',
         'transmission',
         'unpackerr',
+        'uptime kuma',
         'whisparr',
         'wireguard',
     ];
