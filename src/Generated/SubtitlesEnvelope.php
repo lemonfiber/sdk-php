@@ -16,6 +16,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * The `subtitles` envelope, shaped as the contract describes it.
  *
  * @phpstan-import-type EpisodeNumbers from Shapes
+ * @phpstan-import-type Instant from Shapes
  * @phpstan-import-type Proof from Shapes
  * @phpstan-type FetchOutcome array{placed: list<SubtitlePlacement>, state: 'fetched', unfound: list<UnfoundSubtitle>}|array{state: 'rehearsed'}|array{state: 'unanswered', why: string}
  * @phpstan-type ItemFetched array{item: SubtitledItem, outcome: FetchOutcome}
@@ -23,7 +24,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-type MissingSubtitles array{item: SubtitledItem, languages: list<string>}
  * @phpstan-type SubtitlePlacement array{file: string, language: string, provider: string}
  * @phpstan-type SubtitleProviderRead array{account: bool, in_use: bool, name: string, paid: bool, state: SubtitleProviderState}
- * @phpstan-type SubtitleProviderState 'working'|array{'rate-limited': array{until: int}}|array{unavailable: array{why: string}}|array{refused: array{why: string}}|'off'
+ * @phpstan-type SubtitleProviderState 'working'|array{'rate-limited': array{until: Instant}}|array{unavailable: array{why: string}}|array{refused: array{why: string}}|'off'
  * @phpstan-type SubtitledItem array{episode?: EpisodeNumbers|null, id: int, which: MediaKind}
  * @phpstan-type SubtitlesReport array{fetched?: list<ItemFetched>, finder?: string|null, languages: list<string>, missing: list<MissingSubtitles>, proof: Proof, providers: list<SubtitleProviderRead>, rehearsed: bool, state: SubtitlesState}
  * @phpstan-type SubtitlesState 'unconfigured'|'no-profile'|'unproven'|'ready'|'fetching'|'complete'|'degraded'

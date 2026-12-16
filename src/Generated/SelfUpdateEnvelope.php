@@ -15,9 +15,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
 /**
  * The `self-update` envelope, shaped as the contract describes it.
  *
- * @phpstan-type Installed 'homebrew'|'scoop'|'winget'|'cargo'|'distribution'|'installer'|'elsewhere'|'image'|'untellable'
- * @phpstan-type SelfUpdateStanding 'current'|'update-available'|'managed-externally'|'check-failed'
- * @phpstan-type UpdateReport array{afterwards: string, asked?: string|null, at?: string|null, carries: string, changed?: string|null, command?: string|null, configuration?: string|null, installed: Installed, instead?: string|null, offered?: string|null, owner?: string|null, replaceable?: bool|null, running: string, standing: SelfUpdateStanding, untold?: string|null}
+ * @phpstan-import-type UpdateReport from Shapes
  * @phpstan-type Data UpdateReport
  */
 final class SelfUpdateEnvelope
