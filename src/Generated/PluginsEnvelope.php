@@ -88,8 +88,9 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-type ServiceEgress array{hosts: list<ServiceEgressHost>, opens?: list<ServiceEgressOpens>, read_at?: string|null}
  * @phpstan-type ServiceEgressHost array{host: string, read_from: list<string>}
  * @phpstan-type ServiceEgressOpens array{hosts: list<ServiceEgressHost>, name: string, plex_link?: string|null, settings?: list<string>}
- * @phpstan-type ServiceFields array{args?: list<string>, certificate?: ServiceCertificate|null, config_ro?: bool, container_hostname?: string|null, data_ro?: bool, egress?: ServiceEgress|null, env?: array<string, ServiceValue>, mem_limit_mib?: int|null, mount?: list<ServiceMount>, network?: ServiceNetwork|null, posture?: ServicePosture, publish?: list<ServicePublish>, rebuilt?: list<string>, rehearsal?: ServiceRehearsal|null, schedule?: Schedule|null, shares_config?: string|null, tmpfs?: list<string>, user_mode?: ServiceUserModeWritten|null}
+ * @phpstan-type ServiceFields array{args?: list<string>, certificate?: ServiceCertificate|null, config_ro?: bool, container_hostname?: string|null, data_ro?: bool, egress?: ServiceEgress|null, env?: array<string, ServiceValue>, mem_limit_mib?: int|null, metrics?: ServiceMetrics|null, mount?: list<ServiceMount>, network?: ServiceNetwork|null, posture?: ServicePosture, publish?: list<ServicePublish>, rebuilt?: list<string>, rehearsal?: ServiceRehearsal|null, schedule?: Schedule|null, shares_config?: string|null, tmpfs?: list<string>, user_mode?: ServiceUserModeWritten|null}
  * @phpstan-type ServiceIdVariables array{gid_env: string, uid_env: string}
+ * @phpstan-type ServiceMetrics array{path: string, port: int, series: list<string>}
  * @phpstan-type ServiceMount array{from: string, ro?: bool, to: string}
  * @phpstan-type ServiceNetwork array{egress_for?: string|null, fenced?: bool, internal?: bool, via?: string|null}
  * @phpstan-type ServicePosture 'standard'|'confined'
