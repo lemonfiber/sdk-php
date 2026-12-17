@@ -16,8 +16,8 @@ use function str_replace;
  * spelled by a caller: the contract carries envelope kinds and no endpoints, so
  * a path is knowledge this client keeps on its callers' behalf, and a caller
  * spelling one breaks silently the day lemonfiber moves it. The reads are
- * written on {@see MachineReads} and {@see HouseholdReads}, which this class
- * implements, so each is `Api::…_ENDPOINT` all the same.
+ * written on {@see MachineReads}, {@see AutomationReads} and {@see HouseholdReads},
+ * which this class implements, so each is `Api::…_ENDPOINT` all the same.
  * `scripts/the_doors_this_client_names.py` holds them to the contract page in
  * both directions, a read named there being unreachable without one.
  *
@@ -28,7 +28,7 @@ use function str_replace;
  * and goes through {@see self::action()}. That is the line between what a
  * browser may repeat and what it may not.
  */
-final class Api implements HouseholdReads, MachineReads
+final class Api implements AutomationReads, HouseholdReads, MachineReads
 {
     /**
      * The `api_version` integer this client speaks.

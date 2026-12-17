@@ -431,46 +431,6 @@ interface MachineReads
     public const string COPYING_ENDPOINT = '/api/copying';
 
     /**
-     * The endpoint answering with each automation the stack runs, as the `automations`
-     * envelope ({@see \Lemonfiber\Sdk\Generated\AutomationsEnvelope}): its kind, the service
-     * id it runs under, and its proof: whether it is working, unproven or unknown, when it last
-     * ran, what it ran against and why it is not working. It is answered to the operator and
-     * to a `read` or `act` key, and refused to a member, a key scoped to one and a client that
-     * proves no credential. It takes nothing.
-     */
-    public const string AUTOMATIONS_ENDPOINT = '/api/automations';
-
-    /**
-     * The endpoint answering with cross-seeding, as the `cross-seed` envelope
-     * ({@see \Lemonfiber\Sdk\Generated\CrossSeedEnvelope}): the automation's state and its
-     * proof, the last pass or the one running with each indexer it asked, each local item it
-     * matched with what became of each match, and whether the torrent client's credential is
-     * accepted. It is answered to the operator and to a key whose scope reaches it, refused to a
-     * member and a key scoped to one, and refused as an automation not run where the stack does
-     * not run it. It takes nothing.
-     */
-    public const string CROSS_SEED_ENDPOINT = '/api/cross-seed';
-
-    /**
-     * The endpoint answering with announce-driven grabbing, as the `announce` envelope
-     * ({@see \Lemonfiber\Sdk\Generated\AnnounceEnvelope}): the automation's state and its
-     * proof, each channel and when it last delivered a line, each filter's grabs against its cap
-     * and whether it has gone silent, each match held and why, and how many lines were recorded
-     * unparsed. It is answered to the operator and to a key whose scope reaches it, refused to a
-     * member and a key scoped to one, and refused as an automation not run where the stack does
-     * not run it. It takes nothing.
-     */
-    public const string ANNOUNCE_ENDPOINT = '/api/announce';
-
-    /**
-     * The endpoint answering with playback statistics ({@see \Lemonfiber\Sdk\Generated\PlaybackStatsEnvelope}):
-     * the recorder's state and proof, the backfill, the days kept and each day's totals, naming no
-     * member and no title. It takes nothing, is refused to a member and a key scoped to one, and
-     * says it is unconfigured where no media server reports playback.
-     */
-    public const string PLAYBACK_STATS_ENDPOINT = '/api/playback-stats';
-
-    /**
      * The endpoint answering with the subtitle finder, as the `subtitles` envelope
      * ({@see \Lemonfiber\Sdk\Generated\SubtitlesEnvelope}): where it stands, the language
      * profile, each provider with its state and whether it is in use, each item missing a
