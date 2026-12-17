@@ -8,9 +8,9 @@ namespace Lemonfiber\Sdk\Contract;
  * The reads about the automations the stack runs beside it: which run and how each stands, and
  * each one's own report.
  *
- * Held on an interface {@see Api} implements, so every one is `Api::…_ENDPOINT` to a caller,
- * as every path this client holds is. The reads about the machine itself are
- * {@see MachineReads}, and those about the household and who gets in are {@see HouseholdReads}.
+ * Held on an interface {@see MachineReads} extends, so every one is `Api::…_ENDPOINT` to a
+ * caller, as every path this client holds is, and `MachineReads::…_ENDPOINT` as well. The
+ * reads about the household and who gets in are {@see HouseholdReads}.
  */
 interface AutomationReads
 {

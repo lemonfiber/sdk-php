@@ -9,10 +9,11 @@ namespace Lemonfiber\Sdk\Contract;
  * it keeps and holds, and what it can do.
  *
  * Held on an interface {@see Api} implements, so every one is `Api::…_ENDPOINT` to a caller,
- * as every path this client holds is. The reads about the household and who gets in are
- * {@see HouseholdReads}.
+ * as every path this client holds is. The reads about the automations the stack runs are
+ * {@see AutomationReads}, which this interface extends, and those about the household and who
+ * gets in are {@see HouseholdReads}.
  */
-interface MachineReads
+interface MachineReads extends AutomationReads
 {
     /**
      * The endpoint answering with what the services have been saying.
