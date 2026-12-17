@@ -90,6 +90,7 @@ it('names the reads it holds a path for, and holds no path it has no caller for'
         ->and(Api::CROSS_SEED_ENDPOINT)->toBe('/api/cross-seed')
         ->and(Api::ANNOUNCE_ENDPOINT)->toBe('/api/announce')
         ->and(Api::PLAYBACK_STATS_ENDPOINT)->toBe('/api/playback-stats')
+        ->and(Api::METRICS_ENDPOINT)->toBe('/api/metrics')
         ->and(Api::SUBTITLES_ENDPOINT)->toBe('/api/subtitles')
         ->and(Api::SUBTITLE_LANGUAGES_ENDPOINT)->toBe('/api/subtitles/languages')
         ->and(Api::QUEUE_ENDPOINT)->toBe('/api/queue')
