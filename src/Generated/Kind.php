@@ -34,6 +34,7 @@ enum Kind: string
     case Catalogue = 'catalogue';
     case Certificate = 'certificate';
     case Channels = 'channels';
+    case Cleanup = 'cleanup';
     case Clients = 'clients';
     case Config = 'config';
     case Copying = 'copying';
