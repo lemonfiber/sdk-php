@@ -38,15 +38,20 @@ function aClientHolding(string $root, string ...$paths): string
     return servingRoutes($root);
 }
 
-/** The client tree at `$root` with its vendored contract serving a DELETE at each of the given paths. */
+/** The client tree at `$root` with its vendored contract serving a DELETE at each of the given paths, a file per path as the index names them. */
 function servingRoutes(string $root, string ...$paths): string
 {
-    $routes = $root . '/contract/web-api/routes.json';
-    if (! is_dir(dirname($routes))) {
-        mkdir(dirname($routes), 0o755, true);
+    $contract = $root . '/contract/web-api';
+    if (! is_dir($contract . '/routes')) {
+        mkdir($contract . '/routes', 0o755, true);
     }
-    $listed = array_map(static fn(string $path): array => ['method' => 'DELETE', 'path' => $path, 'body' => true, 'kinds' => []], $paths);
-    file_put_contents($routes, json_encode($listed, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
+    $files = [];
+    foreach ($paths as $path) {
+        $file = 'routes/' . str_replace(['/', '{', '}'], ['-', '', ''], substr($path, strlen('/api/'))) . '.json';
+        $files[$path] = $file;
+        file_put_contents($contract . '/' . $file, json_encode([['method' => 'DELETE', 'path' => $path, 'body' => true, 'kinds' => []]], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
+    }
+    file_put_contents($contract . '/index.json', json_encode(['routes' => (object) $files], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
 
     return $root;
 }
@@ -125,7 +130,7 @@ it('Q-R66 — refuses a door this client holds that neither the contract page no
     [$code, $said] = theGateOn($repo, $spec);
 
     expect($code)->toBe(1)
-        ->and($said)->toContain('nor contract/web-api/routes.json serves a route at them: /api/invented');
+        ->and($said)->toContain('nor the routes contract/web-api/index.json names serve them: /api/invented');
 });
 
 it('takes a door the page does not name where the routes serve it, or serve a name composed onto it', function (): void {
@@ -144,12 +149,26 @@ it('refuses a client tree with no vendored list of routes', function (): void {
     $reads = enoughReads();
     $spec = aPageNaming(sys_get_temp_dir() . '/' . uniqid('spec', true), ...$reads);
     $repo = aClientHolding(sys_get_temp_dir() . '/' . uniqid('repo', true), ...$reads);
-    file_put_contents($repo . '/contract/web-api/routes.json', '{}');
+    file_put_contents($repo . '/contract/web-api/index.json', '{}');
 
     [$code, $said] = theGateOn($repo, $spec);
 
     expect($code)->toBe(1)
         ->and($said)->toContain('no list of routes at');
+});
+
+it('refuses a route file the index names that is missing or lies outside the contract', function (): void {
+    $reads = enoughReads();
+    $spec = aPageNaming(sys_get_temp_dir() . '/' . uniqid('spec', true), ...$reads);
+    $repo = servingRoutes(aClientHolding(sys_get_temp_dir() . '/' . uniqid('repo', true), ...$reads), '/api/keys');
+    file_put_contents($repo . '/routes.json', '[{"method":"GET","path":"/api/elsewhere"}]');
+    file_put_contents($repo . '/contract/web-api/index.json', '{"routes":{"/api/keys":"routes/gone.json","/api/elsewhere":"../../routes.json"}}');
+
+    [$code, $said] = theGateOn($repo, $spec);
+
+    expect($code)->toBe(1)
+        ->and($said)->toContain('names routes/gone.json for /api/keys, and no list of routes is there')
+        ->and($said)->toContain('names ../../routes.json for /api/elsewhere, and no list of routes is there');
 });
 
 it('reads the paths held on every file of the contract folder, not only on Api', function (): void {

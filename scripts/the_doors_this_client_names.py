@@ -51,10 +51,13 @@ FENCE = re.compile(r"```[a-z]*\n(.*?)```", re.DOTALL)
 # `Api::bundle()`, so the segment is stripped before the two are compared.
 TEMPLATED = re.compile(r"/\{[^}]+\}$")
 
-# Every route the vendored contract serves, relative to the repository root. A
-# path this client holds that the reading block does not name is one of these,
-# served at another method or as the base a `{…}` segment is composed onto.
-ROUTES = pathlib.Path("contract/web-api/routes.json")
+# The vendored contract, relative to the repository root, and the index naming
+# its files. The index's `routes` maps each path the surface serves to the file
+# listing the routes at it. A path this client holds that the reading block does
+# not name is one of these, served at another method or as the base a `{…}`
+# segment is composed onto.
+CONTRACT = pathlib.Path("contract/web-api")
+INDEX = CONTRACT / "index.json"
 
 # Below this a reading has found the wrong text rather than a smaller surface.
 # A floor under the *reading* rather than a count of the doors, so it trails the
@@ -104,15 +107,34 @@ def named(spec: pathlib.Path) -> tuple[set[str], list[str]]:
 
 def served(root: pathlib.Path) -> tuple[set[str], list[str]]:
     """Every path the vendored contract serves a route at, and each one's base before a `{…}`."""
-    listing = root / ROUTES
+    folder = (root / CONTRACT).resolve()
+    index = root / INDEX
     try:
-        routes = json.loads(listing.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        routes = None
-    if not isinstance(routes, list):
-        return set(), [f"no list of routes at {listing} — vendor the contract first"]
-    paths = {route["path"] for route in routes if isinstance(route, dict) and "path" in route}
-    return paths | {TEMPLATED.sub("", path) for path in paths}, []
+        files = json.loads(index.read_text(encoding="utf-8")).get("routes")
+    except (OSError, ValueError, AttributeError):
+        files = None
+    if not isinstance(files, dict):
+        return set(), [f"no list of routes at {index} — vendor the contract first"]
+
+    paths: set[str] = set()
+    problems: list[str] = []
+    for path, name in sorted(files.items()):
+        listing = (folder / str(name)).resolve()
+        try:
+            routes = (
+                json.loads(listing.read_text(encoding="utf-8"))
+                if listing.is_relative_to(folder)
+                else None
+            )
+        except (OSError, ValueError):
+            routes = None
+        if not isinstance(routes, list) or not routes:
+            problems.append(f"{index} names {name} for {path}, and no list of routes is there")
+            continue
+        paths.update(
+            route["path"] for route in routes if isinstance(route, dict) and "path" in route
+        )
+    return paths | {TEMPLATED.sub("", path) for path in paths}, problems
 
 
 def main() -> int:
@@ -153,7 +175,7 @@ def main() -> int:
     if unnamed:
         problems.append(
             f"this client holds these paths, and neither `{HEADING}` in {PAGE} names "
-            f"them nor {ROUTES} serves a route at them: {', '.join(unnamed)}"
+            f"them nor the routes {INDEX} names serve them: {', '.join(unnamed)}"
         )
 
     if problems:
