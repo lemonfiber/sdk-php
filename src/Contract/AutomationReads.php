@@ -61,4 +61,12 @@ interface AutomationReads
      * refused to a member and a key scoped to one.
      */
     public const string METRICS_ENDPOINT = '/api/metrics';
+
+    /**
+     * The endpoint answering with library cleanup ({@see \Lemonfiber\Sdk\Generated\CleanupEnvelope}):
+     * its state and proof, the idle days, the plan last drawn with its id and each candidate's file,
+     * size, rule and evidence naming nobody, and what the last apply removed, kept or found already
+     * gone. It takes nothing and is refused to a member and a key scoped to one.
+     */
+    public const string CLEANUP_ENDPOINT = '/api/cleanup';
 }

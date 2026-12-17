@@ -25,17 +25,22 @@ use Lemonfiber\Sdk\WaitingCode;
 use Saloon\Http\Request;
 
 /**
- * Every route the vendored contract lists, as `METHOD path`.
+ * Every route the vendored contract lists, as `METHOD path`, from each file its index names for a path.
  *
  * @return list<array{method: string, path: string}>
  */
 function theRoutesListed(): array
 {
-    $listed = json_decode((string) file_get_contents(__DIR__ . '/../../contract/web-api/routes.json'), true, flags: JSON_THROW_ON_ERROR);
+    $contract = __DIR__ . '/../../contract/web-api/';
+    $index = json_decode((string) file_get_contents($contract . 'index.json'), true, flags: JSON_THROW_ON_ERROR);
+    $files = is_array($index) && is_array($index['routes'] ?? null) ? $index['routes'] : [];
     $routes = [];
-    foreach (is_array($listed) ? $listed : [] as $route) {
-        if (is_array($route) && is_string($route['method'] ?? null) && is_string($route['path'] ?? null)) {
-            $routes[] = ['method' => $route['method'], 'path' => $route['path']];
+    foreach ($files as $file) {
+        $listed = is_string($file) ? json_decode((string) file_get_contents($contract . $file), true, flags: JSON_THROW_ON_ERROR) : [];
+        foreach (is_array($listed) ? $listed : [] as $route) {
+            if (is_array($route) && is_string($route['method'] ?? null) && is_string($route['path'] ?? null)) {
+                $routes[] = ['method' => $route['method'], 'path' => $route['path']];
+            }
         }
     }
 

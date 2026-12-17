@@ -52,6 +52,10 @@ enum RefusalCode: string
     case NotARevocation = 'ASK-14';
     case NotRun = 'AUTOMATION-1';
     case BundleNotHeld = 'BUNDLE-8';
+    case NoWatchData = 'CLEANUP-1';
+    case PlanChanged = 'CLEANUP-2';
+    case NoSuchPlan = 'CLEANUP-3';
+    case Held = 'CLEANUP-4';
     case ReplacementMoved = 'CRED-4';
     case GivenRejected = 'CRED-6';
     case GivenUnanswered = 'CRED-7';

@@ -17,10 +17,10 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  *
  * @phpstan-import-type EpisodeNumbers from Shapes
  * @phpstan-import-type Instant from Shapes
+ * @phpstan-import-type MediaKind from Shapes
  * @phpstan-import-type Proof from Shapes
  * @phpstan-type FetchOutcome array{placed: list<SubtitlePlacement>, state: 'fetched', unfound: list<UnfoundSubtitle>}|array{state: 'rehearsed'}|array{state: 'unanswered', why: string}
  * @phpstan-type ItemFetched array{item: SubtitledItem, outcome: FetchOutcome}
- * @phpstan-type MediaKind 'tv'|'movies'
  * @phpstan-type MissingSubtitles array{item: SubtitledItem, languages: list<string>}
  * @phpstan-type SubtitlePlacement array{file: string, language: string, provider: string}
  * @phpstan-type SubtitleProviderRead array{account: bool, in_use: bool, name: string, paid: bool, state: SubtitleProviderState}
