@@ -13,7 +13,7 @@ use Lemonfiber\Sdk\ActionRequest;
 /**
  * The `plugin-install` action, as the contract lists it.
  *
- * `offer`, `approved` carry the operator's yes to what it would cost.
+ * `offer`, `approved`, `declined` carry the operator's yes to what it would cost.
  */
 final class PluginInstallAction extends ActionRequest
 {
@@ -27,6 +27,7 @@ final class PluginInstallAction extends ActionRequest
      * @param  string|null  $source  Where a plugin comes from: its name in the catalogue, its directory on this machine or the `plugin.toml` inside it, or a git repository, at a branch, tag or commit named after its last `@`.
      * @param  list<array{pem: string}|array{issuer: string, repository: string, subject: string}>  $signers  Who the operator names as signing a plugin's images: each a P-256 public key as `{"pem": …}`, or a keyless identity as `{"issuer": …, "subject": …, "repository": …}`. Checked for a source the operator names, and never applied to a plugin named from the catalogue or the bundle.
      * @param  list<string>  $approved  Carries the operator's yes. Every value a recipe would carry elsewhere that is approved, as `value@destination`, every privileged shape, as `shape@service`, and every credential granted to a plugin, as `setting@plugin`, exactly as the reading lists them.
+     * @param  list<string>  $declined  Carries the operator's yes. Every credential of another service a plugin's reading names that the operator declines, as `setting@plugin`, exactly as the reading lists it: it does not cross, and the install or update goes on without it.
      * @param  list<string>  $inputs  Every value the operator supplies for an input a recipe asks for, as `name=value`. What follows the `=` may be a secret, and is never repeated back.
      */
     public function __construct(
@@ -34,6 +35,7 @@ final class PluginInstallAction extends ActionRequest
         public readonly ?string $source = null,
         public readonly array $signers = [],
         public readonly array $approved = [],
+        public readonly array $declined = [],
         public readonly array $inputs = [],
     ) {}
 
@@ -47,7 +49,7 @@ final class PluginInstallAction extends ActionRequest
      */
     public function consent(): array
     {
-        return ['offer', 'approved'];
+        return ['offer', 'approved', 'declined'];
     }
 
     /**
@@ -68,6 +70,7 @@ final class PluginInstallAction extends ActionRequest
             'source' => $this->source,
             'signers' => $this->signers,
             'approved' => $this->approved,
+            'declined' => $this->declined,
             'inputs' => $this->inputs,
         ];
     }

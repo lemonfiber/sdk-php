@@ -183,7 +183,7 @@ final class RefusalDescription
             RefusalCode::NothingToRun => 'Raised when a run names a plugin that is not installed, or a demand recipe the plugin does not declare.',
             RefusalCode::ManifestUnkept => 'Raised when the manifest kept for an installed plugin is missing or is not the one that was installed, so its demand recipes cannot be read.',
             RefusalCode::UnaimedCrossing => 'Raised when a third-party plugin declares a secret of another service that names no capability of its own it is for.',
-            RefusalCode::NoGrant => 'Raised when a grant asked to be revoked is not one the plugin holds.',
+            RefusalCode::NoGrant => 'Raised when a grant asked to be revoked is not one the plugin holds, or one asked to be given is not one it waits for.',
             RefusalCode::EarlierTaken => 'Raised when a plugin\'s setting or secret names, as the variable an earlier release kept its value under, one another installed plugin\'s setting or secret names.',
             RefusalCode::AnotherSource => 'Raised when a plugin carrying the id of a part this build pins comes from anywhere but that pin.',
             RefusalCode::Unconforming => 'Raised when a case of a contract a plugin\'s adapter speaks fails, or no recording the plugin ships answers it.',

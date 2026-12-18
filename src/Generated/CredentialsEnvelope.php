@@ -15,14 +15,14 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
 /**
  * The `credentials` envelope, shaped as the contract describes it.
  *
- * @phpstan-import-type Instant from Shapes
+ * @phpstan-import-type CredentialGranted from Shapes
  * @phpstan-import-type ValueOrigin from Shapes
- * @phpstan-type CredentialGranted array{at?: Instant|null, credential: string, for: string, of: string, plugin: string}
+ * @phpstan-type CredentialGiven array{agreement: string, given: bool, grant: CredentialGranted, restarts: list<string>, unrestarted?: string|null}
  * @phpstan-type CredentialHeld array{advisory?: string|null, consumers: list<string>, fingerprint?: string|null, from: ValueOrigin, location: string, name: string, origin: Origin, setting: string, state: CredentialState}
  * @phpstan-type CredentialReach array{reach: 'updated'}|array{detail: string, reach: 'pending'}|array{detail: string, reach: 'failed'}
- * @phpstan-type CredentialRevoked array{agreement: string, ended: bool, grant: CredentialGranted, restarts: list<string>, unrestarted?: string|null}
+ * @phpstan-type CredentialRevoked array{agreement: string, ended: bool, grant: CredentialGranted, held: bool, restarts: list<string>, rotate: string, unrestarted?: string|null}
  * @phpstan-type CredentialState 'absent'|'active'|'stale'|'invalid'|'rotating'|'superseded'
- * @phpstan-type Inventory array{grants: list<CredentialGranted>, held: list<CredentialHeld>, protection: Protection, rehearsed: bool, revealed?: Revealed|null, revoked?: CredentialRevoked|null, rotated?: Rotation|null}
+ * @phpstan-type Inventory array{granted?: CredentialGiven|null, grants: list<CredentialGranted>, held: list<CredentialHeld>, protection: Protection, rehearsed: bool, revealed?: Revealed|null, revoked?: CredentialRevoked|null, rotated?: Rotation|null}
  * @phpstan-type Origin 'operator'|'service'|'lemonfiber'
  * @phpstan-type Propagation array{consumer: string, reach: CredentialReach}
  * @phpstan-type Protection array{against: list<string>, not_against: list<string>, summary: string}
