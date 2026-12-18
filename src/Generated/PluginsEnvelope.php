@@ -92,7 +92,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-type ServiceIdVariables array{gid_env: string, uid_env: string}
  * @phpstan-type ServiceMetrics array{path: string, port: int, series: list<string>}
  * @phpstan-type ServiceMount array{from: string, ro?: bool, to: string}
- * @phpstan-type ServiceNetwork array{egress_for?: string|null, fenced?: bool, internal?: bool, via?: string|null}
+ * @phpstan-type ServiceNetwork array{egress_for?: string|null, fenced?: bool, fronted?: bool, internal?: bool, via?: string|null}
  * @phpstan-type ServicePosture 'standard'|'confined'
  * @phpstan-type ServicePublish array{listens?: int|null, port: int}
  * @phpstan-type ServiceRehearsal array{at: string, service: string}
