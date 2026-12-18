@@ -63,6 +63,16 @@ interface AutomationReads
     public const string METRICS_ENDPOINT = '/api/metrics';
 
     /**
+     * The endpoint answering with one metrics dashboard, as the `metrics-dashboard` envelope
+     * ({@see \Lemonfiber\Sdk\Generated\MetricsDashboardEnvelope}): each of its panels with each
+     * series over `range`, in whole seconds from 300 to the days kept, 86400 where none is given,
+     * at most 500 points a series. The dashboard's name, one the `metrics` envelope lists, is the
+     * last segment, and {@see Api::dashboard()} composes it on; a name no dashboard has is refused
+     * with `METRICS.NO_SUCH_DASHBOARD`. It is refused to a member and a key scoped to one.
+     */
+    public const string METRICS_DASHBOARDS_ENDPOINT = '/api/metrics/dashboards';
+
+    /**
      * The endpoint answering with library cleanup ({@see \Lemonfiber\Sdk\Generated\CleanupEnvelope}):
      * its state and proof, the idle days, the plan last drawn with its id and each candidate's file,
      * size, rule and evidence naming nobody, and what the last apply removed, kept or found already

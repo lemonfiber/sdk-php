@@ -92,6 +92,7 @@ it('names the reads it holds a path for, and holds no path it has no caller for'
         ->and(Api::PLAYBACK_STATS_ENDPOINT)->toBe('/api/playback-stats')
         ->and(Api::METRICS_ENDPOINT)->toBe('/api/metrics')
         ->and(Api::CLEANUP_ENDPOINT)->toBe('/api/cleanup')
+        ->and(Api::METRICS_DASHBOARDS_ENDPOINT)->toBe('/api/metrics/dashboards')
         ->and(Api::SUBTITLES_ENDPOINT)->toBe('/api/subtitles')
         ->and(Api::SUBTITLE_LANGUAGES_ENDPOINT)->toBe('/api/subtitles/languages')
         ->and(Api::QUEUE_ENDPOINT)->toBe('/api/queue')
@@ -174,6 +175,12 @@ it('composes the paths the pictures of a title are read under', function (): voi
         ->and(Api::poster('81'))->toBe('/api/held/81/poster')
         ->and(Api::backdrop('4f2a9c'))->toBe('/api/held/4f2a9c/backdrop')
         ->and(Api::backdrop('../keys'))->toBe('/api/held/..%2Fkeys/backdrop');
+});
+
+it('composes the path a metrics dashboard is read under', function (): void {
+    expect(Api::dashboard('stack'))->toBe('/api/metrics/dashboards/stack')
+        ->and(Api::dashboard('sonarr'))->toBe('/api/metrics/dashboards/sonarr')
+        ->and(Api::dashboard('../keys'))->toBe('/api/metrics/dashboards/..%2Fkeys');
 });
 
 it('composes the path the poster of a title a search offered is read under', function (): void {

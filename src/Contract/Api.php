@@ -266,6 +266,14 @@ final class Api implements HouseholdReads, MachineReads
         return self::filledIn(self::REQUEST_POSTER_ENDPOINT, self::REFERENCE, $reference);
     }
 
+    /**
+     * Where the metrics dashboard of that name is read, the name encoded as one segment.
+     */
+    public static function dashboard(string $name): string
+    {
+        return self::METRICS_DASHBOARDS_ENDPOINT . '/' . rawurlencode($name);
+    }
+
     private static function filledIn(string $template, string $placeholder, string $value): string
     {
         return str_replace($placeholder, rawurlencode($value), $template);
