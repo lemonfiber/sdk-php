@@ -50,6 +50,7 @@ final class RefusalStatus
             RefusalCode::IdempotencyKeyReused => 400,
             RefusalCode::NotARevocation => 400,
             RefusalCode::NotRun => 404,
+            RefusalCode::QueryRefused => 401,
             RefusalCode::BundleNotHeld => 404,
             RefusalCode::NoWatchData => 409,
             RefusalCode::PlanChanged => 409,

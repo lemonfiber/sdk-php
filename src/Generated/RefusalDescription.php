@@ -50,6 +50,7 @@ final class RefusalDescription
             RefusalCode::IdempotencyKeyReused => 'Raised where an `Idempotency-Key` already sent with one action and its arguments is sent with another.',
             RefusalCode::NotARevocation => 'Raised where the body of a revocation is not `dry_run` alone.',
             RefusalCode::NotRun => 'Raised where an automation the stack does not run was asked about or asked to act.',
+            RefusalCode::QueryRefused => 'Raised when a metrics query arrives without the key the core minted for the renderer.',
             RefusalCode::BundleNotHeld => 'Raised when a name does not name one of the bundles this run kept.',
             RefusalCode::NoWatchData => 'Raised where a cleanup plan was asked while the record of playback cannot be read, its proof is not working, or members\' history is off.',
             RefusalCode::PlanChanged => 'Raised where a plan asked to be applied no longer matches what the library holds.',

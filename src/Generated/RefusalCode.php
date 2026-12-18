@@ -51,6 +51,7 @@ enum RefusalCode: string
     case IdempotencyKeyReused = 'ASK-13';
     case NotARevocation = 'ASK-14';
     case NotRun = 'AUTOMATION-1';
+    case QueryRefused = 'AUTOMATION-2';
     case BundleNotHeld = 'BUNDLE-8';
     case NoWatchData = 'CLEANUP-1';
     case PlanChanged = 'CLEANUP-2';
