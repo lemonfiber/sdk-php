@@ -69,6 +69,7 @@ enum Kind: string
     case Logs = 'logs';
     case LogsExported = 'logs-exported';
     case Metrics = 'metrics';
+    case MetricsDashboard = 'metrics-dashboard';
     case Migration = 'migration';
     case MintedKey = 'minted-key';
     case Music = 'music';

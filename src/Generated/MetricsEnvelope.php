@@ -16,7 +16,10 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * The `metrics` envelope, shaped as the contract describes it.
  *
  * @phpstan-import-type Instant from Shapes
- * @phpstan-type MetricsReport array{bytes: int, hosted: bool, keep_days: int, projected_bytes: int, rehearsed: bool, state: MetricsState, targets: list<MetricsTarget>}
+ * @phpstan-import-type Proof from Shapes
+ * @phpstan-type MetricsDashboardStanding array{drifted: bool, empty?: list<string>, name: string, title: string}
+ * @phpstan-type MetricsRenderer array{drifted?: list<string>, service: string}
+ * @phpstan-type MetricsReport array{bytes: int, dashboards: list<MetricsDashboardStanding>, hosted: bool, keep_days: int, projected_bytes: int, proof: Proof, rehearsed: bool, renderer?: MetricsRenderer|null, state: MetricsState, targets: list<MetricsTarget>}
  * @phpstan-type MetricsState 'unconfigured'|'healthy'|'partial'|'stale'|'unconfigured-store'
  * @phpstan-type MetricsTarget array{dropped: int, last_scrape?: Instant|null, missing?: list<string>, service: string, state: TargetState, why?: string|null}
  * @phpstan-type TargetState 'up'|'down'|'unmonitored'

@@ -113,6 +113,8 @@ enum RefusalCode: string
     case OfflineInstallUnheld = 'LIFE-14';
     case OfflineInstallUnread = 'LIFE-15';
     case PullThrottled = 'LIFE-16';
+    case NoSuchDashboard = 'METRICS-1';
+    case NoSuchRange = 'METRICS-2';
     case OfferMoved = 'MIGRATE-1';
     case NotABackendName = 'NOTIFY-1';
     case BackendNameTaken = 'NOTIFY-2';
