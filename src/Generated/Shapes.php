@@ -33,6 +33,9 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type Condition 'inactive'|'degraded'|'partial'|'active'
  * @phpstan-type ConflictReport array{held_by: string, port: int, wanted_by: string}
  * @phpstan-type Counted array{limit?: int|null, period?: string|null, remaining?: int|null, used: int}
+ * @phpstan-type CredentialGrantEnded array{grant: CredentialGranted, held: bool, rotate: string}
+ * @phpstan-type CredentialGrantState 'granted'|'waiting'
+ * @phpstan-type CredentialGranted array{asks?: string|null, at?: Instant|null, credential: string, for: string, of: string, plugin: string, state: CredentialGrantState}
  * @phpstan-type CredentialTaken array{state: 'accepted'}|array{state: 'refused', why: string}
  * @phpstan-type Criticality 'critical'|'core'|'important'|'enhancing'|'optional'
  * @phpstan-type DashboardProtocol 'usenet'|'torrent'
@@ -90,7 +93,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type PluginConstraint 'status'|'json'|'json_has_keys'|'json_types'|'json_at_least'|'json_array_min'|'json_is_absent'|'content_type'|'body_starts_with'|'exit'|'stdout_starts_with'
  * @phpstan-type PluginEvidence 'recordings'|'service'
  * @phpstan-type PluginFailingAsDeclared array{constraint: PluginConstraint, fixture: string, held: string, place?: string|null, reason: string}
- * @phpstan-type PluginGrant array{at?: Instant|null, credential: string, for: string, of: string}
+ * @phpstan-type PluginGrant array{asks?: string|null, at?: Instant|null, credential: string, for: string, of: string}
  * @phpstan-type PluginShape 'egress-guard'|'render'
  * @phpstan-type PluginTaking array{approval: string, devices: list<string>, grants: list<string>, grouped: bool, service: string, shape: PluginShape}
  * @phpstan-type PluginVerdict array{outcome: 'passed'}|array{faults: list<string>, outcome: 'failed'}|array{outcome: 'unproven', why: string}|array{declared: list<PluginFailingAsDeclared>, outcome: 'failing-as-declared'}|array{outcome: 'open', why: string}
