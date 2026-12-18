@@ -112,6 +112,8 @@ final class RefusalStatus
             RefusalCode::OfflineInstallUnheld => 409,
             RefusalCode::OfflineInstallUnread => 409,
             RefusalCode::PullThrottled => 503,
+            RefusalCode::NoSuchDashboard => 404,
+            RefusalCode::NoSuchRange => 400,
             RefusalCode::OfferMoved => 400,
             RefusalCode::NotABackendName => 400,
             RefusalCode::BackendNameTaken => 409,
