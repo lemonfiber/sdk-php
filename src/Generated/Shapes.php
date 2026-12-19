@@ -150,7 +150,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type Undo array{action: Action, target: string}
  * @phpstan-type UndoLeft array{because: string, target: string}
  * @phpstan-type UndoNoted array{because: string, target: string}
- * @phpstan-type UndoReversal array{left: list<UndoLeft>, noted?: list<UndoNoted>, rehearsed: bool, reversed: list<Undo>}
+ * @phpstan-type UndoReversal array{ended?: list<CredentialGrantEnded>, given?: list<CredentialGranted>, left: list<UndoLeft>, noted?: list<UndoNoted>, rehearsed: bool, reversed: list<Undo>}
  * @phpstan-type Unfilled array{by: string, capability: string, files?: string|null, media_types?: list<string>, native?: Apis|null}
  * @phpstan-type Unit array{medium: 'music', unit: MusicUnit}|array{medium: 'books', unit: BookUnit}
  * @phpstan-type Unrated 'held-back'|'let-through'
