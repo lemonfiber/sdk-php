@@ -98,12 +98,13 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-type ServicePublish array{listens?: int|null, port: int}
  * @phpstan-type ServiceRehearsal array{at: string, service: string}
  * @phpstan-type ServiceSecretOf array{secret: string, within?: string|null}
- * @phpstan-type ServiceSetting array{default: ServiceConstant, needs?: array<string, list<ServiceConstant>>, one_of?: list<SettingChoice>|null, recorded_with?: RecordedWith|null, setting: string, was?: string|null}
+ * @phpstan-type ServiceSetting array{default: ServiceConstant, description?: string|null, needs?: array<string, list<ServiceConstant>>, one_of?: list<SettingChoice>|null, recorded_with?: RecordedWith|null, setting: string, was?: string|null}
  * @phpstan-type ServiceUrlOf array{files?: string|null, native?: string|null, url_of: string}
  * @phpstan-type ServiceUserMode 'image'|'puid-env'|'uid'
  * @phpstan-type ServiceUserModeWritten ServiceUserMode|ServiceIdVariables
  * @phpstan-type ServiceValue ServiceConstant|ServiceSetting|ServiceUrlOf|ServiceSecretOf
- * @phpstan-type SettingChoice ServiceConstant|SettingChoiceNeeding
+ * @phpstan-type SettingChoice ServiceConstant|SettingChoiceNeeding|SettingChoiceDescribed
+ * @phpstan-type SettingChoiceDescribed array{description: string, needs?: array<string, list<ServiceConstant>>, value: ServiceConstant}
  * @phpstan-type SettingChoiceNeeding array{needs: array<string, list<ServiceConstant>>, values: list<ServiceConstant>}
  * @phpstan-type WiringContest array{by: string, capability: string, claimants: list<string>}
  * @phpstan-type Data PluginInstalls

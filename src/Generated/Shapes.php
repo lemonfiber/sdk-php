@@ -27,7 +27,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type Capacity array{down: int, source: Source, taken: int, through_tunnel: bool, up: int}
  * @phpstan-type CarryingReport array{backup_first: bool, because: string, existing: string, ours: string, refused: bool, service: string, verdict: string}
  * @phpstan-type ChangelogState 'current'|'pending'|'stale'
- * @phpstan-type Choosable array{needs: array<string, list<string>>, open: bool, value: string}
+ * @phpstan-type Choosable array{description?: string|null, needs: array<string, list<string>>, open: bool, value: string}
  * @phpstan-type Chosen array{chosen: 'derived'}|array{chosen: 'named', door: string}|array{chosen: 'refused', door: Refusal}
  * @phpstan-type Code string
  * @phpstan-type Condition 'inactive'|'degraded'|'partial'|'active'
@@ -168,7 +168,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type Vouch array{built_on?: Based|null, digest: string, image: string, service: string, by: string, provenance: 'signed'}|array{built_on?: Based|null, digest: string, image: string, service: string, provenance: 'unproven', why: string}|array{built_on?: Based|null, digest: string, image: string, service: string, provenance: 'refused', why: string}
  * @phpstan-type Waiting array{service: string, wants: list<Wanted>}
  * @phpstan-type WalkthroughStep 'choosing'|'searching'|'grabbing'|'downloading'|'importing'|'scanning'|'available'
- * @phpstan-type Wanted array{choices?: list<string>|null, kind: 'setting', setting: string}|array{kind: 'secret', secret: string}|array{kind: 'service', service: string}
+ * @phpstan-type Wanted array{choices?: list<string>|null, description?: string|null, kind: 'setting', setting: string}|array{kind: 'secret', secret: string}|array{kind: 'service', service: string}
  * @phpstan-type WhenExceeded 'pause'|'throttle'|'continue'
  * @phpstan-type Whose 'stack'|'operator'
  * @phpstan-type Wired array{by: string, origin: ValueOrigin, reaches: Reaches}

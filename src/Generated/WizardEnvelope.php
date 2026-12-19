@@ -19,7 +19,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-import-type SetUp from Shapes
  * @phpstan-import-type SettingReport from Shapes
  * @phpstan-import-type Validation from Shapes
- * @phpstan-type GuardQuestion array{asks: 'choice', choices: list<Choosable>, default?: string|null, setting: string}|array{asks: 'value', needs: array<string, list<string>>, setting: string}|array{asks: 'secret', needs: array<string, list<string>>, secret: string, why: string}
+ * @phpstan-type GuardQuestion array{asks: 'choice', choices: list<Choosable>, default?: string|null, description?: string|null, setting: string}|array{asks: 'value', description?: string|null, needs: array<string, list<string>>, setting: string}|array{asks: 'secret', needs: array<string, list<string>>, secret: string, why: string}
  * @phpstan-type Locale string
  * @phpstan-type Phase 'in-progress'|'reviewing'|'applying'|'applied'
  * @phpstan-type Ran bool
