@@ -97,7 +97,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-type ServicePosture 'standard'|'confined'
  * @phpstan-type ServicePublish array{listens?: int|null, port: int}
  * @phpstan-type ServiceRehearsal array{at: string, service: string}
- * @phpstan-type ServiceSecretOf array{secret: string}
+ * @phpstan-type ServiceSecretOf array{secret: string, within?: string|null}
  * @phpstan-type ServiceSetting array{default: ServiceConstant, needs?: array<string, list<ServiceConstant>>, one_of?: list<SettingChoice>|null, recorded_with?: RecordedWith|null, setting: string, was?: string|null}
  * @phpstan-type ServiceUrlOf array{files?: string|null, native?: string|null, url_of: string}
  * @phpstan-type ServiceUserMode 'image'|'puid-env'|'uid'
