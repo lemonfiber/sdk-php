@@ -1,7 +1,7 @@
 {
     "format": 1,
-    "commit": "7fc598ba5feff9aab088838c9450e4b0c021ab32",
-    "time": "2026-12-19T23:21:48Z",
+    "commit": "37e4238600685c35795e3deb8030ecb1686c09d9",
+    "time": "2026-12-20T00:44:17Z",
     "verdict": "passed",
     "score": 100.0,
     "trees": [
@@ -99,13 +99,11 @@
         {
             "path": "src/Admission.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
             "path": "src/Admitted.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
@@ -117,19 +115,16 @@
         {
             "path": "src/BundleFile.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
             "path": "src/Client.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
             "path": "src/Contract/Api.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
@@ -141,13 +136,11 @@
         {
             "path": "src/Envelope/EnvelopeReader.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
             "path": "src/Envelope/Payload.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         }
     ]
