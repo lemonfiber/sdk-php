@@ -248,6 +248,11 @@ enum RefusalCode: string
     case AlreadyHolds = 'SETTING-6';
     case OutsideItsChoices = 'SETTING-7';
     case OwnerSetUp = 'SETTING-9';
+    case NoSuchSecret = 'SETTING-11';
+    case NotEntered = 'SETTING-12';
+    case SecretHeld = 'SETTING-13';
+    case NotWaitedFor = 'SETTING-14';
+    case UnwritableSecret = 'SETTING-15';
     case NotReviewed = 'SETUP-1';
     case DoesNotApply = 'SETUP-5';
     case AlreadySetUp = 'SETUP-7';
