@@ -25,7 +25,7 @@ final class ConfigSetAction extends ActionRequest
     /**
      * @param  bool  $wait  Whether anything still downloading is let finish before the stop.
      * @param  string|null  $key  The configuration key to change.
-     * @param  string|null  $value  What to change the key to, written as exactly itself.
+     * @param  string|null  $value  What to change the key to, or the value a secret is entered with, written as exactly itself and never where it is debugged.
      * @param  bool  $confirm  Carries the operator's yes. Whether a cost the action would incur was agreed to in advance.
      */
     public function __construct(
