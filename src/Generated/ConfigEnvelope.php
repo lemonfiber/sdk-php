@@ -15,12 +15,13 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
 /**
  * The `config` envelope, shaped as the contract describes it.
  *
+ * @phpstan-import-type Propagation from Shapes
  * @phpstan-import-type SettingReport from Shapes
  * @phpstan-import-type Stance from Shapes
  * @phpstan-import-type Validation from Shapes
  * @phpstan-type Active array{name: string, progress: int, protocol: string}
  * @phpstan-type ConfigChange array{cost: Cost, from?: string|null, key: string, to: string}
- * @phpstan-type ConfigReport array{changed: bool, consequence?: string|null, decisions: list<DecisionReport>, rehearsed: bool, review?: Review|null, settings: list<SettingReport>, unmanaged: list<UnmanagedReport>, unmanaged_more: int}
+ * @phpstan-type ConfigReport array{changed: bool, consequence?: string|null, consumers?: list<Propagation>, decisions: list<DecisionReport>, rehearsed: bool, review?: Review|null, settings: list<SettingReport>, unmanaged: list<UnmanagedReport>, unmanaged_more: int}
  * @phpstan-type Cost 'cheap'|'consequential'
  * @phpstan-type CoveredKind 'service'|'path'|'setting'
  * @phpstan-type CoveredReport array{kind: CoveredKind, name: string}
