@@ -46,7 +46,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-type Stuck array{blocking?: string|null, held_for: int, items: int, name: string, stall: Stall}
  * @phpstan-type Telemetry 'live'|'degraded'|'disconnected'|'no-stack'|'unconfigured'
  * @phpstan-type Transfer array{eta?: Duration|null, name: string, progress: int, protocol: DashboardProtocol, speed: DashboardReading}
- * @phpstan-type Vpn array{country: string, egress_matches: bool, exit_ip: string, forwarded_port?: int|null}
+ * @phpstan-type Vpn array{country: string, egress_matches: bool, exit_ip: string, forwarded_port?: int|null, guard_unasked?: string|null}
  * @phpstan-type Data Snapshot
  */
 final class DashboardEnvelope
