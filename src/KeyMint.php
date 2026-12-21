@@ -7,6 +7,7 @@ namespace Lemonfiber\Sdk;
 use function implode;
 
 use Lemonfiber\Sdk\Exception\ConfigurationProblem;
+use SensitiveParameter;
 
 use function str_contains;
 
@@ -71,7 +72,7 @@ final readonly class KeyMint
      *
      * @throws ConfigurationProblem
      */
-    public function signedText(string $challenge): string
+    public function signedText(#[SensitiveParameter] string $challenge): string
     {
         if (str_contains($challenge, self::LINE_END)) {
             throw ConfigurationProblem::mintPartHoldsALineFeed();

@@ -13,6 +13,7 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
+use SensitiveParameter;
 
 /**
  * Revoking an integration key, as the request that asks for it.
@@ -41,7 +42,7 @@ final class RevokeKeyRequest extends Request implements HasBody, ReadsItsAnswer
      * @return Envelope<mixed>
      */
     #[Override]
-    public function createDtoFromResponse(Response $response): Envelope
+    public function createDtoFromResponse(#[SensitiveParameter] Response $response): Envelope
     {
         return new EnvelopeReader()->read($response->body());
     }

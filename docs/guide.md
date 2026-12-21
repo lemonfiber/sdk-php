@@ -150,6 +150,14 @@ $secret->reveal();                // the value itself
 Concealed::revealed($value);      // the same, of a value that may or may not be concealed
 ```
 
+A few classes of this package hold a secret as plain text: `Admitted` its token,
+`CodeIssued` its code, and what carries a password, a claim, a run token, a proof or
+a push endpoint to the stack. `var_dump()`, `print_r()` and an exception's trace show
+it as hidden or leave it out. `var_export()` still shows it in all of them,
+`serialize()` in all but `CodeIssued`, which refuses to be serialised, and
+`json_encode()` in `Admitted` and `CodeIssued`, so keep these objects out of a log, a
+cache and a session store.
+
 `Generated\Secrets` holds where each kind's payload holds one. It is empty where the
 vendored contract marks none.
 

@@ -115,7 +115,7 @@ final readonly class Admission
      * @throws Unreachable
      * @throws UnreadableResponse
      */
-    public function open(string $password): Admitted
+    public function open(#[SensitiveParameter] string $password): Admitted
     {
         return $this->offered(new AdmissionRequest($password));
     }
@@ -133,7 +133,7 @@ final readonly class Admission
      * @throws Unreachable
      * @throws UnreadableResponse
      */
-    public function openAs(string $name, string $password): Admitted
+    public function openAs(string $name, #[SensitiveParameter] string $password): Admitted
     {
         return $this->offered(new AdmissionRequest($password, $name));
     }
@@ -151,7 +151,7 @@ final readonly class Admission
      * @throws Unreachable
      * @throws UnreadableResponse
      */
-    public function claimAs(string $name, string $password, string $claim): Admitted
+    public function claimAs(string $name, #[SensitiveParameter] string $password, #[SensitiveParameter] string $claim): Admitted
     {
         return $this->offered(new AdmissionRequest($password, $name, $claim));
     }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Lemonfiber\Sdk\Tests\Support;
 
+use function array_filter;
+use function array_keys;
 use function array_slice;
 
 use Closure;
@@ -20,6 +22,10 @@ use function ob_start;
 use function print_r;
 
 use RuntimeException;
+
+use function str_contains;
+use function substr;
+
 use Throwable;
 
 use function var_dump;
@@ -30,12 +36,29 @@ use function var_export;
  */
 final class Printing
 {
+    /** How much of a text argument a trace written as text shows. */
+    private const int WHAT_A_TRACE_KEEPS = 15;
+
     /**
      * What each of them shows of `$value`, by its name.
      *
      * @return array<string, string>
      */
     public static function everyWay(mixed $value): array
+    {
+        return [
+            ...self::dumped($value),
+            'var_export' => var_export($value, true),
+            'json' => (string) json_encode($value),
+        ];
+    }
+
+    /**
+     * What a dump and a trace show of `$value`, by its name: the ways that ask an object what may be said of it.
+     *
+     * @return array<string, string>
+     */
+    public static function dumped(mixed $value): array
     {
         $trace = self::thrownBy(static function () use ($value): never {
             (static fn(mixed $value): never => throw new RuntimeException('printed'))($value);
@@ -47,11 +70,23 @@ final class Printing
         return [
             'var_dump' => (string) ob_get_clean(),
             'print_r' => print_r($value, true),
-            'var_export' => var_export($value, true),
-            'json' => (string) json_encode($value),
             'a trace' => $trace->getTraceAsString(),
             'a trace exported' => self::framesOf($trace),
         ];
+    }
+
+    /**
+     * The names of the ways in `$shown` that show any of `$secret` a trace has room for, or that show nothing at all.
+     *
+     * @param array<string, string> $shown
+     *
+     * @return list<string>
+     */
+    public static function revealing(string $secret, array $shown): array
+    {
+        $start = substr($secret, 0, self::WHAT_A_TRACE_KEEPS);
+
+        return array_keys(array_filter($shown, static fn(string $said): bool => $said === '' || str_contains($said, $start)));
     }
 
     /**

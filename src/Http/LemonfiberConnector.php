@@ -23,6 +23,7 @@ use Saloon\Http\Connector;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
+use SensitiveParameter;
 use Throwable;
 
 /**
@@ -194,7 +195,7 @@ final class LemonfiberConnector extends Connector
      * Only a pinned address is asked what it presented, and a peer that presented
      * the pinned certificate, or presented none, is silence like any other.
      */
-    private function whyNothingAnswered(string $endpoint, Throwable $nothingAnswered, Call $call): CertificateWasRefused|Unreachable
+    private function whyNothingAnswered(string $endpoint, #[SensitiveParameter] Throwable $nothingAnswered, Call $call): CertificateWasRefused|Unreachable
     {
         $pin = $this->baseUrl->pin();
         $unreachable = Unreachable::whenAsking($endpoint, $nothingAnswered->getMessage(), WhatTheTransportReported::in($nothingAnswered));

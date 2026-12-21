@@ -25,11 +25,8 @@ it('says it is hidden where it is dumped', function (): void {
 });
 
 it('keeps the handle out of every way a value is printed, and out of anything serialised', function (object $holding): void {
-    foreach (Printing::everyWay($holding) as $how => $printed) {
-        expect($printed)->not->toContain(A_HANDLE_NOBODY_SEES, $how);
-    }
-
-    expect(static fn(): string => serialize($holding))->toThrow(Exception::class);
+    expect(Printing::revealing(A_HANDLE_NOBODY_SEES, Printing::everyWay($holding)))->toBe([])
+        ->and(static fn(): string => serialize($holding))->toThrow(Exception::class);
 })->with([
     'the handle' => [WaitingCode::of(A_HANDLE_NOBODY_SEES)],
     'a code issued' => [new CodeIssued('ABCD', 'https://plex.tv/link', 1789380000, WaitingCode::of(A_HANDLE_NOBODY_SEES))],

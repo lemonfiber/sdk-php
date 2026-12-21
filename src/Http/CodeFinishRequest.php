@@ -43,6 +43,16 @@ final class CodeFinishRequest extends Request implements HasBody, ReadsItsAnswer
     public function __construct(#[SensitiveParameter] private readonly WaitingCode $waiting) {}
 
     /**
+     * What is said of the request: the handle it holds, which hides itself, and not the body it is sent as.
+     *
+     * @return array{waiting: WaitingCode}
+     */
+    public function __debugInfo(): array
+    {
+        return ['waiting' => $this->waiting];
+    }
+
+    /**
      * The member's session once the code was approved, or that it still waits.
      *
      * @throws ApiVersionMismatch

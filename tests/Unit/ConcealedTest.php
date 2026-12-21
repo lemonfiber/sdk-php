@@ -23,12 +23,8 @@ it('says it is hidden where it is dumped', function (): void {
 });
 
 it('keeps the value out of every way it is printed, and out of anything serialised', function (mixed $holding): void {
-    foreach (Printing::everyWay($holding) as $how => $printed) {
-        expect($printed)->not->toBe('', $how)
-            ->and($printed)->not->toContain(A_VALUE_NOBODY_SEES, $how);
-    }
-
-    expect(static fn(): string => serialize($holding))->toThrow(Exception::class);
+    expect(Printing::revealing(A_VALUE_NOBODY_SEES, Printing::everyWay($holding)))->toBe([])
+        ->and(static fn(): string => serialize($holding))->toThrow(Exception::class);
 })->with([
     'the value' => [Concealed::of(A_VALUE_NOBODY_SEES)],
     'a list of values' => [Concealed::of([A_VALUE_NOBODY_SEES])],
