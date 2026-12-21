@@ -24,7 +24,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-type TraceConfidence 'certain'|'uncertain'
  * @phpstan-type TraceMoment array{at?: Instant|null, outcome: TraceOutcome}
  * @phpstan-type TraceOutcome 'grabbed'|'download-failed'|'imported'|'removed'
- * @phpstan-type TraceReport array{confidence: TraceConfidence, coverage?: Coverage|null, findings: list<string>, furthest: Stage, history: list<TraceMoment>, item: string, matched: bool, searchable?: Searchable|null, stages: list<TraceStage>, stall?: string|null}
+ * @phpstan-type TraceReport array{confidence: TraceConfidence, coverage?: Coverage|null, findings: list<string>, furthest: Stage, history: list<TraceMoment>, item: string, matched: bool, searchable?: Searchable|null, stages: list<TraceStage>, stall?: string|null, untraced?: list<string>}
  * @phpstan-type TraceStage array{at?: Instant|null, service: string, stage: Stage}
  * @phpstan-type Data TraceReport
  */

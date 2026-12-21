@@ -25,7 +25,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-type SubtitlePlacement array{file: string, language: string, provider: string}
  * @phpstan-type SubtitleProviderRead array{account: bool, in_use: bool, name: string, paid: bool, state: SubtitleProviderState}
  * @phpstan-type SubtitleProviderState 'working'|array{'rate-limited': array{until: Instant}}|array{unavailable: array{why: string}}|array{refused: array{why: string}}|'off'
- * @phpstan-type SubtitledItem array{episode?: EpisodeNumbers|null, id: int, which: MediaKind}
+ * @phpstan-type SubtitledItem array{episode?: EpisodeNumbers|null, id: string|int, which: MediaKind}
  * @phpstan-type SubtitlesReport array{fetched?: list<ItemFetched>, finder?: string|null, languages: list<string>, missing: list<MissingSubtitles>, proof: Proof, providers: list<SubtitleProviderRead>, rehearsed: bool, state: SubtitlesState}
  * @phpstan-type SubtitlesState 'unconfigured'|'no-profile'|'unproven'|'ready'|'fetching'|'complete'|'degraded'
  * @phpstan-type UnfoundSubtitle array{language: string, why: string}

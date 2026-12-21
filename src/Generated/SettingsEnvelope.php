@@ -16,20 +16,22 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * The `settings` envelope, shaped as the contract describes it.
  *
  * @phpstan-import-type Choosable from Shapes
+ * @phpstan-import-type PluginProving from Shapes
  * @phpstan-import-type StackMoveTaken from Shapes
  * @phpstan-import-type Unvetted from Shapes
  * @phpstan-import-type Waiting from Shapes
  * @phpstan-type Owner array{of: 'core'}|array{namespace: string, of: 'namespace'}
  * @phpstan-type Reader array{default?: string|null, met: bool, needs: array<string, list<string>>, service: string, variable: string}
  * @phpstan-type ReaderDefault array{default?: string|null, met: bool, service: string, variable: string}
- * @phpstan-type SecretEntered array{held: bool, restarts: list<string>, secret: string, starts: list<string>, unrestarted?: string|null, whose: Owner}
+ * @phpstan-type SecretEntered array{held: bool, proved: list<PluginProving>, restarts: list<string>, secret: string, starts: list<string>, stopped: list<string>, unasked?: string|null, unrestarted?: string|null, unstopped: list<Unstopped>, whose: Owner}
  * @phpstan-type SecretFrom 'operator'|'recipe'|'granted'|'minted'
  * @phpstan-type SecretRead array{from?: SecretFrom|null, held: bool, name: string, readers: list<Reader>, whose: Owner}
- * @phpstan-type SettingChange array{agreement: string, applied: bool, regenerates: list<string>, restarts: list<string>, settings: list<SettingMove>, starts: list<string>, unrestarted?: string|null, waiting: list<Waiting>}
+ * @phpstan-type SettingChange array{agreement: string, applied: bool, proved: list<PluginProving>, regenerates: list<string>, restarts: list<string>, settings: list<SettingMove>, starts: list<string>, stopped: list<string>, unasked?: string|null, unrestarted?: string|null, unstopped: list<Unstopped>, waiting: list<Waiting>}
  * @phpstan-type SettingDefault array{of: 'core', value: string}|array{of: 'declared', value: string}|array{of: 'per-reader', readers: list<ReaderDefault>}|array{of: 'none'}
  * @phpstan-type SettingMove array{consequence?: string|null, default: SettingDefault, setting: string, value?: string|null, was?: string|null}
  * @phpstan-type SettingRead array{choices?: list<Choosable>|null, default?: string|null, description?: string|null, environment?: string|null, name: string, readers: list<Reader>, value?: string|null, whose: Owner}
  * @phpstan-type SettingsReport array{change?: SettingChange|null, entered?: SecretEntered|null, guards?: list<StackMoveTaken>, rehearsed: bool, secrets: list<SecretRead>, settings: list<SettingRead>, unvetted?: Unvetted|null, waiting: list<Waiting>}
+ * @phpstan-type Unstopped array{because: string, service: string}
  * @phpstan-type Data SettingsReport
  */
 final class SettingsEnvelope

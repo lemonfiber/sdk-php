@@ -15,6 +15,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
 /**
  * The `cleanup` envelope, shaped as the contract describes it.
  *
+ * @phpstan-import-type CuratorId from Shapes
  * @phpstan-import-type EpisodeNumbers from Shapes
  * @phpstan-import-type Instant from Shapes
  * @phpstan-import-type MediaKind from Shapes
@@ -24,12 +25,12 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-type CleanupApplied array{at: Instant, files: list<CleanedFile>, plan: string}
  * @phpstan-type CleanupCandidate array{episodes: list<EpisodeNumbers>, evidence: CleanupEvidence, file: CleanupFile, rule: CleanupRule}
  * @phpstan-type CleanupEvidence array{finished: int, last_played: Instant}
- * @phpstan-type CleanupFile array{id: int, path: string, size: int}
+ * @phpstan-type CleanupFile array{id: CuratorId, path: string, size: int}
  * @phpstan-type CleanupPlan array{drawn: Instant, id: string, reclaims: int, titles: list<CleanupTitle>}
  * @phpstan-type CleanupReport array{applied?: CleanupApplied|null, idle_days: int, nothing_matches: bool, plan?: CleanupPlan|null, proof: Proof, refused?: string|null, rehearsed: bool, state: CleanupState}
  * @phpstan-type CleanupRule 'played-and-idle'
  * @phpstan-type CleanupState 'unconfigured'|'idle'|'dry-run'|'awaiting-confirmation'|'cleaning'|'degraded'|'held'
- * @phpstan-type CleanupTitle array{candidates: list<CleanupCandidate>, curator: string, id: int, kind: MediaKind, title: string}
+ * @phpstan-type CleanupTitle array{candidates: list<CleanupCandidate>, curator: string, id: CuratorId, kind: MediaKind, title: string}
  * @phpstan-type Data CleanupReport
  */
 final class CleanupEnvelope

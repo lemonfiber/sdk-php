@@ -19,13 +19,14 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-import-type CredentialGrantEnded from Shapes
  * @phpstan-import-type DoctorVerdict from Shapes
  * @phpstan-import-type Finding from Shapes
+ * @phpstan-import-type GrantOwner from Shapes
  * @phpstan-import-type Instant from Shapes
  * @phpstan-import-type PluginConstraint from Shapes
  * @phpstan-import-type PluginEvidence from Shapes
  * @phpstan-import-type PluginGrant from Shapes
+ * @phpstan-import-type PluginProving from Shapes
  * @phpstan-import-type PluginShape from Shapes
  * @phpstan-import-type PluginTaking from Shapes
- * @phpstan-import-type PluginVerdict from Shapes
  * @phpstan-import-type StackMoveTaken from Shapes
  * @phpstan-import-type StepCame from Shapes
  * @phpstan-import-type UndoReversal from Shapes
@@ -45,9 +46,9 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-type PluginDeclaredVerdict 'fails'
  * @phpstan-type PluginDemand array{plugin: string, ran?: PluginRecipeRan|null, recipe: PluginRecipe}
  * @phpstan-type PluginExpectedFailure array{constraint: PluginConstraint, fixture: string, place?: string|null, reason: string, verdict: PluginDeclaredVerdict}
- * @phpstan-type PluginGranting array{approval: string, asks?: string|null, credential: string, for: string, of: string}
+ * @phpstan-type PluginGranting array{approval: string, asks?: string|null, credential: string, for: string, of?: string|null, owner: GrantOwner}
  * @phpstan-type PluginInstall array{against?: PluginEvidence|null, asks: list<Wired>, awaits?: list<string>, changes: list<PluginChange>, contests: list<WiringContest>, ended?: list<CredentialGrantEnded>, granting: list<PluginGranting>, overrides: list<PluginOverriding>, proofs: list<PluginProving>, recipes_ran: list<PluginRecipeRan>, recorded: bool, reversed?: UndoReversal|null, secured?: string|null, sharing: list<PluginSharing>, taking: list<PluginTaking>, verified?: PluginVerification|null, waiting: list<Waiting>, would: PluginInstalled}
- * @phpstan-type PluginInstalled array{contributions?: list<Contribution>, declared?: PluginDeclaration, declined?: list<PluginGrant>, description?: string|null, forms?: list<string>, from?: string, granted?: list<PluginGrant>, images?: list<Vouch>, installed_at?: Instant|null, manifest?: string, name?: string|null, plugin: string, provides?: list<string>, recipes?: list<PluginRecipe>, request_proofs?: list<PluginRequestProof>, revision?: string, run_proofs?: list<PluginRunProof>, services: list<PluginPlaced>, signed?: string, tree?: string, version: string}
+ * @phpstan-type PluginInstalled array{contributions?: list<Contribution>, declared?: PluginDeclaration, declined?: list<PluginGrant>, description?: string|null, forms?: list<string>, from?: string, granted?: list<PluginGrant>, images?: list<Vouch>, installed_at?: Instant|null, manifest?: string, name?: string|null, owed?: list<string>, plugin: string, provides?: list<string>, recipes?: list<PluginRecipe>, request_proofs?: list<PluginRequestProof>, revision?: string, run_proofs?: list<PluginRunProof>, services: list<PluginPlaced>, signed?: string, tree?: string, version: string}
  * @phpstan-type PluginInstalls array{agreement?: string|null, demand?: PluginDemand|null, guards?: list<StackMoveTaken>, install?: PluginInstall|null, installed: list<PluginInstalled>, nonconforming?: list<PluginNonconforming>, proof?: PluginReproof|null, rehearsed: bool, removal?: PluginRemoval|null, sources?: list<PluginSource>, substituted?: list<PluginSubstituted>, unproxied?: bool, unvetted?: Unvetted|null, update?: PluginUpdate|null}
  * @phpstan-type PluginNonconforming array{at: Instant, capability: string, operation: string, plugin: string, why: string}
  * @phpstan-type PluginOverriding array{setting: string, why: string}
@@ -55,7 +56,6 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-type PluginPlaced array{asks?: list<PluginAsking>, asks_for?: string|null, built_on?: PluginBuiltOn|null, config_path: string, contract?: int|null, description?: string, digest: string, fields?: ServiceFields, fronts?: string|null, health?: string|null, hidden?: bool, icon?: string|null, image: string, listens?: int|null, media_types?: list<string>, name?: string, native?: string|null, networks?: list<string>, provides?: list<string>, reached?: PluginReached|null, reaches?: string|null, replaces?: string|null, service: string, shape?: PluginShape|null, speaks?: list<string>, starting?: string|null, tag: string, takes_data: bool, upstream?: array<string, string>}
  * @phpstan-type PluginPlaceholder array{form: PluginPlaceholderForm, secret: string}
  * @phpstan-type PluginPlaceholderForm 'plain'|'pbkdf2'|'bcrypt'
- * @phpstan-type PluginProving array{asks: string, came_to?: PluginVerdict|null, establishes: string, of?: string|null, proof: string, why: string}
  * @phpstan-type PluginPuts 'directory'|'document'|'key'|'secrets'|'starting'|'upstream'
  * @phpstan-type PluginReached array{group?: string|null, port: int, tier: 'loopback'}|array{group?: string|null, hostname: string, port: int, tier: 'proxied'}|array{group?: string|null, hostname: string, port: int, tier: 'household'}
  * @phpstan-type PluginRecipe array{id: string, inputs?: list<PluginRecipeInput>, on?: PluginRecipeOn, pairs: list<PluginPair>, steps: list<PluginStep>, title: string, why: string}
