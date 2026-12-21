@@ -79,6 +79,9 @@ final readonly class ContractGenerator
 
     private const string OUTPUT = 'src/Generated';
 
+    /** How a refusal ends that names what the contract holds and cannot be generated from. */
+    private const string NOTHING_GENERATED = '. Nothing was generated.';
+
     /** The classes generated beside the envelopes, whose names no definition may take. */
     private const array CLASSES = ['Kind', 'RefusalCode', 'RefusalStatus', 'RefusalDescription', 'KeyCallableAction', 'HouseholdWords', 'Secrets', 'Contract'];
 
@@ -221,15 +224,15 @@ final readonly class ContractGenerator
             'The vendored contract holds references that resolve to no definition it carries, and every one of them '
             . sprintf('would have been generated as mixed. In %s: ', $this->vendored->source()),
             $references->pointingAtNothing($kinds),
-            '. Nothing was generated.',
+            self::NOTHING_GENERATED,
         ) ?? $this->naming(
             'The vendored contract holds a list where a schema belongs: ',
             new ListedSchemas()->inKinds($kinds),
-            '. Nothing was generated.',
+            self::NOTHING_GENERATED,
         ) ?? $this->naming(
             'The vendored contract marks a value secret where this generator conceals none: ',
             new SecretMark()->refusedInKinds($kinds),
-            '. Nothing was generated.',
+            self::NOTHING_GENERATED,
         );
     }
 
