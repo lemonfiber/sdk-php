@@ -73,6 +73,12 @@ final readonly class ActionArgument
      */
     public function read(array $schema): array
     {
+        $listed = new ListedSchemas()->under($schema, $this->wire);
+
+        if ($listed !== []) {
+            throw $this->refusal(sprintf('with a list where a schema belongs: %s', implode(', ', $listed)));
+        }
+
         $mark = new SecretMark();
         $unhonoured = $mark->refusedInArgument($schema, $this->wire);
 

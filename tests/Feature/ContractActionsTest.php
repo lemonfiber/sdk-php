@@ -45,7 +45,7 @@ function aWordKind(): array
 /**
  * An action as the contract describes one.
  *
- * @param  list<array{name: string, type: array<string, mixed>}>  $arguments
+ * @param  list<array{name: string, type: array<array-key, mixed>}>  $arguments
  * @param  list<string>  $consent
  * @return array<string, mixed>
  */
@@ -200,6 +200,8 @@ it('refuses a list of actions it cannot write as classes, names what is wrong, a
     'an argument twice' => [['restart' => anAction('restart', [['name' => 'forms', 'type' => aList()], ['name' => 'forms', 'type' => aList()]])], 'lists its argument `forms` twice'],
     'a default of another type' => [['support' => anAction('support', [['name' => 'filenames', 'type' => ['default' => 'Replaced', 'type' => 'boolean']]])], 'its argument `filenames` the default "Replaced", which is not of its type'],
     'a list item of another type' => [['restart' => anAction('restart', [['name' => 'forms', 'type' => ['default' => [1], 'items' => ['type' => 'string'], 'type' => 'array']]])], 'the default [1]'],
+    'a list where its schema belongs' => [['set' => anAction('set', [['name' => 'value', 'type' => [['type' => 'string']]]])], 'gives its argument `value` with a list where a schema belongs: value.'],
+    'a list where the schema of its items belongs' => [['set' => anAction('set', [['name' => 'value', 'type' => ['type' => 'array', 'items' => [[['type' => 'string']]]]]])], 'with a list where a schema belongs: value/items/0.'],
     'a constraint a parameter cannot hold' => [['quality-set' => anAction('quality-set', [['name' => 'preset', 'type' => ['enum' => ['hd'], 'type' => 'string']]])], 'with `enum`'],
     'a plain type or a list' => [['set' => anAction('set', [['name' => 'value', 'type' => ['type' => ['string', 'array']]]])], 'which is not one type a parameter can be'],
     'one of several plain types, with a default of none of them' => [['set' => anAction('set', [['name' => 'value', 'type' => ['default' => 0.5, 'type' => ['string', 'integer', 'null']]]])], 'the default 0.5, which is not of its type'],

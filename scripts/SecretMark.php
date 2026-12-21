@@ -73,6 +73,25 @@ final readonly class SecretMark
     }
 
     /**
+     * Each schema directly under one, by its path from it.
+     *
+     * @param  array<mixed, mixed>  $schema
+     * @return array<string, array<mixed, mixed>>
+     */
+    public static function directlyUnder(array $schema): array
+    {
+        $found = [];
+
+        foreach ($schema as $key => $value) {
+            if (is_array($value) && ! in_array($key, self::LITERALS, true)) {
+                $found = array_replace($found, self::heldBy(strval($key), $value));
+            }
+        }
+
+        return $found;
+    }
+
+    /**
      * Every mark in the kinds this generator does not honour, each named by its path from its kind.
      *
      * @param  array<mixed, mixed>  $kinds
@@ -155,25 +174,6 @@ final readonly class SecretMark
 
         foreach (self::directlyUnder($schema) as $at => $inner) {
             $found = [...$found, ...$this->refusedUnder($inner, $path . '/' . $at, str_starts_with($at, self::PROPERTIES . '/'))];
-        }
-
-        return $found;
-    }
-
-    /**
-     * Each schema directly under one, by its path from it.
-     *
-     * @param  array<mixed, mixed>  $schema
-     * @return array<string, array<mixed, mixed>>
-     */
-    private static function directlyUnder(array $schema): array
-    {
-        $found = [];
-
-        foreach ($schema as $key => $value) {
-            if (is_array($value) && ! in_array($key, self::LITERALS, true)) {
-                $found = array_replace($found, self::heldBy(strval($key), $value));
-            }
         }
 
         return $found;

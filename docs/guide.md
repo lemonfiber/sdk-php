@@ -543,6 +543,7 @@ needs with `@phpstan-import-type`. A reference inside a cycle of definitions is
 Generation refuses a contract whose `api_version` this package does not speak, a
 `$ref` that resolves to no definition the contract carries, a definition named
 like a generated class, and a definition two kinds carry as two different shapes.
+It refuses a list where a schema belongs, such as a property that is `[{...}]`.
 It refuses a secret mark that is no boolean, or that is anywhere but on a property
 of an object a payload holds or on an action's argument as a whole.
 It names what it refused, a `$ref` with the file it is in, and writes nothing.

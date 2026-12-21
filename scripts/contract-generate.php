@@ -13,6 +13,7 @@ require_once __DIR__ . '/GeneratedSource.php';
 require_once __DIR__ . '/HouseholdWords.php';
 require_once __DIR__ . '/KeyCallable.php';
 require_once __DIR__ . '/LineCap.php';
+require_once __DIR__ . '/ListedSchemas.php';
 require_once __DIR__ . '/PlainUnion.php';
 require_once __DIR__ . '/References.php';
 require_once __DIR__ . '/Refusals.php';
@@ -220,6 +221,10 @@ final readonly class ContractGenerator
             'The vendored contract holds references that resolve to no definition it carries, and every one of them '
             . sprintf('would have been generated as mixed. In %s: ', $this->vendored->source()),
             $references->pointingAtNothing($kinds),
+            '. Nothing was generated.',
+        ) ?? $this->naming(
+            'The vendored contract holds a list where a schema belongs: ',
+            new ListedSchemas()->inKinds($kinds),
             '. Nothing was generated.',
         ) ?? $this->naming(
             'The vendored contract marks a value secret where this generator conceals none: ',
