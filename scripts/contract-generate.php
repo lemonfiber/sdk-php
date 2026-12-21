@@ -8,6 +8,7 @@ require_once __DIR__ . '/ActionArgument.php';
 require_once __DIR__ . '/ActionRecord.php';
 require_once __DIR__ . '/Actions.php';
 require_once __DIR__ . '/ActionSource.php';
+require_once __DIR__ . '/ConcealedArgument.php';
 require_once __DIR__ . '/GeneratedSource.php';
 require_once __DIR__ . '/HouseholdWords.php';
 require_once __DIR__ . '/KeyCallable.php';
@@ -15,6 +16,9 @@ require_once __DIR__ . '/LineCap.php';
 require_once __DIR__ . '/References.php';
 require_once __DIR__ . '/Refusals.php';
 require_once __DIR__ . '/SchemaTypes.php';
+require_once __DIR__ . '/SecretMark.php';
+require_once __DIR__ . '/SecretsHeld.php';
+require_once __DIR__ . '/SecretsSource.php';
 require_once __DIR__ . '/ShapePlan.php';
 require_once __DIR__ . '/VendoredContract.php';
 
@@ -74,7 +78,7 @@ final readonly class ContractGenerator
     private const string OUTPUT = 'src/Generated';
 
     /** The classes generated beside the envelopes, whose names no definition may take. */
-    private const array CLASSES = ['Kind', 'RefusalCode', 'RefusalStatus', 'RefusalDescription', 'KeyCallableAction', 'HouseholdWords', 'Contract'];
+    private const array CLASSES = ['Kind', 'RefusalCode', 'RefusalStatus', 'RefusalDescription', 'KeyCallableAction', 'HouseholdWords', 'Secrets', 'Contract'];
 
     private VendoredContract $vendored;
 
@@ -179,34 +183,17 @@ final readonly class ContractGenerator
     }
 
     /**
-     * The same kinds in generation order, or nothing when one puts a constraint beside a reference.
+     * The same kinds in generation order, or nothing when they hold something that cannot be generated from.
      *
      * @param  array<mixed, mixed>  $kinds
      * @return array<mixed, mixed>|null
      */
     private function ordered(array $kinds): ?array
     {
-        $references = new References();
-        $ambiguous = $references->besideAReference($kinds, '');
+        $unwritable = $this->unwritable($kinds);
 
-        if ($ambiguous !== []) {
-            $this->refuse(
-                'The vendored contract puts a constraint beside a reference, and generating would drop one of the two: '
-                . implode(', ', $ambiguous),
-            );
-
-            return null;
-        }
-
-        $dangling = $references->pointingAtNothing($kinds);
-
-        if ($dangling !== []) {
-            $this->refuse(sprintf(
-                'The vendored contract holds references that resolve to no definition it carries, and every one of them '
-                . 'would have been generated as mixed. In %s: %s. Nothing was generated.',
-                $this->vendored->source(),
-                implode(', ', $dangling),
-            ));
+        if ($unwritable !== null) {
+            $this->refuse($unwritable);
 
             return null;
         }
@@ -214,6 +201,40 @@ final readonly class ContractGenerator
         ksort($kinds);
 
         return $kinds;
+    }
+
+    /**
+     * What is wrong with the first thing the kinds hold that cannot be generated from, or nothing where all of it can.
+     *
+     * @param  array<mixed, mixed>  $kinds
+     */
+    private function unwritable(array $kinds): ?string
+    {
+        $references = new References();
+
+        return $this->naming(
+            'The vendored contract puts a constraint beside a reference, and generating would drop one of the two: ',
+            $references->besideAReference($kinds, ''),
+        ) ?? $this->naming(
+            'The vendored contract holds references that resolve to no definition it carries, and every one of them '
+            . sprintf('would have been generated as mixed. In %s: ', $this->vendored->source()),
+            $references->pointingAtNothing($kinds),
+            '. Nothing was generated.',
+        ) ?? $this->naming(
+            'The vendored contract marks a value secret where this generator conceals none: ',
+            new SecretMark()->refusedInKinds($kinds),
+            '. Nothing was generated.',
+        );
+    }
+
+    /**
+     * A sentence naming everything found, or nothing where nothing was.
+     *
+     * @param  list<string>  $found
+     */
+    private function naming(string $before, array $found, string $after = ''): ?string
+    {
+        return $found === [] ? null : $before . implode(', ', $found) . $after;
     }
 
     /**
@@ -298,6 +319,7 @@ final readonly class ContractGenerator
             $files[self::OUTPUT . '/' . $class . '.php'] = $source->actionClass($class, $action);
         }
 
+        $files[self::OUTPUT . '/Secrets.php'] = $source->secretsClass(SecretsHeld::inEach($kinds));
         $files[self::OUTPUT . '/Contract.php'] = $source->contractClass();
 
         return ['named' => $named, 'refusals' => count($listed['refusals']), 'actions' => count($listed['actions']), 'files' => $files];

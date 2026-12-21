@@ -8,6 +8,7 @@ use function get_debug_type;
 use function is_int;
 
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
+use SensitiveParameter;
 
 /**
  * What the door hands back: a session, and when it stops being one.
@@ -29,6 +30,7 @@ use Lemonfiber\Sdk\Exception\UnreadableResponse;
 final readonly class Admitted
 {
     private function __construct(
+        #[SensitiveParameter]
         public string $token,
         public int $untilEpochSeconds,
         /**
@@ -53,6 +55,20 @@ final readonly class Admitted
     ) {}
 
     /**
+     * What is said of the session: everything but the token that opens it.
+     *
+     * @return array{token: string, untilEpochSeconds: int, member: string|null}
+     */
+    public function __debugInfo(): array
+    {
+        return [
+            'token' => Concealed::HIDDEN,
+            'untilEpochSeconds' => $this->untilEpochSeconds,
+            'member' => $this->member,
+        ];
+    }
+
+    /**
      * The one place an answer becomes an admission.
      *
      * Takes the fields the `admission` envelope carries rather than the
@@ -71,7 +87,7 @@ final readonly class Admitted
      *
      * @throws UnreadableResponse
      */
-    public static function of(string $token, mixed $until, ?string $member = null): self
+    public static function of(#[SensitiveParameter] string $token, mixed $until, ?string $member = null): self
     {
         if (! is_int($until)) {
             throw UnreadableResponse::endingUnreadable(get_debug_type($until));

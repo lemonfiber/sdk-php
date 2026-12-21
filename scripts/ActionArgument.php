@@ -36,9 +36,10 @@ use UnexpectedValueException;
  * contract gives no default is a parameter a caller must pass. A schema this
  * cannot write as a parameter, or a default that is not of the argument's own
  * type, is refused naming the action and the argument, rather than written as
- * a parameter that accepts something else.
+ * a parameter that accepts something else. An argument marked secret is one the
+ * action holds concealed.
  *
- * @phpstan-type Argument array{wire: string, param: string, native: string, doc: string, optional: bool, default: mixed, description: string, map: bool}
+ * @phpstan-type Argument array{wire: string, param: string, native: string, doc: string, optional: bool, default: mixed, description: string, map: bool, secret: bool}
  */
 final readonly class ActionArgument
 {
@@ -70,7 +71,15 @@ final readonly class ActionArgument
      */
     public function read(array $schema): array
     {
-        $schema = $this->orNull($schema);
+        $mark = new SecretMark();
+        $unhonoured = $mark->refusedInArgument($schema, $this->wire);
+
+        if ($unhonoured !== []) {
+            throw $this->refusal(sprintf('with a value marked secret where this generator conceals none: %s', implode(', ', $unhonoured)));
+        }
+
+        $secret = SecretMark::marks($schema);
+        $schema = $this->orNull($mark->without($schema));
         $beyond = array_diff(array_keys($schema), self::UNDERSTOOD);
 
         if ($beyond !== []) {
@@ -93,6 +102,7 @@ final readonly class ActionArgument
             'default' => array_key_exists('default', $schema) ? $this->defaultOf($schema['default'], $base, $nullable, $schema) : null,
             'description' => $this->described($schema['description'] ?? null),
             'map' => $base === self::OBJECT,
+            'secret' => $secret,
         ];
     }
 

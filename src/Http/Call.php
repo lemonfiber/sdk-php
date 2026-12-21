@@ -10,6 +10,7 @@ use Lemonfiber\Sdk\Time\Duration;
 use LogicException;
 use Saloon\Http\PendingRequest;
 use Saloon\Http\Request;
+use SensitiveParameter;
 
 /**
  * One call: every attempt at one request, and the wait they share.
@@ -48,7 +49,7 @@ final class Call
      * @throws LogicException where the request was sent some way other than
      *                        through the connector, and so belongs to no call
      */
-    public static function of(PendingRequest $pendingRequest): self
+    public static function of(#[SensitiveParameter] PendingRequest $pendingRequest): self
     {
         $call = $pendingRequest->config()->get(self::KEY);
 

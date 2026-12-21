@@ -36,6 +36,7 @@ use Saloon\Exceptions\Request\RequestException;
 use Saloon\Http\PendingRequest;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
+use SensitiveParameter;
 
 /**
  * A request that reads, mirroring a command's machine-readable output.
@@ -106,7 +107,7 @@ final class ReadRequest extends Request implements ReadsItsAnswer
      */
     public static function envelope(string $endpoint, array $parameters = []): self
     {
-        return new self($endpoint, $parameters, static fn(Response $answer): Envelope => new EnvelopeReader()->read($answer->body()));
+        return new self($endpoint, $parameters, static fn(#[SensitiveParameter] Response $answer): Envelope => new EnvelopeReader()->read($answer->body()));
     }
 
     /**
@@ -119,7 +120,7 @@ final class ReadRequest extends Request implements ReadsItsAnswer
         return new self(
             Api::LOGS_ENDPOINT,
             $asked->parameters(),
-            static fn(Response $answer): LogWindow => LogWindow::of($asked, new EnvelopeReader()->readEach($answer->body())),
+            static fn(#[SensitiveParameter] Response $answer): LogWindow => LogWindow::of($asked, new EnvelopeReader()->readEach($answer->body())),
         );
     }
 
@@ -130,7 +131,7 @@ final class ReadRequest extends Request implements ReadsItsAnswer
      */
     public static function bundle(string $name): self
     {
-        return new self(Api::bundle($name), [], static fn(Response $answer): BundleFile => BundleFile::handedOver(
+        return new self(Api::bundle($name), [], static fn(#[SensitiveParameter] Response $answer): BundleFile => BundleFile::handedOver(
             $name,
             $answer->body(),
             Header::in($answer, Header::CONTENT_TYPE),
@@ -149,7 +150,7 @@ final class ReadRequest extends Request implements ReadsItsAnswer
      */
     public static function picture(string $endpoint, array $parameters = []): self
     {
-        $request = new self($endpoint, $parameters, static function (Response $answer): Picture {
+        $request = new self($endpoint, $parameters, static function (#[SensitiveParameter] Response $answer): Picture {
             if (Header::wholeNumber(Header::in($answer, Header::CONTENT_LENGTH)) > Picture::MOST_BYTES) {
                 throw UnreadableResponse::pictureTooLarge();
             }
@@ -175,7 +176,7 @@ final class ReadRequest extends Request implements ReadsItsAnswer
         return new self(
             Api::job($job),
             [],
-            static fn(Response $answer): JobStanding => JobAnswer::standing($job, $answer),
+            static fn(#[SensitiveParameter] Response $answer): JobStanding => JobAnswer::standing($job, $answer),
             JobAnswer::refused(...),
         );
     }
@@ -190,7 +191,7 @@ final class ReadRequest extends Request implements ReadsItsAnswer
         $request = new self(
             Api::EVENTS_ENDPOINT,
             [],
-            static fn(Response $answer): Iterator => ChunkedReader::from(StreamHandle::beneath($answer->stream()), $wait),
+            static fn(#[SensitiveParameter] Response $answer): Iterator => ChunkedReader::from(StreamHandle::beneath($answer->stream()), $wait),
         );
         $request->headers()->add('Accept', Api::EVENT_STREAM_MEDIA_TYPE);
         $request->config()->add('stream', true);
@@ -206,13 +207,13 @@ final class ReadRequest extends Request implements ReadsItsAnswer
      * @return T
      */
     #[Override]
-    public function createDtoFromResponse(Response $response): mixed
+    public function createDtoFromResponse(#[SensitiveParameter] Response $response): mixed
     {
         return ($this->reading)($response);
     }
 
     #[Override]
-    public function hasRequestFailed(Response $response): ?bool
+    public function hasRequestFailed(#[SensitiveParameter] Response $response): ?bool
     {
         return $this->refusedWhen instanceof Closure ? ($this->refusedWhen)($response) : null;
     }
@@ -227,7 +228,7 @@ final class ReadRequest extends Request implements ReadsItsAnswer
      * as written, then one pair for each value of each parameter.
      */
     #[Override]
-    public function handlePsrRequest(RequestInterface $request, PendingRequest $pendingRequest): RequestInterface
+    public function handlePsrRequest(#[SensitiveParameter] RequestInterface $request, #[SensitiveParameter] PendingRequest $pendingRequest): RequestInterface
     {
         $own = (string) parse_url($this->endpoint, PHP_URL_QUERY);
         $pairs = $own === '' ? [] : [$own];

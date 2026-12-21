@@ -6,6 +6,7 @@ namespace Lemonfiber\Sdk\Http;
 
 use Lemonfiber\Sdk\Admission;
 use Lemonfiber\Sdk\Admitted;
+use Lemonfiber\Sdk\Concealed;
 use Lemonfiber\Sdk\Envelope\EnvelopeReader;
 use Lemonfiber\Sdk\Exception\ApiVersionMismatch;
 use Lemonfiber\Sdk\Exception\UnexpectedKind;
@@ -46,10 +47,26 @@ final class AdmissionRequest extends Request implements HasBody, ReadsItsAnswer
      * @param string|null $claim the claim token an invitation's join link carries, where this claims the invitation
      */
     public function __construct(
+        #[SensitiveParameter]
         private readonly string $password,
         private readonly ?string $name = null,
+        #[SensitiveParameter]
         private readonly ?string $claim = null,
     ) {}
+
+    /**
+     * What is said of the offer: who makes it, and nothing it opens the door with.
+     *
+     * @return array{password: string, name: string|null, claim: string|null}
+     */
+    public function __debugInfo(): array
+    {
+        return [
+            'password' => Concealed::HIDDEN,
+            'name' => $this->name,
+            'claim' => $this->claim === null ? null : Concealed::HIDDEN,
+        ];
+    }
 
     public function resolveEndpoint(): string
     {
@@ -80,7 +97,7 @@ final class AdmissionRequest extends Request implements HasBody, ReadsItsAnswer
         // what the schema says of it: optional there, nullable in the type, and
         // either way of leaving it out names the operator. `??` reads both
         // without asking which of the two a stack chose to send.
-        return Admitted::of($data['token'], $data['until'], $data['member'] ?? null);
+        return Admitted::of(Concealed::revealed($data['token']), $data['until'], $data['member'] ?? null);
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Lemonfiber\Sdk\ActionRequest;
 use Lemonfiber\Sdk\Admission;
 use Lemonfiber\Sdk\Client;
+use Lemonfiber\Sdk\Concealed;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Events\HeldValue;
 use Lemonfiber\Sdk\Events\ServerEvent;
@@ -47,6 +48,7 @@ arch('values are readonly')
         ServerEvent::class,
         BaseUrl::class,
         CertificatePin::class,
+        Concealed::class,
         IdempotencyKey::class,
         RunToken::class,
         WaitingCode::class,

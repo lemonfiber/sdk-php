@@ -8,6 +8,7 @@ use function is_string;
 
 use Lemonfiber\Sdk\Admission;
 use Lemonfiber\Sdk\CodeIssued;
+use Lemonfiber\Sdk\Concealed;
 use Lemonfiber\Sdk\Envelope\EnvelopeReader;
 use Lemonfiber\Sdk\Exception\ApiVersionMismatch;
 use Lemonfiber\Sdk\Exception\UnexpectedKind;
@@ -45,14 +46,14 @@ final class CodeAskRequest extends Request implements HasBody, ReadsItsAnswer
     public function createDtoFromResponse(#[SensitiveParameter] Response $response): CodeIssued
     {
         $data = SignInCodeEnvelope::in(new EnvelopeReader()->read($response->body()))->data;
-        $code = $data['code'] ?? null;
+        $code = Concealed::revealed($data['code'] ?? null);
         $approveAt = $data['approve_at'] ?? null;
 
         if (! is_string($code) || ! is_string($approveAt)) {
             throw UnreadableResponse::codeUnissued();
         }
 
-        return new CodeIssued($code, $approveAt, $data['lapses_at'], WaitingCode::of($data['waiting']));
+        return new CodeIssued($code, $approveAt, $data['lapses_at'], WaitingCode::of(Concealed::revealed($data['waiting'])));
     }
 
     public function resolveEndpoint(): string

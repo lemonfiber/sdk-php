@@ -11,6 +11,7 @@ use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
+use SensitiveParameter;
 
 /**
  * Ending the session a client presents, as the request that asks for it.
@@ -33,7 +34,7 @@ final class SignOutRequest extends Request implements ReadsItsAnswer
      * @return Envelope<mixed>
      */
     #[Override]
-    public function createDtoFromResponse(Response $response): Envelope
+    public function createDtoFromResponse(#[SensitiveParameter] Response $response): Envelope
     {
         return new EnvelopeReader()->read($response->body());
     }

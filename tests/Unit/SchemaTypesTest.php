@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Lemonfiber\Sdk\Scripts\SchemaTypes;
+use Lemonfiber\Sdk\Scripts\SecretMark;
 use Lemonfiber\Sdk\Scripts\ShapePlan;
 
 /**
@@ -61,4 +62,26 @@ it('refuses fields beside a branch they cannot join', function (mixed $branch): 
     'a reference' => [['$ref' => '#/$defs/Word']],
     'no schema' => ['working'],
     'fields that are not fields' => [['properties' => 'state']],
+]);
+
+it('types a property marked secret as the type it conceals, beside null where it may be null', function (array $property, string $type): void {
+    $defs = ['Word' => ['type' => 'string'], 'Maybe' => ['type' => ['string', 'null']], 'Loop' => ['properties' => ['next' => ['$ref' => '#/$defs/Loop']]]];
+    $payload = ['properties' => ['a' => [...$property, SecretMark::KEYWORD => true]], 'required' => ['a']];
+    $types = new SchemaTypes(new ShapePlan(['WordEnvelope' => ['$defs' => $defs, 'properties' => ['data' => ['items' => array_map(static fn(string $name): array => ['$ref' => '#/$defs/' . $name], array_keys($defs)), 'oneOf' => [$payload]]]]], []));
+
+    expect($types->typeOf(['type' => 'object', ...$payload], 'Loop'))->toBe("array{a: {$type}}");
+})->with([
+    'text' => [['type' => 'string'], 'Concealed<string>'],
+    'text or null' => [['type' => ['string', 'null']], 'Concealed<string>|null'],
+    'a list' => [['type' => 'array', 'items' => ['type' => 'string']], 'Concealed<list<string>>'],
+    'a definition' => [['$ref' => '#/$defs/Word'], 'Concealed<Word>'],
+    'a definition that may be null' => [['$ref' => '#/$defs/Maybe'], 'Concealed<Maybe>|null'],
+    'a definition or null' => [['anyOf' => [['$ref' => '#/$defs/Word'], ['type' => 'null']]], 'Concealed<Word>|null'],
+    'one of two shapes, neither null' => [['oneOf' => [['type' => 'string'], ['type' => 'integer']]], 'Concealed<string|int>'],
+    'one of the words listed' => [['enum' => ['a', 'b']], "Concealed<'a'|'b'>"],
+    'one of the words listed or null' => [['enum' => ['a', null]], "Concealed<'a'|null>|null"],
+    'one word' => [['const' => 'a'], "Concealed<'a'>"],
+    'nothing but null' => [['const' => null], 'Concealed<null>|null'],
+    'a value left open' => [[], 'Concealed<mixed>|null'],
+    'a reference closing a cycle' => [['$ref' => '#/$defs/Loop'], 'Concealed<mixed>|null'],
 ]);

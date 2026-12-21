@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lemonfiber\Sdk\Scripts;
 
+use function array_any;
 use function array_filter;
 use function array_is_list;
 use function array_keys;
@@ -26,7 +27,8 @@ use function trim;
  * A class per action: a constructor taking each argument by name, with the
  * type and default the contract gives it and the arguments it gives no default
  * first; the arguments carrying the operator's yes named; and `rehearsed()`
- * only where the action takes `dry_run`.
+ * only where the action takes `dry_run`. An argument marked secret is taken as
+ * itself or already concealed, and held concealed.
  *
  * @phpstan-import-type Argument from ActionArgument
  * @phpstan-import-type Action from Actions
@@ -34,7 +36,7 @@ use function trim;
 final readonly class ActionSource
 {
     /** The class every action class imports by its short name. */
-    public const array IMPORTED = ['ActionRequest'];
+    public const array IMPORTED = ['ActionRequest', 'Concealed'];
 
     public function __construct(private SchemaTypes $types) {}
 
@@ -49,7 +51,7 @@ final readonly class ActionSource
             <<<'PHP'
 
                 use Lemonfiber\Sdk\ActionRequest;
-
+                %s
                 /**
                  * The `%s` action, as the contract lists it.%s
                  */
@@ -83,6 +85,7 @@ final readonly class ActionSource
                 }
 
                 PHP,
+            array_any($arguments, static fn(array $argument): bool => $argument['secret']) ? "use Lemonfiber\\Sdk\\Concealed;\n" : '',
             $action['action'],
             $this->consentNote($action['consent']),
             $class,
@@ -136,19 +139,30 @@ final readonly class ActionSource
 
         $docs = '';
         $parameters = '';
+        $properties = '';
+        $kept = '';
 
         foreach ($arguments as $argument) {
             $said = in_array($argument['wire'], $consent, true) ? trim("Carries the operator's yes. " . $argument['description']) : $argument['description'];
-            $docs .= rtrim(sprintf('     * @param  %s  $%s  %s', $argument['doc'], $argument['param'], $said)) . "\n";
+            $concealed = $argument['secret'] ? new ConcealedArgument($argument) : null;
+            $docs .= rtrim(sprintf('     * @param  %s  $%s  %s', $concealed?->documented() ?? $argument['doc'], $argument['param'], $said)) . "\n";
             $parameters .= sprintf(
-                "        public readonly %s $%s%s,\n",
-                $argument['native'],
+                "        %s $%s%s,\n",
+                $concealed?->declared() ?? 'public readonly ' . $argument['native'],
                 $argument['param'],
                 $argument['optional'] ? ' = ' . $this->literal($argument['default']) : '',
             );
+            $properties .= $concealed?->property() ?? '';
+            $kept .= $concealed?->kept() ?? '';
         }
 
-        return sprintf("\n    /**\n%s     */\n    public function __construct(\n%s    ) {}\n", $docs, $parameters);
+        return sprintf(
+            "%s\n    /**\n%s     */\n    public function __construct(\n%s    ) {%s}\n",
+            $properties,
+            $docs,
+            $parameters,
+            $kept === '' ? '' : "\n" . $kept . '    ',
+        );
     }
 
     private function rehearsal(): string
@@ -190,11 +204,12 @@ final readonly class ActionSource
      */
     private function sent(array $argument): string
     {
-        $value = sprintf('$this->%s', $argument['param']);
+        $held = sprintf('$this->%s', $argument['param']);
+        $value = $argument['secret'] ? new ConcealedArgument($argument)->revealed() : $held;
 
         return match (true) {
             ! $argument['map'] => $value,
-            str_starts_with($argument['native'], '?') => sprintf('%1$s === null ? null : (object) %1$s', $value),
+            str_starts_with($argument['native'], '?') => sprintf('%s === null ? null : (object) %s', $held, $value),
             default => sprintf('(object) %s', $value),
         };
     }

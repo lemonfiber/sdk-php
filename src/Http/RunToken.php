@@ -11,6 +11,7 @@ use function preg_match;
 
 use Saloon\Contracts\Authenticator;
 use Saloon\Http\PendingRequest;
+use SensitiveParameter;
 
 use function trim;
 
@@ -23,7 +24,7 @@ final readonly class RunToken implements Authenticator
 
     private const string FORBIDDEN_CHARACTERS = '/[\x00-\x1F\x7F]/';
 
-    private function __construct(private string $value) {}
+    private function __construct(#[SensitiveParameter] private string $value) {}
 
     /**
      * @return array<string, string>
@@ -36,7 +37,7 @@ final readonly class RunToken implements Authenticator
     /**
      * @throws ConfigurationProblem
      */
-    public static function fromString(string $token): self
+    public static function fromString(#[SensitiveParameter] string $token): self
     {
         if (trim($token) === '') {
             throw ConfigurationProblem::tokenIsEmpty();
@@ -49,7 +50,7 @@ final readonly class RunToken implements Authenticator
         return new self($token);
     }
 
-    public function set(PendingRequest $pendingRequest): void
+    public function set(#[SensitiveParameter] PendingRequest $pendingRequest): void
     {
         $pendingRequest->headers()->add(Api::TOKEN_HEADER, $this->value);
     }
