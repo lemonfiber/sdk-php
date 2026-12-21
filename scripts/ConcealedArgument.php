@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Lemonfiber\Sdk\Scripts;
 
+use function ltrim;
 use function sprintf;
-use function str_starts_with;
+use function str_ends_with;
 use function strlen;
 use function substr;
 
@@ -36,9 +37,9 @@ final readonly class ConcealedArgument
      */
     public function __construct(array $argument)
     {
-        $this->nullable = str_starts_with($argument['native'], '?');
-        $this->native = $this->nullable ? substr($argument['native'], 1) : $argument['native'];
-        $this->doc = $this->nullable ? substr($argument['doc'], 0, -strlen(self::OR_NULL)) : $argument['doc'];
+        $this->nullable = str_ends_with($argument['doc'], self::OR_NULL);
+        $this->native = $this->lessNull(ltrim($argument['native'], '?'));
+        $this->doc = $this->lessNull($argument['doc']);
         $this->param = $argument['param'];
     }
 
@@ -86,6 +87,11 @@ final readonly class ConcealedArgument
     public function revealed(): string
     {
         return sprintf('$this->%s%s->reveal()', $this->param, $this->nullable ? '?' : '');
+    }
+
+    private function lessNull(string $type): string
+    {
+        return str_ends_with($type, self::OR_NULL) ? substr($type, 0, -strlen(self::OR_NULL)) : $type;
     }
 
     private function orNull(): string

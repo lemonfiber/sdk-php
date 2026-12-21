@@ -220,6 +220,19 @@ it('refuses a reference it cannot resolve to a definition, names it and the file
     'a reference that is not text' => [7, '7'],
 ]);
 
+it('refuses a property that holds a list instead of a schema, names it, and writes nothing', function (): void {
+    $contract = contractCarrying(['type' => 'object', 'properties' => ['kept' => ['type' => 'string'], 'said' => [['type' => 'string']]]], []);
+    $tree = ContractTree::withFile(json_encode($contract, JSON_THROW_ON_ERROR));
+
+    $result = ContractTree::generate($tree);
+
+    expect($result['status'])->toBe(1)
+        ->and($result['stderr'])->toBe("contract: The vendored contract holds a list where a schema belongs: word/properties/data/properties/said. Nothing was generated.\n")
+        ->and(is_dir($tree . '/src/Generated'))->toBeFalse();
+
+    ContractTree::remove($tree);
+});
+
 it('refuses an unresolvable reference no payload reaches', function (): void {
     $contract = contractCarrying(['$ref' => '#/$defs/Word'], [
         'Word' => ['type' => 'object'],
