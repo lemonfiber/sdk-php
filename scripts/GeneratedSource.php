@@ -10,6 +10,7 @@ use function array_values;
 use function implode;
 use function is_array;
 use function sprintf;
+use function str_contains;
 
 use UnexpectedValueException;
 
@@ -28,7 +29,7 @@ use UnexpectedValueException;
 final readonly class GeneratedSource
 {
     /** The classes every envelope class imports by their short names. */
-    public const array IMPORTED = ['Envelope', 'Payload', 'UnexpectedKind'];
+    public const array IMPORTED = ['Concealed', 'Envelope', 'Payload', 'UnexpectedKind'];
 
     private const string NAMESPACE = 'Lemonfiber\\Sdk\\Generated';
 
@@ -60,7 +61,7 @@ final readonly class GeneratedSource
         return $this->header() . sprintf(
             <<<'PHP'
 
-                use Lemonfiber\Sdk\Envelope\Envelope;
+                %suse Lemonfiber\Sdk\Envelope\Envelope;
                 use Lemonfiber\Sdk\Envelope\Payload;
                 use Lemonfiber\Sdk\Exception\UnexpectedKind;
 
@@ -94,6 +95,7 @@ final readonly class GeneratedSource
                 }
 
                 PHP,
+            $this->concealing($type . $aliases),
             $kind,
             $aliases,
             $type,
@@ -109,17 +111,21 @@ final readonly class GeneratedSource
      */
     public function shapesClass(): string
     {
+        $aliases = $this->aliases(ShapePlan::SHARED, []);
+        $import = $this->concealing($aliases);
+
         return $this->header() . sprintf(
             <<<'PHP'
 
-                /**
+                %s/**
                  * Every shape more than one kind carries, each named once and imported where it is used.
                  *
                 %s */
                 final class %s {}
 
                 PHP,
-            $this->aliases(ShapePlan::SHARED, []),
+            $import === '' ? '' : $import . "\n",
+            $aliases,
             ShapePlan::SHARED,
         );
     }
@@ -370,6 +376,14 @@ final readonly class GeneratedSource
         );
     }
 
+    /**
+     * @param  array<string, array<array-key, mixed>>  $held  kind to where its payload holds a value marked secret
+     */
+    public function secretsClass(array $held): string
+    {
+        return $this->header() . new SecretsSource($this->types)->written($held);
+    }
+
     public function contractClass(): string
     {
         return $this->header() . sprintf(
@@ -419,6 +433,14 @@ final readonly class GeneratedSource
         }
 
         return "[\n" . implode('', array_map(static fn(string $entry): string => '        ' . $entry . ",\n", $entries)) . '    ]';
+    }
+
+    /**
+     * The import a class needs where a type it names is concealed, or nothing where none is.
+     */
+    private function concealing(string $types): string
+    {
+        return str_contains($types, 'Concealed<') ? "use Lemonfiber\Sdk\Concealed;\n" : '';
     }
 
     /**

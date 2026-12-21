@@ -140,6 +140,16 @@ final class ShapePlan
     }
 
     /**
+     * The schema a definition is, empty where this plan names none by that name.
+     *
+     * @return array<mixed, mixed>
+     */
+    public function schemaOf(string $name): array
+    {
+        return $this->schemas[$name] ?? [];
+    }
+
+    /**
      * Each definition named on a class, by name, with its schema.
      *
      * @return array<string, array<mixed, mixed>>

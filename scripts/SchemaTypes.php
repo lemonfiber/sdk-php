@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Lemonfiber\Sdk\Scripts;
 
+use function array_any;
 use function array_diff;
+use function array_filter;
 use function array_key_exists;
 use function array_keys;
 use function array_map;
@@ -31,7 +33,8 @@ use UnexpectedValueException;
  * array. An array shape is what says which keys that array holds and what each
  * one is, so a shape is what a schema becomes here. Anything the schema leaves
  * open becomes `mixed`. A reference to a definition the plan names is that
- * definition's alias, and a reference to anything else is refused.
+ * definition's alias, and a reference to anything else is refused. A property
+ * marked secret is that type inside `Concealed`, beside null where it may be null.
  */
 final readonly class SchemaTypes
 {
@@ -48,8 +51,13 @@ final readonly class SchemaTypes
         '$comment', '$defs', '$ref', '$schema', 'additionalProperties', 'anyOf', 'const', 'default', 'description',
         'enum', 'examples', 'exclusiveMaximum', 'exclusiveMinimum', 'format', 'items', 'maxItems', 'maxLength',
         'maximum', 'minItems', 'minLength', 'minimum', 'oneOf', 'pattern', 'prefixItems', 'properties', 'required',
-        'title', 'type', 'uniqueItems',
+        'title', 'type', 'uniqueItems', SecretMark::KEYWORD,
     ];
+
+    /** What a property marked secret arrives as, holding the type the schema gives it. */
+    private const string CONCEALED = 'Concealed<%s>';
+
+    private const string NULL = 'null';
 
     /**
      * @param  ShapePlan  $plan  where each definition the payloads reach is named
@@ -241,10 +249,62 @@ final readonly class SchemaTypes
             $fields[] = $this->key($name)
                 . (in_array($name, $required, true) ? '' : '?')
                 . ': '
-                . (is_array($property) ? $this->typeOf($property, $within) : self::UNKNOWN);
+                . (is_array($property) ? $this->typeOfProperty($property, $within) : self::UNKNOWN);
         }
 
         return $fields === [] ? 'array{}' : 'array{' . implode(', ', $fields) . '}';
+    }
+
+    /**
+     * @param  array<mixed, mixed>  $property
+     */
+    private function typeOfProperty(array $property, ?string $within): string
+    {
+        if (! SecretMark::marks($property)) {
+            return $this->typeOf($property, $within);
+        }
+
+        $concealed = sprintf(self::CONCEALED, $this->typeOf($this->withoutNull($property), $within));
+
+        return $this->mayBeNull($property, $within) ? $this->union([$concealed, self::NULL]) : $concealed;
+    }
+
+    /**
+     * Whether a value a schema describes may be null, as one it leaves open may.
+     *
+     * @param  array<mixed, mixed>  $schema
+     */
+    private function mayBeNull(array $schema, ?string $within): bool
+    {
+        $name = ShapePlan::definitionIn($schema['$ref'] ?? null);
+        $type = $schema['type'] ?? null;
+        $combined = $this->combined($schema);
+
+        return match (true) {
+            $name !== null => $this->plan->closesACycle($within, $name) || $this->mayBeNull($this->plan->schemaOf($name), $name),
+            array_key_exists('const', $schema) => $schema['const'] === null,
+            is_array($schema['enum'] ?? null) => in_array(null, $schema['enum'], true),
+            $combined !== null => array_any($combined, fn(mixed $branch): bool => ! is_array($branch) || $this->mayBeNull($branch, $within)),
+            is_array($type) => in_array(self::NULL, $type, true),
+            default => ! is_string($type) || $type === self::NULL,
+        };
+    }
+
+    /**
+     * A schema of one or more types or shapes with null taken from among them.
+     *
+     * @param  array<mixed, mixed>  $schema
+     * @return array<mixed, mixed>
+     */
+    private function withoutNull(array $schema): array
+    {
+        foreach (['type' => self::NULL, 'anyOf' => ['type' => self::NULL], 'oneOf' => ['type' => self::NULL]] as $keyword => $null) {
+            if (is_array($schema[$keyword] ?? null)) {
+                $schema[$keyword] = array_values(array_filter($schema[$keyword], static fn(mixed $one): bool => $one !== $null));
+            }
+        }
+
+        return $schema;
     }
 
     /**

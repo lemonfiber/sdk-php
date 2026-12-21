@@ -6,6 +6,7 @@ namespace Lemonfiber\Sdk\Http;
 
 use Lemonfiber\Sdk\Admission;
 use Lemonfiber\Sdk\Admitted;
+use Lemonfiber\Sdk\Concealed;
 use Lemonfiber\Sdk\Envelope\EnvelopeReader;
 use Lemonfiber\Sdk\Exception\ApiVersionMismatch;
 use Lemonfiber\Sdk\Exception\UnexpectedKind;
@@ -80,7 +81,7 @@ final class AdmissionRequest extends Request implements HasBody, ReadsItsAnswer
         // what the schema says of it: optional there, nullable in the type, and
         // either way of leaving it out names the operator. `??` reads both
         // without asking which of the two a stack chose to send.
-        return Admitted::of($data['token'], $data['until'], $data['member'] ?? null);
+        return Admitted::of(Concealed::revealed($data['token']), $data['until'], $data['member'] ?? null);
     }
 
     /**

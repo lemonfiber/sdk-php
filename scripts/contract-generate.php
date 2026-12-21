@@ -8,6 +8,7 @@ require_once __DIR__ . '/ActionArgument.php';
 require_once __DIR__ . '/ActionRecord.php';
 require_once __DIR__ . '/Actions.php';
 require_once __DIR__ . '/ActionSource.php';
+require_once __DIR__ . '/ConcealedArgument.php';
 require_once __DIR__ . '/GeneratedSource.php';
 require_once __DIR__ . '/HouseholdWords.php';
 require_once __DIR__ . '/KeyCallable.php';
@@ -15,6 +16,9 @@ require_once __DIR__ . '/LineCap.php';
 require_once __DIR__ . '/References.php';
 require_once __DIR__ . '/Refusals.php';
 require_once __DIR__ . '/SchemaTypes.php';
+require_once __DIR__ . '/SecretMark.php';
+require_once __DIR__ . '/SecretsHeld.php';
+require_once __DIR__ . '/SecretsSource.php';
 require_once __DIR__ . '/ShapePlan.php';
 require_once __DIR__ . '/VendoredContract.php';
 
@@ -74,7 +78,7 @@ final readonly class ContractGenerator
     private const string OUTPUT = 'src/Generated';
 
     /** The classes generated beside the envelopes, whose names no definition may take. */
-    private const array CLASSES = ['Kind', 'RefusalCode', 'RefusalStatus', 'RefusalDescription', 'KeyCallableAction', 'HouseholdWords', 'Contract'];
+    private const array CLASSES = ['Kind', 'RefusalCode', 'RefusalStatus', 'RefusalDescription', 'KeyCallableAction', 'HouseholdWords', 'Secrets', 'Contract'];
 
     private VendoredContract $vendored;
 
@@ -211,6 +215,17 @@ final readonly class ContractGenerator
             return null;
         }
 
+        $unhonoured = new SecretMark()->refusedInKinds($kinds);
+
+        if ($unhonoured !== []) {
+            $this->refuse(sprintf(
+                'The vendored contract marks a value secret where this generator conceals none: %s. Nothing was generated.',
+                implode(', ', $unhonoured),
+            ));
+
+            return null;
+        }
+
         ksort($kinds);
 
         return $kinds;
@@ -298,6 +313,7 @@ final readonly class ContractGenerator
             $files[self::OUTPUT . '/' . $class . '.php'] = $source->actionClass($class, $action);
         }
 
+        $files[self::OUTPUT . '/Secrets.php'] = $source->secretsClass(SecretsHeld::inEach($kinds));
         $files[self::OUTPUT . '/Contract.php'] = $source->contractClass();
 
         return ['named' => $named, 'refusals' => count($listed['refusals']), 'actions' => count($listed['actions']), 'files' => $files];
