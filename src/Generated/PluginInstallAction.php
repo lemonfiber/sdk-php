@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace Lemonfiber\Sdk\Generated;
 
 use Lemonfiber\Sdk\ActionRequest;
+use Lemonfiber\Sdk\Concealed;
 
 /**
  * The `plugin-install` action, as the contract lists it.
@@ -22,13 +23,16 @@ final class PluginInstallAction extends ActionRequest
      */
     public const string ACTION = 'plugin-install';
 
+    /** @var Concealed<list<string>> */
+    public readonly Concealed $inputs;
+
     /**
      * @param  string|null  $offer  Carries the operator's yes. What was read before answering — the offer a repair's yes was read in, the listing a restore's was, what a replacement would stop — as it named itself.
      * @param  string|null  $source  Where a plugin comes from: its name in the catalogue, its directory on this machine or the `plugin.toml` inside it, or a git repository, at a branch, tag or commit named after its last `@`.
      * @param  list<array{pem: string}|array{issuer: string, repository: string, subject: string}>  $signers  Who the operator names as signing a plugin's images: each a P-256 public key as `{"pem": …}`, or a keyless identity as `{"issuer": …, "subject": …, "repository": …}`. Checked for a source the operator names, and never applied to a plugin named from the catalogue or the bundle.
      * @param  list<string>  $approved  Carries the operator's yes. Every value a recipe would carry elsewhere that is approved, as `value@destination`, every privileged shape, as `shape@service`, and every credential granted to a plugin, as `setting@plugin`, exactly as the reading lists them.
      * @param  list<string>  $declined  Carries the operator's yes. Every credential of another service a plugin's reading names that the operator declines, as `setting@plugin`, exactly as the reading lists it: it does not cross, and the install or update goes on without it.
-     * @param  list<string>  $inputs  Every value the operator supplies for an input a recipe asks for, as `name=value`. What follows the `=` may be a secret, and is never repeated back.
+     * @param  Concealed<list<string>>|list<string>  $inputs  Every value the operator supplies for an input a recipe asks for, as `name=value`. What follows the `=` may be a secret, and is never repeated back.
      */
     public function __construct(
         public readonly ?string $offer = null,
@@ -36,8 +40,10 @@ final class PluginInstallAction extends ActionRequest
         public readonly array $signers = [],
         public readonly array $approved = [],
         public readonly array $declined = [],
-        public readonly array $inputs = [],
-    ) {}
+        #[\SensitiveParameter] Concealed|array $inputs = [],
+    ) {
+        $this->inputs = Concealed::hiding($inputs);
+    }
 
     public function action(): string
     {
@@ -71,7 +77,7 @@ final class PluginInstallAction extends ActionRequest
             'signers' => $this->signers,
             'approved' => $this->approved,
             'declined' => $this->declined,
-            'inputs' => $this->inputs,
+            'inputs' => $this->inputs->reveal(),
         ];
     }
 }

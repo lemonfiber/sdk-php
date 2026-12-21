@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace Lemonfiber\Sdk\Generated;
 
+use Lemonfiber\Sdk\Concealed;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Envelope\Payload;
 use Lemonfiber\Sdk\Exception\UnexpectedKind;
@@ -17,7 +18,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  *
  * @phpstan-import-type Instant from Shapes
  * @phpstan-import-type KeyPurpose from Shapes
- * @phpstan-type KeyClaim array{lapses: Instant, link: string, name: string, purpose: KeyPurpose, scope: string}
+ * @phpstan-type KeyClaim array{lapses: Instant, link: Concealed<string>, name: string, purpose: KeyPurpose, scope: string}
  * @phpstan-type Data KeyClaim
  */
 final class KeyClaimEnvelope

@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace Lemonfiber\Sdk\Generated;
 
+use Lemonfiber\Sdk\Concealed;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Envelope\Payload;
 use Lemonfiber\Sdk\Exception\UnexpectedKind;
@@ -17,7 +18,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  *
  * @phpstan-import-type Policy from Shapes
  * @phpstan-import-type Unrated from Shapes
- * @phpstan-type Invitation array{address: string, applied?: InvitationApplied|null, caution?: string|null, decline?: string|null, hours: int, join?: string|null, linked: Linked, name: string, rehearsed: bool, standing: InvitationStanding, suspended: list<string>, unjoinable?: string|null, withdrawn: list<string>}
+ * @phpstan-type Invitation array{address: string, applied?: InvitationApplied|null, caution?: string|null, decline?: Concealed<string>|null, hours: int, join?: Concealed<string>|null, linked: Linked, name: string, rehearsed: bool, standing: InvitationStanding, suspended: list<string>, unjoinable?: string|null, withdrawn: list<string>}
  * @phpstan-type InvitationApplied array{asking?: Policy|null, filtering: string, libraries: list<string>, limit?: string|null, requesting: Linked, unrated: Unrated}
  * @phpstan-type InvitationStanding 'made'|'waiting'|'joined'|'reset'
  * @phpstan-type Linked 'made'|'not-yet'|'not-tried'

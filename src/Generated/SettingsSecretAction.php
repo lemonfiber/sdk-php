@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace Lemonfiber\Sdk\Generated;
 
 use Lemonfiber\Sdk\ActionRequest;
+use Lemonfiber\Sdk\Concealed;
 
 /**
  * The `settings-secret` action, as the contract lists it.
@@ -20,14 +21,19 @@ final class SettingsSecretAction extends ActionRequest
      */
     public const string ACTION = 'settings-secret';
 
+    /** @var Concealed<string>|null */
+    public readonly ?Concealed $value;
+
     /**
      * @param  string|null  $secret  The secret a value is entered for, as the settings read and a service held back name it.
-     * @param  string|null  $value  What to change the key to, or the value a secret is entered with, written as exactly itself and never where it is debugged.
+     * @param  Concealed<string>|string|null  $value  What to change the key to, or the value a secret is entered with, written as exactly itself and never where it is debugged.
      */
     public function __construct(
         public readonly ?string $secret = null,
-        public readonly ?string $value = null,
-    ) {}
+        #[\SensitiveParameter] Concealed|string|null $value = null,
+    ) {
+        $this->value = Concealed::hiding($value);
+    }
 
     public function action(): string
     {
@@ -57,7 +63,7 @@ final class SettingsSecretAction extends ActionRequest
     {
         return [
             'secret' => $this->secret,
-            'value' => $this->value,
+            'value' => $this->value?->reveal(),
         ];
     }
 }

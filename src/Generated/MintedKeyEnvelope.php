@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace Lemonfiber\Sdk\Generated;
 
+use Lemonfiber\Sdk\Concealed;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Envelope\Payload;
 use Lemonfiber\Sdk\Exception\UnexpectedKind;
@@ -16,7 +17,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * The `minted-key` envelope, shaped as the contract describes it.
  *
  * @phpstan-import-type KeyPurpose from Shapes
- * @phpstan-type MintedKey array{address?: string|null, caution?: string|null, name: string, pin?: string|null, purpose: KeyPurpose, scope: string, secret: Secret}
+ * @phpstan-type MintedKey array{address?: string|null, caution?: string|null, name: string, pin?: string|null, purpose: KeyPurpose, scope: string, secret: Concealed<Secret>}
  * @phpstan-type Secret string
  * @phpstan-type Data MintedKey
  */
