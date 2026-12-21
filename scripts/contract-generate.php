@@ -183,45 +183,17 @@ final readonly class ContractGenerator
     }
 
     /**
-     * The same kinds in generation order, or nothing when one puts a constraint beside a reference.
+     * The same kinds in generation order, or nothing when they hold something that cannot be generated from.
      *
      * @param  array<mixed, mixed>  $kinds
      * @return array<mixed, mixed>|null
      */
     private function ordered(array $kinds): ?array
     {
-        $references = new References();
-        $ambiguous = $references->besideAReference($kinds, '');
+        $unwritable = $this->unwritable($kinds);
 
-        if ($ambiguous !== []) {
-            $this->refuse(
-                'The vendored contract puts a constraint beside a reference, and generating would drop one of the two: '
-                . implode(', ', $ambiguous),
-            );
-
-            return null;
-        }
-
-        $dangling = $references->pointingAtNothing($kinds);
-
-        if ($dangling !== []) {
-            $this->refuse(sprintf(
-                'The vendored contract holds references that resolve to no definition it carries, and every one of them '
-                . 'would have been generated as mixed. In %s: %s. Nothing was generated.',
-                $this->vendored->source(),
-                implode(', ', $dangling),
-            ));
-
-            return null;
-        }
-
-        $unhonoured = new SecretMark()->refusedInKinds($kinds);
-
-        if ($unhonoured !== []) {
-            $this->refuse(sprintf(
-                'The vendored contract marks a value secret where this generator conceals none: %s. Nothing was generated.',
-                implode(', ', $unhonoured),
-            ));
+        if ($unwritable !== null) {
+            $this->refuse($unwritable);
 
             return null;
         }
@@ -229,6 +201,40 @@ final readonly class ContractGenerator
         ksort($kinds);
 
         return $kinds;
+    }
+
+    /**
+     * What is wrong with the first thing the kinds hold that cannot be generated from, or nothing where all of it can.
+     *
+     * @param  array<mixed, mixed>  $kinds
+     */
+    private function unwritable(array $kinds): ?string
+    {
+        $references = new References();
+
+        return $this->naming(
+            'The vendored contract puts a constraint beside a reference, and generating would drop one of the two: ',
+            $references->besideAReference($kinds, ''),
+        ) ?? $this->naming(
+            'The vendored contract holds references that resolve to no definition it carries, and every one of them '
+            . sprintf('would have been generated as mixed. In %s: ', $this->vendored->source()),
+            $references->pointingAtNothing($kinds),
+            '. Nothing was generated.',
+        ) ?? $this->naming(
+            'The vendored contract marks a value secret where this generator conceals none: ',
+            new SecretMark()->refusedInKinds($kinds),
+            '. Nothing was generated.',
+        );
+    }
+
+    /**
+     * A sentence naming everything found, or nothing where nothing was.
+     *
+     * @param  list<string>  $found
+     */
+    private function naming(string $before, array $found, string $after = ''): ?string
+    {
+        return $found === [] ? null : $before . implode(', ', $found) . $after;
     }
 
     /**

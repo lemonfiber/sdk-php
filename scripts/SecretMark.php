@@ -10,6 +10,7 @@ use function array_intersect_key;
 use function array_is_list;
 use function array_key_exists;
 use function array_map;
+use function array_replace;
 use function in_array;
 use function is_array;
 use function is_bool;
@@ -170,16 +171,31 @@ final readonly class SecretMark
         $found = [];
 
         foreach ($schema as $key => $value) {
-            if (! is_array($value) || in_array($key, self::LITERALS, true)) {
-                continue;
+            if (is_array($value) && ! in_array($key, self::LITERALS, true)) {
+                $found = array_replace($found, self::heldBy(strval($key), $value));
             }
+        }
 
-            $named = in_array($key, self::NAMED, true) || array_is_list($value);
+        return $found;
+    }
 
-            foreach ($named ? $value : [$value] as $name => $inner) {
-                if (is_array($inner)) {
-                    $found[strval($key) . ($named ? '/' . strval($name) : '')] = $inner;
-                }
+    /**
+     * Each schema a keyword holds, by its path from the schema the keyword is in: the one it is, or each it names or lists.
+     *
+     * @param  array<mixed, mixed>  $held
+     * @return array<string, array<mixed, mixed>>
+     */
+    private static function heldBy(string $keyword, array $held): array
+    {
+        if (! in_array($keyword, self::NAMED, true) && ! array_is_list($held)) {
+            return [$keyword => $held];
+        }
+
+        $found = [];
+
+        foreach ($held as $name => $inner) {
+            if (is_array($inner)) {
+                $found[$keyword . '/' . strval($name)] = $inner;
             }
         }
 
