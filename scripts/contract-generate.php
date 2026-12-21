@@ -13,6 +13,7 @@ require_once __DIR__ . '/GeneratedSource.php';
 require_once __DIR__ . '/HouseholdWords.php';
 require_once __DIR__ . '/KeyCallable.php';
 require_once __DIR__ . '/LineCap.php';
+require_once __DIR__ . '/PlainUnion.php';
 require_once __DIR__ . '/References.php';
 require_once __DIR__ . '/Refusals.php';
 require_once __DIR__ . '/SchemaTypes.php';

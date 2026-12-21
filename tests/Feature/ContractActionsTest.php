@@ -201,7 +201,10 @@ it('refuses a list of actions it cannot write as classes, names what is wrong, a
     'a default of another type' => [['support' => anAction('support', [['name' => 'filenames', 'type' => ['default' => 'Replaced', 'type' => 'boolean']]])], 'its argument `filenames` the default "Replaced", which is not of its type'],
     'a list item of another type' => [['restart' => anAction('restart', [['name' => 'forms', 'type' => ['default' => [1], 'items' => ['type' => 'string'], 'type' => 'array']]])], 'the default [1]'],
     'a constraint a parameter cannot hold' => [['quality-set' => anAction('quality-set', [['name' => 'preset', 'type' => ['enum' => ['hd'], 'type' => 'string']]])], 'with `enum`'],
-    'two types' => [['set' => anAction('set', [['name' => 'value', 'type' => ['type' => ['string', 'integer']]]])], 'which is not one type a parameter can be'],
+    'a plain type or a list' => [['set' => anAction('set', [['name' => 'value', 'type' => ['type' => ['string', 'array']]]])], 'which is not one type a parameter can be'],
+    'one of several plain types, with a default of none of them' => [['set' => anAction('set', [['name' => 'value', 'type' => ['default' => 0.5, 'type' => ['string', 'integer', 'null']]]])], 'the default 0.5, which is not of its type'],
+    'one of several plain types and never null, with null for its default' => [['set' => anAction('set', [['name' => 'value', 'type' => ['default' => null, 'type' => ['string', 'integer']]]])], 'the default null, which is not of its type'],
+    'one of several plain types, one with a bound that is not whole' => [['set' => anAction('set', [['name' => 'value', 'type' => ['anyOf' => [['type' => 'string'], ['type' => 'integer', 'minimum' => 0.5]]]]])], 'with a bound that is not a whole number'],
     'a list whose items name a bound that is not whole' => [['set' => anAction('set', [['name' => 'value', 'type' => ['items' => ['minimum' => 0.5, 'type' => 'integer'], 'type' => 'array']]])], 'with a bound that is not a whole number'],
     'a list whose items hold a constraint a parameter cannot' => [['set' => anAction('set', [['name' => 'value', 'type' => ['items' => ['enum' => ['a'], 'type' => 'string'], 'type' => 'array']]])], 'a list of something other than one plain type'],
     'a map to objects' => [['set' => anAction('set', [['name' => 'values', 'type' => ['additionalProperties' => ['type' => 'object'], 'type' => 'object']]])], 'a map to something other than one plain type'],
@@ -265,10 +268,44 @@ it('takes an argument that refers to a definition, or is one schema or null, as 
     ContractTree::remove($tree);
 });
 
-it('leaves an argument of either of two schemas, neither of them null, to be refused', function (): void {
+it('takes an argument of one of several plain types as any of them, and sends the one it was given', function (): void {
+    $tree = ContractTree::withDirectory([
+        'index.json' => ['api_version' => 1, 'actions' => ['fetch' => 'actions/fetch.json'], 'kinds' => ['word' => 'kinds/word.json']],
+        'actions/fetch.json' => anAction('fetch', [
+            ['name' => 'item_id', 'type' => ['anyOf' => [['$ref' => '../defs/CuratorId.json'], ['type' => 'null']], 'default' => null, 'description' => 'The one item.']],
+            ['name' => 'held', 'type' => ['$ref' => '../defs/CuratorId.json', 'x-lemonfiber-secret' => true]],
+            ['name' => 'kept', 'type' => ['type' => ['string', 'integer', 'null'], 'minimum' => 0, 'default' => 7, 'x-lemonfiber-secret' => true]],
+        ]),
+        'defs/CuratorId.json' => [
+            '$schema' => 'https://json-schema.org/draft/2020-12/schema',
+            'description' => "The curator's own id.",
+            'anyOf' => [['type' => 'string', 'minLength' => 1], ['type' => 'integer', 'format' => 'int64']],
+        ],
+        'kinds/word.json' => aWordKind(),
+    ]);
+
+    $result = ContractTree::generate($tree);
+    $source = (string) file_get_contents($tree . '/src/Generated/FetchAction.php');
+
+    expect($result['status'])->toBe(0)
+        ->and($source)->toContain('public readonly string|int|null $itemId = null,')
+        ->and($source)->toContain('@param  string|int|null  $itemId  The one item.')
+        ->and($source)->toContain('@param  Concealed<string|int>|string|int  $held  The curator\'s own id.')
+        ->and($source)->toContain('Concealed|string|int $held,')
+        ->and($source)->toContain('public readonly Concealed $held;')
+        ->and($source)->toContain('@param  Concealed<string|int<0, max>>|string|int<0, max>|null  $kept')
+        ->and($source)->toContain('Concealed|string|int|null $kept = 7,')
+        ->and($source)->toContain('public readonly ?Concealed $kept;')
+        ->and(askTheActions($tree, '[new Lemonfiber\Sdk\Generated\FetchAction(held: "7", itemId: "7")->payload(), new Lemonfiber\Sdk\Generated\FetchAction(held: 7, itemId: 7, kept: null)->payload()]'))
+        ->toBe('[{"item_id":"7","held":"7","kept":7},{"item_id":7,"held":7,"kept":null}]');
+
+    ContractTree::remove($tree);
+});
+
+it('leaves an argument of either of two schemas, one of them no plain type, to be refused', function (): void {
     $tree = ContractTree::withDirectory([
         'index.json' => ['api_version' => 1, 'actions' => ['set' => 'actions/set.json'], 'kinds' => ['word' => 'kinds/word.json']],
-        'actions/set.json' => anAction('set', [['name' => 'value', 'type' => ['anyOf' => [['type' => 'string'], ['type' => 'integer']]]]]),
+        'actions/set.json' => anAction('set', [['name' => 'value', 'type' => ['anyOf' => [['type' => 'string'], aList()]]]]),
         'kinds/word.json' => aWordKind(),
     ]);
 

@@ -176,6 +176,9 @@ use Lemonfiber\Sdk\Generated\RestartAction;
 $client->act(new RestartAction(forms: ['tv'], services: ['sonarr']));
 ```
 
+An argument the contract gives several plain types, such as an id that is text or a
+whole number, takes any of them and is sent as the one it was given.
+
 An action that can be rehearsed has `rehearsed()`, which asks what it would do
 and does none of it:
 
