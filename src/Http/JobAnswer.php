@@ -76,7 +76,11 @@ final readonly class JobAnswer
         }
 
         $said = json_decode($response->body(), associative: true);
-        $data = is_array($said) ? ($said['data'] ?? null) : null;
+        $data = null;
+
+        if (is_array($said)) {
+            $data = $said['data'] ?? null;
+        }
 
         return is_array($data) && ($data['code'] ?? null) === RefusalCode::NoSuchJob->value;
     }

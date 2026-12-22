@@ -78,7 +78,13 @@ final readonly class KeyMint
             throw ConfigurationProblem::mintPartHoldsALineFeed();
         }
 
-        $lines = [self::FORM, $challenge, $this->name, $this->scope, $this->purpose, $this->claim ? self::CLAIM : self::KEY];
+        $use = self::KEY;
+
+        if ($this->claim) {
+            $use = self::CLAIM;
+        }
+
+        $lines = [self::FORM, $challenge, $this->name, $this->scope, $this->purpose, $use];
 
         return implode(self::LINE_END, $lines) . self::LINE_END;
     }

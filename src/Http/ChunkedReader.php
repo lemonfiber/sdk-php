@@ -47,11 +47,11 @@ final readonly class ChunkedReader
      *
      * A connection that breaks while it is being read, such as a network that
      * went away under an encrypted stream, is reported by the platform as a
-     * warning as well as by the read's answer. The warning is held back while
-     * the read is made, the handler that was in place before is put back
-     * afterwards, and the warning is raised as the stream having been
-     * interrupted. A read the wait ran out on answers nothing and warns of
-     * nothing, and it is the empty chunk it always was.
+     * warning as well as by the read's answer. The warning is raised as the
+     * stream having been interrupted, in place of whatever handles warnings,
+     * and the handler that was in place before is put back once the read is
+     * over. A read the wait ran out on answers nothing and warns of nothing,
+     * and it is the empty chunk it always was.
      *
      * @param  resource  $handle
      *
@@ -59,11 +59,8 @@ final readonly class ChunkedReader
      */
     private static function chunkFrom(mixed $handle): string
     {
-        $broke = false;
-        set_error_handler(static function () use (&$broke): bool {
-            $broke = true;
-
-            return true;
+        set_error_handler(static function (): never {
+            throw StreamInterrupted::cutShort();
         });
 
         try {
@@ -72,10 +69,9 @@ final readonly class ChunkedReader
             restore_error_handler();
         }
 
-        if ($broke) {
-            throw StreamInterrupted::cutShort();
-        }
-
-        return $chunk === false ? '' : $chunk;
+        return match ($chunk) {
+            false => '',
+            default => $chunk,
+        };
     }
 }

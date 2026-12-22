@@ -29,7 +29,11 @@ final readonly class Header
      */
     public static function wholeNumber(?string $written): ?int
     {
-        return $written !== null && preg_match(self::WHOLE_NUMBER, $written) === 1 ? (int) $written : null;
+        if ($written !== null && preg_match(self::WHOLE_NUMBER, $written) === 1) {
+            return (int) $written;
+        }
+
+        return null;
     }
 
     /**
@@ -41,6 +45,10 @@ final readonly class Header
         /** @var array<mixed>|string|null $value */
         $value = $response->header($name);
 
-        return is_string($value) ? $value : null;
+        if (is_string($value)) {
+            return $value;
+        }
+
+        return null;
     }
 }

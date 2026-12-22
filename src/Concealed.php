@@ -62,7 +62,11 @@ final readonly class Concealed
      */
     public static function hiding(#[SensitiveParameter] mixed $value): ?self
     {
-        return $value === null || $value instanceof self ? $value : self::of($value);
+        if ($value === null || $value instanceof self) {
+            return $value;
+        }
+
+        return self::of($value);
     }
 
     /**
@@ -75,7 +79,11 @@ final readonly class Concealed
      */
     public static function revealed(#[SensitiveParameter] mixed $value): mixed
     {
-        return $value instanceof self ? $value->reveal() : $value;
+        if ($value instanceof self) {
+            return $value->reveal();
+        }
+
+        return $value;
     }
 
     /**
