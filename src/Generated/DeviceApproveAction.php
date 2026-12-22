@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace Lemonfiber\Sdk\Generated;
 
 use Lemonfiber\Sdk\ActionRequest;
+use Lemonfiber\Sdk\Concealed;
 
 /**
  * The `device-approve` action, as the contract lists it.
@@ -20,12 +21,17 @@ final class DeviceApproveAction extends ActionRequest
      */
     public const string ACTION = 'device-approve';
 
+    /** @var Concealed<string>|null */
+    public readonly ?Concealed $code;
+
     /**
-     * @param  string|null  $code  The code another device's own app shows, which a member approves for their own account.
+     * @param  Concealed<string>|string|null  $code  The code another device's own app shows, which a member approves for their own account.
      */
     public function __construct(
-        public readonly ?string $code = null,
-    ) {}
+        #[\SensitiveParameter] Concealed|string|null $code = null,
+    ) {
+        $this->code = Concealed::hiding($code);
+    }
 
     public function action(): string
     {
@@ -54,7 +60,7 @@ final class DeviceApproveAction extends ActionRequest
     protected function arguments(): array
     {
         return [
-            'code' => $this->code,
+            'code' => $this->code?->reveal(),
         ];
     }
 }

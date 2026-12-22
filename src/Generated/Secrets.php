@@ -18,5 +18,14 @@ final class Secrets
      *
      * @var array<string, array<string, mixed>>
      */
-    public const array HELD = [];
+    public const array HELD = [
+        'admission' => ['fields' => ['token' => true]],
+        'grant' => ['fields' => ['token' => true]],
+        'invitation' => ['fields' => ['decline' => true, 'join' => true]],
+        'key-claim' => ['fields' => ['link' => true]],
+        'minted-key' => ['fields' => ['secret' => true]],
+        'play' => ['fields' => ['stream_from' => true]],
+        'sign-in-code' => ['fields' => ['code' => true, 'waiting' => true]],
+        'tuned' => ['fields' => ['direct' => true, 'transcoded' => true]],
+    ];
 }

@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace Lemonfiber\Sdk\Generated;
 
 use Lemonfiber\Sdk\ActionRequest;
+use Lemonfiber\Sdk\Concealed;
 
 /**
  * The `config-set` action, as the contract lists it.
@@ -22,18 +23,23 @@ final class ConfigSetAction extends ActionRequest
      */
     public const string ACTION = 'config-set';
 
+    /** @var Concealed<string>|null */
+    public readonly ?Concealed $value;
+
     /**
      * @param  bool  $wait  Whether anything still downloading is let finish before the stop.
      * @param  string|null  $key  The configuration key to change.
-     * @param  string|null  $value  What to change the key to, or the value a secret is entered with, written as exactly itself and never where it is debugged.
+     * @param  Concealed<string>|string|null  $value  What to change the key to, or the value a secret is entered with, written as exactly itself and never where it is debugged.
      * @param  bool  $confirm  Carries the operator's yes. Whether a cost the action would incur was agreed to in advance.
      */
     public function __construct(
         public readonly bool $wait = false,
         public readonly ?string $key = null,
-        public readonly ?string $value = null,
+        #[\SensitiveParameter] Concealed|string|null $value = null,
         public readonly bool $confirm = false,
-    ) {}
+    ) {
+        $this->value = Concealed::hiding($value);
+    }
 
     public function action(): string
     {
@@ -64,7 +70,7 @@ final class ConfigSetAction extends ActionRequest
         return [
             'wait' => $this->wait,
             'key' => $this->key,
-            'value' => $this->value,
+            'value' => $this->value?->reveal(),
             'confirm' => $this->confirm,
         ];
     }

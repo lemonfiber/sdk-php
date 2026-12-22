@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace Lemonfiber\Sdk\Generated;
 
+use Lemonfiber\Sdk\Concealed;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Envelope\Payload;
 use Lemonfiber\Sdk\Exception\UnexpectedKind;
@@ -16,7 +17,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * The `sign-in-code` envelope, shaped as the contract describes it.
  *
  * @phpstan-import-type Instant from Shapes
- * @phpstan-type SignInCode array{approve_at?: string|null, code?: string|null, lapses_at: Instant, waiting: string}
+ * @phpstan-type SignInCode array{approve_at?: string|null, code?: Concealed<string>|null, lapses_at: Instant, waiting: Concealed<string>}
  * @phpstan-type Data SignInCode
  */
 final class SignInCodeEnvelope
