@@ -15,7 +15,6 @@ use function array_values;
 use function implode;
 use function in_array;
 use function is_array;
-use function is_bool;
 use function is_float;
 use function is_int;
 use function is_string;
@@ -112,7 +111,11 @@ final readonly class SchemaTypes
     {
         $branches = $schema['oneOf'] ?? $schema['anyOf'] ?? null;
 
-        return is_array($branches) && $branches !== [] ? $branches : null;
+        if (! is_array($branches) || $branches === []) {
+            return null;
+        }
+
+        return $branches;
     }
 
     /**
@@ -135,7 +138,11 @@ final readonly class SchemaTypes
         $joined = [];
 
         foreach ($branches as $branch) {
-            $own = is_array($branch) && ! array_key_exists('$ref', $branch) ? ($branch['properties'] ?? []) : null;
+            $own = null;
+
+            if (is_array($branch) && ! array_key_exists('$ref', $branch)) {
+                $own = $branch['properties'] ?? [];
+            }
 
             if (! is_array($branch) || ! is_array($own)) {
                 throw new UnexpectedValueException(sprintf('A schema in %s holds fields beside a branch they cannot join.', $within ?? 'a payload'));
@@ -169,7 +176,13 @@ final readonly class SchemaTypes
             $types = [];
 
             foreach ($named as $one) {
-                $types[] = $this->typeOfNamed(is_string($one) ? $one : null, $schema, $within);
+                $given = null;
+
+                if (is_string($one)) {
+                    $given = $one;
+                }
+
+                $types[] = $this->typeOfNamed($given, $schema, $within);
             }
 
             return $this->union($types);
@@ -194,7 +207,11 @@ final readonly class SchemaTypes
             ));
         }
 
-        return $this->plan->closesACycle($within, $name) ? self::UNKNOWN : $name;
+        if ($this->plan->closesACycle($within, $name)) {
+            return self::UNKNOWN;
+        }
+
+        return $name;
     }
 
     /**
@@ -210,7 +227,11 @@ final readonly class SchemaTypes
 
         $items = $schema['items'] ?? null;
 
-        return 'list<' . (is_array($items) ? $this->typeOf($items, $within) : self::UNKNOWN) . '>';
+        if (! is_array($items)) {
+            return 'list<' . self::UNKNOWN . '>';
+        }
+
+        return 'list<' . $this->typeOf($items, $within) . '>';
     }
 
     /**
@@ -230,7 +251,11 @@ final readonly class SchemaTypes
             return 'array<string, ' . $this->typeOf($additional, $within) . '>';
         }
 
-        return $additional === false ? 'array{}' : 'array<string, ' . self::UNKNOWN . '>';
+        if ($additional === false) {
+            return 'array{}';
+        }
+
+        return 'array<string, ' . self::UNKNOWN . '>';
     }
 
     /**
@@ -246,13 +271,25 @@ final readonly class SchemaTypes
                 continue;
             }
 
-            $fields[] = $this->key($name)
-                . (in_array($name, $required, true) ? '' : '?')
-                . ': '
-                . (is_array($property) ? $this->typeOfProperty($property, $within) : self::UNKNOWN);
+            $optional = '?';
+            $type = self::UNKNOWN;
+
+            if (in_array($name, $required, true)) {
+                $optional = '';
+            }
+
+            if (is_array($property)) {
+                $type = $this->typeOfProperty($property, $within);
+            }
+
+            $fields[] = $this->key($name) . $optional . ': ' . $type;
         }
 
-        return $fields === [] ? 'array{}' : 'array{' . implode(', ', $fields) . '}';
+        if ($fields === []) {
+            return 'array{}';
+        }
+
+        return 'array{' . implode(', ', $fields) . '}';
     }
 
     /**
@@ -266,7 +303,11 @@ final readonly class SchemaTypes
 
         $concealed = sprintf(self::CONCEALED, $this->typeOf($this->withoutNull($property), $within));
 
-        return $this->mayBeNull($property, $within) ? $this->union([$concealed, self::NULL]) : $concealed;
+        if (! $this->mayBeNull($property, $within)) {
+            return $concealed;
+        }
+
+        return $this->union([$concealed, self::NULL]);
     }
 
     /**
@@ -316,7 +357,11 @@ final readonly class SchemaTypes
         $required = $schema['required'] ?? null;
         $names = [];
 
-        foreach (is_array($required) ? $required : [] as $name) {
+        if (! is_array($required)) {
+            return $names;
+        }
+
+        foreach ($required as $name) {
             if (is_string($name)) {
                 $names[] = $name;
             }
@@ -334,7 +379,13 @@ final readonly class SchemaTypes
         $types = [];
 
         foreach ($schemas as $schema) {
-            $types[] = is_array($schema) ? $this->typeOf($schema, $within) : self::UNKNOWN;
+            $type = self::UNKNOWN;
+
+            if (is_array($schema)) {
+                $type = $this->typeOf($schema, $within);
+            }
+
+            $types[] = $type;
         }
 
         return $types;
@@ -358,7 +409,8 @@ final readonly class SchemaTypes
     {
         return match (true) {
             is_string($value) => $this->quoted($value),
-            is_bool($value) => $value ? 'true' : 'false',
+            $value === true => 'true',
+            $value === false => 'false',
             is_int($value) => (string) $value,
             is_float($value) => 'float',
             $value === null => 'null',
@@ -368,6 +420,10 @@ final readonly class SchemaTypes
 
     private function key(string $name): string
     {
-        return preg_match('/^[A-Za-z_]\w*$/', $name) === 1 ? $name : $this->quoted($name);
+        if (preg_match('/^[A-Za-z_]\w*$/', $name) !== 1) {
+            return $this->quoted($name);
+        }
+
+        return $name;
     }
 }

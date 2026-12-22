@@ -384,9 +384,24 @@ final class Guards
         // Narrowed a step at a time rather than cast in one: a manifest is somebody
         // else's JSON, and every one of these could be something other than what is
         // expected without the file being wrong in any way this check is about.
-        $scripts = is_array($declared) ? ($declared['scripts'] ?? null) : null;
-        $ci = is_array($scripts) ? ($scripts['ci'] ?? null) : null;
-        $steps = array_filter(is_array($ci) ? $ci : [$ci], is_string(...));
+        $scripts = null;
+        $ci = null;
+
+        if (is_array($declared)) {
+            $scripts = $declared['scripts'] ?? null;
+        }
+
+        if (is_array($scripts)) {
+            $ci = $scripts['ci'] ?? null;
+        }
+
+        $listed = [$ci];
+
+        if (is_array($ci)) {
+            $listed = $ci;
+        }
+
+        $steps = array_filter($listed, is_string(...));
         $pipeline = implode(' ', $steps);
 
         if ($pipeline === '') {

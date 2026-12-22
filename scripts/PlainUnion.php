@@ -59,7 +59,11 @@ final readonly class PlainUnion
             }
         }
 
-        return count($branches) < 2 ? null : ['branches' => $branches, 'nullable' => $nullable];
+        if (count($branches) < 2) {
+            return null;
+        }
+
+        return ['branches' => $branches, 'nullable' => $nullable];
     }
 
     /**
@@ -79,7 +83,11 @@ final readonly class PlainUnion
         $found = [];
 
         foreach ($named as $branch) {
-            $below = is_array($branch) ? $this->branches($branch) : null;
+            if (! is_array($branch)) {
+                return null;
+            }
+
+            $below = $this->branches($branch);
 
             if ($below === null) {
                 return null;
@@ -130,6 +138,10 @@ final readonly class PlainUnion
             && array_diff(array_keys($schema), self::A_BRANCH_HOLDS) === []
             && ($schema['minLength'] ?? self::NOT_EMPTY) === self::NOT_EMPTY;
 
-        return $plain ? [['type' => $type, 'schema' => $schema]] : null;
+        if (! $plain) {
+            return null;
+        }
+
+        return [['type' => $type, 'schema' => $schema]];
     }
 }

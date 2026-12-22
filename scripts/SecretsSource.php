@@ -29,6 +29,12 @@ final readonly class SecretsSource
             $entries .= sprintf("        %s => %s,\n", $this->types->quoted($kind), $this->literal($tree));
         }
 
+        $written = '[]';
+
+        if ($entries !== '') {
+            $written = "[\n" . $entries . '    ]';
+        }
+
         return sprintf(
             <<<'PHP'
 
@@ -46,7 +52,7 @@ final readonly class SecretsSource
                 }
 
                 PHP,
-            $entries === '' ? '[]' : "[\n" . $entries . '    ]',
+            $written,
         );
     }
 
@@ -56,10 +62,28 @@ final readonly class SecretsSource
     private function literal(array $tree): string
     {
         $entries = array_map(
-            fn(int|string $key): string => sprintf('%s => %s', is_int($key) ? $key : $this->types->quoted($key), is_array($tree[$key]) ? $this->literal($tree[$key]) : 'true'),
+            fn(int|string $key): string => $this->entry($key, $tree[$key]),
             array_keys($tree),
         );
 
         return '[' . implode(', ', $entries) . ']';
+    }
+
+    /**
+     * One key of a tree and what it holds below it, or `true` where it holds a marked value itself.
+     */
+    private function entry(int|string $key, mixed $held): string
+    {
+        $written = 'true';
+
+        if (is_array($held)) {
+            $written = $this->literal($held);
+        }
+
+        if (is_int($key)) {
+            return sprintf('%d => %s', $key, $written);
+        }
+
+        return sprintf('%s => %s', $this->types->quoted($key), $written);
     }
 }

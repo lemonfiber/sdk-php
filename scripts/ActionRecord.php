@@ -50,9 +50,17 @@ final readonly class ActionRecord
 
         $branches = $item['anyOf'] ?? $item['oneOf'] ?? null;
         $union = is_array($branches) && array_is_list($branches) && $branches !== [] && array_diff(array_keys($item), self::A_UNION_HOLDS) === [];
-        $shapes = $union ? array_map($this->record(...), $branches) : [null];
+        if (! $union) {
+            return null;
+        }
 
-        return in_array(null, $shapes, true) ? null : implode('|', $shapes);
+        $shapes = array_map($this->record(...), $branches);
+
+        if (in_array(null, $shapes, true)) {
+            return null;
+        }
+
+        return implode('|', $shapes);
     }
 
     /**
@@ -67,9 +75,17 @@ final readonly class ActionRecord
         $properties = $schema['properties'] ?? null;
         $required = $schema['required'] ?? [];
         $named = is_array($properties) && $properties !== [] && ! array_is_list($properties) && is_array($required) && array_is_list($required);
-        $fields = $named ? $this->fields($properties, $required) : null;
+        if (! $named) {
+            return null;
+        }
 
-        return $fields === null ? null : 'array{' . implode(', ', $fields) . '}';
+        $fields = $this->fields($properties, $required);
+
+        if ($fields === null) {
+            return null;
+        }
+
+        return 'array{' . implode(', ', $fields) . '}';
     }
 
     /**
@@ -91,12 +107,22 @@ final readonly class ActionRecord
                 return null;
             }
 
-            $fields[] = sprintf('%s%s: %s', $name, in_array($name, $required, true) ? '' : '?', $type);
+            $optional = '?';
+
+            if (in_array($name, $required, true)) {
+                $optional = '';
+            }
+
+            $fields[] = sprintf('%s%s: %s', $name, $optional, $type);
         }
 
         $held = array_all($required, static fn(mixed $name): bool => is_string($name) && array_key_exists($name, $properties));
 
-        return $held ? $fields : null;
+        if (! $held) {
+            return null;
+        }
+
+        return $fields;
     }
 
     /**
@@ -110,6 +136,10 @@ final readonly class ActionRecord
 
         $type = $schema['type'] ?? null;
 
-        return is_string($type) && array_key_exists($type, ActionArgument::SCALARS) ? ActionArgument::SCALARS[$type] : null;
+        if (! is_string($type) || ! array_key_exists($type, ActionArgument::SCALARS)) {
+            return null;
+        }
+
+        return ActionArgument::SCALARS[$type];
     }
 }

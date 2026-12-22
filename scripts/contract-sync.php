@@ -83,8 +83,12 @@ final readonly class ContractSync
     {
         $archive = $this->fetch($revision);
 
+        $vendored = null;
+
         try {
-            $vendored = $archive === null ? null : new ContractVendor($this->root)->vendor($archive, $revision);
+            if ($archive !== null) {
+                $vendored = new ContractVendor($this->root)->vendor($archive, $revision);
+            }
         } catch (UnexpectedValueException $refused) {
             return $this->refuse($refused->getMessage() . ' Nothing was vendored.');
         }
@@ -115,7 +119,11 @@ final readonly class ContractSync
 
         $body = curl_exec($handle);
         $status = curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
-        $failure = curl_errno($handle) === 0 ? '' : curl_error($handle);
+        $failure = '';
+
+        if (curl_errno($handle) !== 0) {
+            $failure = curl_error($handle);
+        }
 
         if ($failure !== '' || ! is_string($body)) {
             $this->refuse(sprintf('lemonfiber %s could not be fetched. %s', $revision, $failure));
@@ -143,8 +151,16 @@ final readonly class ContractSync
 $argv = $_SERVER['argv'] ?? [];
 $given = [];
 
-foreach (is_array($argv) ? array_slice($argv, 1) : [] as $argument) {
-    $given[] = is_string($argument) ? $argument : '';
+if (! is_array($argv)) {
+    $argv = [];
+}
+
+foreach (array_slice($argv, 1) as $argument) {
+    if (! is_string($argument)) {
+        $argument = '';
+    }
+
+    $given[] = $argument;
 }
 
 exit(new ContractSync(dirname(__DIR__))->run($given));

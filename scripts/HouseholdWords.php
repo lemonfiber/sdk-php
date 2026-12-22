@@ -130,8 +130,13 @@ final readonly class HouseholdWords
         $read = [];
 
         foreach ($listed as $at => $example) {
-            $text = is_array($example) ? ($example['text'] ?? null) : null;
-            $names = is_array($example) ? ($example['names'] ?? null) : null;
+            $text = null;
+            $names = null;
+
+            if (is_array($example)) {
+                $text = $example['text'] ?? null;
+                $names = $example['names'] ?? null;
+            }
 
             if (! is_string($text) || ! is_string($names) || $text === '' || $names === '') {
                 throw new UnexpectedValueException(sprintf('Example %d of what a member may not be shown is not a text with what it names.', $at));

@@ -108,7 +108,11 @@ final readonly class ContractGenerator
 
         $kinds = $this->generable($artefact);
 
-        return $kinds === null ? 1 : $this->generate($artefact, $kinds, $version);
+        if ($kinds === null) {
+            return 1;
+        }
+
+        return $this->generate($artefact, $kinds, $version);
     }
 
     /**
@@ -243,7 +247,11 @@ final readonly class ContractGenerator
      */
     private function naming(string $before, array $found, string $after = ''): ?string
     {
-        return $found === [] ? null : $before . implode(', ', $found) . $after;
+        if ($found === []) {
+            return null;
+        }
+
+        return $before . implode(', ', $found) . $after;
     }
 
     /**
@@ -282,7 +290,11 @@ final readonly class ContractGenerator
 
         $over = LineCap::firstOver($planned['files']);
 
-        return $over === null ? $this->write($planned, $stamp) : $this->refuse(sprintf(
+        if ($over === null) {
+            return $this->write($planned, $stamp);
+        }
+
+        return $this->refuse(sprintf(
             '%s would hold %d lines, over the %d a file may hold, so nothing was generated.',
             $over,
             LineCap::of($planned['files'][$over]),
@@ -303,9 +315,14 @@ final readonly class ContractGenerator
     private function planned(array $kinds, array $listed, string $stamp, int $version): ?array
     {
         $found = $this->classesOf($kinds);
-        $plan = $found === null ? null : $this->planOf($found['classes'], array_keys($listed['actions']), $found['named']);
 
-        if ($found === null || ! $plan instanceof ShapePlan) {
+        if ($found === null) {
+            return null;
+        }
+
+        $plan = $this->planOf($found['classes'], array_keys($listed['actions']), $found['named']);
+
+        if (! $plan instanceof ShapePlan) {
             return null;
         }
 
@@ -461,7 +478,11 @@ final readonly class ContractGenerator
     {
         $text = file_get_contents($this->root . '/' . VendoredContract::STAMP);
 
-        return $text === false ? 'an unrecorded revision' : trim($text);
+        if ($text === false) {
+            return 'an unrecorded revision';
+        }
+
+        return trim($text);
     }
 
     /**
@@ -471,7 +492,11 @@ final readonly class ContractGenerator
     {
         $found = glob($this->root . '/' . self::OUTPUT . '/*.php');
 
-        foreach ($found === false ? [] : $found as $path) {
+        if ($found === false) {
+            return;
+        }
+
+        foreach ($found as $path) {
             unlink($path);
         }
     }
@@ -484,7 +509,11 @@ final readonly class ContractGenerator
         $parts = preg_split('/[^A-Za-z0-9]+/', $kind);
         $name = '';
 
-        foreach ($parts === false ? [] : $parts as $part) {
+        if ($parts === false) {
+            $parts = [];
+        }
+
+        foreach ($parts as $part) {
             $name .= ucfirst($part);
         }
 

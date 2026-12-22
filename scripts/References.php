@@ -47,9 +47,11 @@ final readonly class References
             static fn(string $key): bool => $key !== '$ref' && ! in_array($key, self::ANNOTATIONS, true),
         ));
 
-        $found = array_key_exists('$ref', $node) && $constraints !== []
-            ? [sprintf('%s (%s)', $path, implode(', ', $constraints))]
-            : [];
+        $found = [];
+
+        if (array_key_exists('$ref', $node) && $constraints !== []) {
+            $found = [sprintf('%s (%s)', $path, implode(', ', $constraints))];
+        }
 
         foreach ($node as $key => $value) {
             if (is_array($value)) {
@@ -96,7 +98,11 @@ final readonly class References
             }
 
             $defs = $schema['$defs'] ?? null;
-            $carried = is_array($defs) ? $defs : [];
+            $carried = [];
+
+            if (is_array($defs)) {
+                $carried = $defs;
+            }
 
             foreach ($this->referenced($schema) as $reference) {
                 $name = ShapePlan::definitionIn($reference);

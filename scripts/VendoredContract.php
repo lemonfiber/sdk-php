@@ -130,7 +130,11 @@ final readonly class VendoredContract
      */
     public function source(): string
     {
-        return is_dir($this->root . '/' . self::DIRECTORY) ? self::DIRECTORY . '/' : self::FILE;
+        if (! is_dir($this->root . '/' . self::DIRECTORY)) {
+            return self::FILE;
+        }
+
+        return self::DIRECTORY . '/';
     }
 
     /**
@@ -231,7 +235,12 @@ final readonly class VendoredContract
     private function definitions(): array
     {
         $found = glob($this->root . '/' . self::DIRECTORY . '/' . self::DEFINITIONS . '/*' . self::JSON);
-        $paths = $found === false ? [] : $found;
+        $paths = [];
+
+        if ($found !== false) {
+            $paths = $found;
+        }
+
         sort($paths);
 
         $defs = [];
@@ -294,8 +303,7 @@ final readonly class VendoredContract
      */
     private function inlined(array $node, array $defs, array $within): array
     {
-        $reference = $node['$ref'] ?? null;
-        $name = is_string($reference) && str_starts_with($reference, ShapePlan::DEFINITIONS) ? substr($reference, strlen(ShapePlan::DEFINITIONS)) : null;
+        $name = ShapePlan::definitionIn($node['$ref'] ?? null);
 
         if ($name !== null && array_key_exists($name, $defs) && ! in_array($name, $within, true)) {
             $definition = $defs[$name]['schema'];
@@ -367,7 +375,11 @@ final readonly class VendoredContract
             return null;
         }
 
-        return is_file($this->root . '/' . $path) ? basename($path, self::JSON) : null;
+        if (! is_file($this->root . '/' . $path)) {
+            return null;
+        }
+
+        return basename($path, self::JSON);
     }
 
     /**
@@ -377,7 +389,11 @@ final readonly class VendoredContract
      */
     private function named(mixed $path, string $what): string
     {
-        $resolved = is_string($path) && ! str_contains($path, ':') ? $this->within(self::DIRECTORY . '/' . $path) : null;
+        $resolved = null;
+
+        if (is_string($path) && ! str_contains($path, ':')) {
+            $resolved = $this->within(self::DIRECTORY . '/' . $path);
+        }
 
         if ($resolved === null || ! str_starts_with($resolved, self::DIRECTORY . '/')) {
             throw new UnexpectedValueException(sprintf(
@@ -418,7 +434,11 @@ final readonly class VendoredContract
             array_pop($kept);
         }
 
-        return $kept === [] ? null : implode('/', $kept);
+        if ($kept === []) {
+            return null;
+        }
+
+        return implode('/', $kept);
     }
 
     /**
@@ -446,7 +466,11 @@ final readonly class VendoredContract
     private function text(string $named): string
     {
         $path = $this->root . '/' . $named;
-        $text = is_file($path) ? file_get_contents($path) : false;
+        $text = false;
+
+        if (is_file($path)) {
+            $text = file_get_contents($path);
+        }
 
         if ($text === false) {
             throw new UnexpectedValueException(sprintf('%s could not be read.', $named));

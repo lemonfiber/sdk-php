@@ -9,6 +9,7 @@ use function array_map;
 use function array_values;
 use function implode;
 use function is_array;
+use function json_encode;
 use function sprintf;
 use function str_contains;
 
@@ -54,9 +55,20 @@ final readonly class GeneratedSource
     public function envelopeClass(string $kind, string $name, array $schema): string
     {
         $properties = $schema['properties'] ?? null;
-        $payload = is_array($properties) ? $properties['data'] ?? null : null;
-        $type = is_array($payload) ? $this->types->typeOf($payload) : SchemaTypes::UNKNOWN;
-        $aliases = $this->aliases($name . 'Envelope', is_array($payload) ? [$payload] : []);
+        $payload = null;
+        $type = SchemaTypes::UNKNOWN;
+        $also = [];
+
+        if (is_array($properties)) {
+            $payload = $properties['data'] ?? null;
+        }
+
+        if (is_array($payload)) {
+            $type = $this->types->typeOf($payload);
+            $also = [$payload];
+        }
+
+        $aliases = $this->aliases($name . 'Envelope', $also);
 
         return $this->header() . sprintf(
             <<<'PHP'
@@ -114,6 +126,10 @@ final readonly class GeneratedSource
         $aliases = $this->aliases(ShapePlan::SHARED, []);
         $import = $this->concealing($aliases);
 
+        if ($import !== '') {
+            $import .= "\n";
+        }
+
         return $this->header() . sprintf(
             <<<'PHP'
 
@@ -124,7 +140,7 @@ final readonly class GeneratedSource
                 final class %s {}
 
                 PHP,
-            $import === '' ? '' : $import . "\n",
+            $import,
             $aliases,
             ShapePlan::SHARED,
         );
@@ -249,8 +265,8 @@ final readonly class GeneratedSource
 
         foreach ($actions as $name => $action) {
             $cases .= sprintf(self::CASE, $name, $this->types->quoted($action['action']));
-            $disturbs .= sprintf("            self::%s => %s,\n", $name, $action['disturbs'] ? 'true' : 'false');
-            $rehearsal .= sprintf("            self::%s => %s,\n", $name, $action['rehearsal'] ? 'true' : 'false');
+            $disturbs .= sprintf("            self::%s => %s,\n", $name, json_encode($action['disturbs'], JSON_THROW_ON_ERROR));
+            $rehearsal .= sprintf("            self::%s => %s,\n", $name, json_encode($action['rehearsal'], JSON_THROW_ON_ERROR));
         }
 
         return $this->header() . sprintf(
@@ -440,7 +456,11 @@ final readonly class GeneratedSource
      */
     private function concealing(string $types): string
     {
-        return str_contains($types, 'Concealed<') ? "use Lemonfiber\Sdk\Concealed;\n" : '';
+        if (! str_contains($types, 'Concealed<')) {
+            return '';
+        }
+
+        return "use Lemonfiber\Sdk\Concealed;\n";
     }
 
     /**

@@ -28,7 +28,9 @@ final readonly class ListedSchemas
         $found = [];
 
         foreach ($kinds as $kind => $schema) {
-            $found = [...$found, ...(is_array($schema) ? $this->under($schema, strval($kind)) : [])];
+            if (is_array($schema)) {
+                $found = [...$found, ...$this->under($schema, strval($kind))];
+            }
         }
 
         return $found;
