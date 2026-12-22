@@ -50,11 +50,11 @@ final readonly class ActionRecord
 
         $branches = $item['anyOf'] ?? $item['oneOf'] ?? null;
         $union = is_array($branches) && array_is_list($branches) && $branches !== [] && array_diff(array_keys($item), self::A_UNION_HOLDS) === [];
-        if (! $union) {
-            return null;
-        }
+        $shapes = [null];
 
-        $shapes = array_map($this->record(...), $branches);
+        if ($union) {
+            $shapes = array_map($this->record(...), $branches);
+        }
 
         if (in_array(null, $shapes, true)) {
             return null;
@@ -75,11 +75,11 @@ final readonly class ActionRecord
         $properties = $schema['properties'] ?? null;
         $required = $schema['required'] ?? [];
         $named = is_array($properties) && $properties !== [] && ! array_is_list($properties) && is_array($required) && array_is_list($required);
-        if (! $named) {
-            return null;
-        }
+        $fields = null;
 
-        $fields = $this->fields($properties, $required);
+        if ($named) {
+            $fields = $this->fields($properties, $required);
+        }
 
         if ($fields === null) {
             return null;

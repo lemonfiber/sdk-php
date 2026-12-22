@@ -83,11 +83,11 @@ final readonly class PlainUnion
         $found = [];
 
         foreach ($named as $branch) {
-            if (! is_array($branch)) {
-                return null;
-            }
+            $below = null;
 
-            $below = $this->branches($branch);
+            if (is_array($branch)) {
+                $below = $this->branches($branch);
+            }
 
             if ($below === null) {
                 return null;

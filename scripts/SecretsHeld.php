@@ -136,13 +136,13 @@ final readonly class SecretsHeld
      */
     private function treeOfDefinition(?string $name, array $within): array
     {
-        if ($name === null) {
-            return [];
+        $definition = null;
+
+        if ($name !== null) {
+            $definition = $this->defs[$name] ?? null;
         }
 
-        $definition = $this->defs[$name] ?? null;
-
-        if (! is_array($definition)) {
+        if ($name === null || ! is_array($definition)) {
             return [];
         }
 

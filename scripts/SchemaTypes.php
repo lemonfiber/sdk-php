@@ -247,15 +247,11 @@ final readonly class SchemaTypes
 
         $additional = $schema['additionalProperties'] ?? null;
 
-        if (is_array($additional)) {
-            return 'array<string, ' . $this->typeOf($additional, $within) . '>';
-        }
-
-        if ($additional === false) {
-            return 'array{}';
-        }
-
-        return 'array<string, ' . self::UNKNOWN . '>';
+        return match (true) {
+            is_array($additional) => 'array<string, ' . $this->typeOf($additional, $within) . '>',
+            $additional === false => 'array{}',
+            default => 'array<string, ' . self::UNKNOWN . '>',
+        };
     }
 
     /**

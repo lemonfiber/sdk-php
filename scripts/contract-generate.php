@@ -108,11 +108,10 @@ final readonly class ContractGenerator
 
         $kinds = $this->generable($artefact);
 
-        if ($kinds === null) {
-            return 1;
-        }
-
-        return $this->generate($artefact, $kinds, $version);
+        return match ($kinds) {
+            null => 1,
+            default => $this->generate($artefact, $kinds, $version),
+        };
     }
 
     /**
@@ -290,16 +289,15 @@ final readonly class ContractGenerator
 
         $over = LineCap::firstOver($planned['files']);
 
-        if ($over === null) {
-            return $this->write($planned, $stamp);
-        }
-
-        return $this->refuse(sprintf(
-            '%s would hold %d lines, over the %d a file may hold, so nothing was generated.',
-            $over,
-            LineCap::of($planned['files'][$over]),
-            LineCap::MAX_LINES,
-        ));
+        return match ($over) {
+            null => $this->write($planned, $stamp),
+            default => $this->refuse(sprintf(
+                '%s would hold %d lines, over the %d a file may hold, so nothing was generated.',
+                $over,
+                LineCap::of($planned['files'][$over]),
+                LineCap::MAX_LINES,
+            )),
+        };
     }
 
     /**

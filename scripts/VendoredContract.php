@@ -371,11 +371,12 @@ final readonly class VendoredContract
         $path = $this->within(dirname($file) . '/' . $reference);
         $prefix = self::DIRECTORY . '/' . self::DEFINITIONS . '/';
 
-        if ($path === null || ! str_starts_with($path, $prefix) || preg_match('~^[^/]+\.json$~', substr($path, strlen($prefix))) !== 1) {
-            return null;
-        }
-
-        if (! is_file($this->root . '/' . $path)) {
+        if (
+            $path === null
+            || ! str_starts_with($path, $prefix)
+            || preg_match('~^[^/]+\.json$~', substr($path, strlen($prefix))) !== 1
+            || ! is_file($this->root . '/' . $path)
+        ) {
             return null;
         }
 
