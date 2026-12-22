@@ -74,6 +74,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type MediaKind 'tv'|'movies'
  * @phpstan-type Medium 'film'|'series'|'episode'|'other'
  * @phpstan-type MemberAccess array{administrator: bool, age_limit?: int|null, disabled: bool, every_library: bool, libraries: list<string>, rated?: Rated|null, restriction: Restriction, unrated: Unrated}
+ * @phpstan-type MemberAct 'play'|'ask'|'live-tv'|'sign-in'
  * @phpstan-type MemberAsking array{films: Counted, frees_up?: Instant|null, policy: Policy, standing: AskingStanding, television: Counted}
  * @phpstan-type MemberRequest array{also_asked?: list<string>, arrived?: Instant|null, asked?: Instant|null, estimate?: Estimate|null, id: string, kind?: TitleKind|null, media?: string|null, refused?: Refused|null, shelf_id?: string|null, state?: RequestState|null, title?: string|null, unit?: TitleUnit|null, waiting_days?: int|null, year?: int|null}
  * @phpstan-type MemberStanding 'invited'|'expired'|'declined'|'active'|'suspended'
@@ -97,6 +98,9 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type PluginEvidence 'recordings'|'service'
  * @phpstan-type PluginFailingAsDeclared array{constraint: PluginConstraint, fixture: string, held: string, place?: string|null, reason: string}
  * @phpstan-type PluginGrant array{asks?: string|null, at?: Instant|null, credential: string, for: string, of?: string|null, owner?: GrantOwner}
+ * @phpstan-type PluginMark array{proofs?: list<PluginMarkedProof>|null, service: string, stands: PluginMarkStands}
+ * @phpstan-type PluginMarkStands array{is: 'stopped'}|array{because?: string|null, is: 'running'}
+ * @phpstan-type PluginMarkedProof array{came_to: PluginVerdict, establishes: string, of: string, proof: string}
  * @phpstan-type PluginProving array{asks: string, came_to?: PluginVerdict|null, establishes: string, of?: string|null, proof: string, why: string}
  * @phpstan-type PluginShape 'egress-guard'|'render'
  * @phpstan-type PluginTaking array{approval: string, devices: list<string>, grants: list<string>, grouped: bool, service: string, shape: PluginShape}
