@@ -159,7 +159,10 @@ final class SseParser
      */
     public function lastEventId(): ?string
     {
-        return $this->lastEventId === '' ? null : $this->lastEventId;
+        return match ($this->lastEventId) {
+            '' => null,
+            default => $this->lastEventId,
+        };
     }
 
     /**
@@ -191,13 +194,12 @@ final class SseParser
      */
     private function milliseconds(string $value): ?int
     {
-        if (preg_match(self::DIGITS, $value) !== 1) {
-            return null;
-        }
-
         $milliseconds = (int) $value;
 
-        return $milliseconds > self::MOST_RETRY ? null : $milliseconds;
+        return match (true) {
+            preg_match(self::DIGITS, $value) !== 1, $milliseconds > self::MOST_RETRY => null,
+            default => $milliseconds,
+        };
     }
 
     /**
@@ -221,7 +223,11 @@ final class SseParser
         $opened = $this->pending;
         $this->pending = '';
 
-        $this->lines(str_starts_with($opened, self::BOM) ? substr($opened, strlen(self::BOM)) : $opened);
+        if (str_starts_with($opened, self::BOM)) {
+            $opened = substr($opened, strlen(self::BOM));
+        }
+
+        $this->lines($opened);
     }
 
     /**
@@ -234,7 +240,10 @@ final class SseParser
 
         if ($this->place === StreamPlace::AfterReturn && $length > 0) {
             $this->place = StreamPlace::Reading;
-            $at = $chunk[0] === self::LINE_FEED ? 1 : 0;
+
+            if ($chunk[0] === self::LINE_FEED) {
+                $at = 1;
+            }
         }
 
         while (($end = $at + strcspn($chunk, self::LINE_TERMINATORS, $at)) < $length) {
@@ -297,10 +306,20 @@ final class SseParser
         }
 
         $colon = strpos($line, self::COLON);
-        $field = $colon === false ? $line : substr($line, 0, $colon);
-        $value = $colon === false ? '' : substr($line, $colon + 1);
 
-        $this->field($field, str_starts_with($value, self::SPACE) ? substr($value, 1) : $value);
+        if ($colon === false) {
+            $this->field($line, '');
+
+            return;
+        }
+
+        $value = substr($line, $colon + 1);
+
+        if (str_starts_with($value, self::SPACE)) {
+            $value = substr($value, 1);
+        }
+
+        $this->field(substr($line, 0, $colon), $value);
     }
 
     /**
@@ -353,9 +372,15 @@ final class SseParser
         }
 
         $this->completed[] = new ServerEvent(
-            $name === '' ? self::MESSAGE : Utf8::decoded($name),
+            match ($name) {
+                '' => self::MESSAGE,
+                default => Utf8::decoded($name),
+            },
             Utf8::decoded(substr($data, 0, -1)),
-            $id === '' ? null : $id,
+            match ($id) {
+                '' => null,
+                default => $id,
+            },
         );
     }
 }

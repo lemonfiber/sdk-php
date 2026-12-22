@@ -56,9 +56,11 @@ function vectorCases(): array
  */
 function answerTo(array $input, array $chunks): array
 {
-    $limits = array_key_exists('limits', $input)
-        ? new StreamLimits($input['limits']['line'], $input['limits']['event'], $input['limits']['held'])
-        : new StreamLimits();
+    $limits = new StreamLimits();
+
+    if (array_key_exists('limits', $input)) {
+        $limits = new StreamLimits($input['limits']['line'], $input['limits']['event'], $input['limits']['held']);
+    }
 
     try {
         $parser = new SseParser(
@@ -147,9 +149,11 @@ it('answers each case as Lunarlight does, however the stream is cut', function (
         ->and($vector['case'])->toBe($named);
 
     $input = $vector['input'];
-    $bytes = array_key_exists('stream_base64', $input)
-        ? base64_decode($input['stream_base64'], true)
-        : $input['stream'] ?? false;
+    $bytes = $input['stream'] ?? false;
+
+    if (array_key_exists('stream_base64', $input)) {
+        $bytes = base64_decode($input['stream_base64'], true);
+    }
 
     if (! is_string($bytes)) {
         throw new UnexpectedValueException($named . ' holds no stream that can be read');

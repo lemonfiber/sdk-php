@@ -72,6 +72,9 @@ final class StreamLimitPassed extends RuntimeException implements AnswerUnusable
 
     private static function bytes(int $limit): string
     {
-        return $limit === 1 ? '1 byte' : sprintf('%d bytes', $limit);
+        return match ($limit) {
+            1 => '1 byte',
+            default => sprintf('%d bytes', $limit),
+        };
     }
 }

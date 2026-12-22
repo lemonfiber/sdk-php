@@ -118,7 +118,7 @@ it('reads the stream within the limits it was given', function (): void {
 
     expect(array_map(static fn(ServerEvent $event): string => $event->data, $seen))->toBe(['one'])
         ->and($thrown)->toBeInstanceOf(StreamLimitPassed::class)
-        ->and($thrown instanceof StreamLimitPassed ? $thrown->kind : null)->toBe(StreamLimitPassed::LINE_TOO_LONG);
+        ->and($thrown)->toHaveProperty('kind', StreamLimitPassed::LINE_TOO_LONG);
 });
 
 it('reads the stream within its own limits by default', function (): void {

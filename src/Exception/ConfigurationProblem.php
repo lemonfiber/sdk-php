@@ -125,7 +125,10 @@ final class ConfigurationProblem extends InvalidArgumentException implements Pro
         return new self(sprintf(
             'Live updates take a %s of %s %s. %d was given.',
             $setting,
-            $most === null ? '0 or more' : '0 to ' . $most,
+            match ($most) {
+                null => '0 or more',
+                default => '0 to ' . $most,
+            },
             $unit,
             $given,
         ));

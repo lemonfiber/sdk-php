@@ -69,8 +69,8 @@ final readonly class EventFeed
     public function follow(): Generator
     {
         $parser = $this->stream->reader($this->lastEventId);
-        $longest = $this->longestWait instanceof Duration ? $this->longestWait->milliseconds : self::LONGEST_WAIT_MILLISECONDS;
-        $first = min($this->firstWait instanceof Duration ? $this->firstWait->milliseconds : self::FIRST_WAIT_MILLISECONDS, $longest);
+        $longest = $this->millisecondsOf($this->longestWait, self::LONGEST_WAIT_MILLISECONDS);
+        $first = min($this->millisecondsOf($this->firstWait, self::FIRST_WAIT_MILLISECONDS), $longest);
         $own = $first;
         $breaks = 0;
 
@@ -93,8 +93,7 @@ final readonly class EventFeed
                     throw StreamInterrupted::gaveUpAfter($this->reconnectLimit);
                 }
 
-                $asked = $parser->retry();
-                $this->pause->wait(Duration::ofMilliseconds($asked === null ? $own : min(max($asked, $own), $longest)));
+                $this->pause->wait(Duration::ofMilliseconds(min(max($parser->retry() ?? $own, $own), $longest)));
                 $own = min($own * 2, $longest);
                 $parser = $parser->reconnecting();
             }
@@ -107,5 +106,14 @@ final readonly class EventFeed
     public function held(): HeldValues
     {
         return $this->held;
+    }
+
+    private function millisecondsOf(?Duration $given, int $otherwise): int
+    {
+        if (! $given instanceof Duration) {
+            return $otherwise;
+        }
+
+        return $given->milliseconds;
     }
 }

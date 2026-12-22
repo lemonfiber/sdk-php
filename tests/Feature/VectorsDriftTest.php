@@ -113,7 +113,10 @@ it('names each file that differs, is missing, or is not Lunarlight\'s', function
 ]);
 
 it('stops, rather than agreeing or differing, where a copy cannot be read', function (string $archive, string $commit, bool $vendored, string $named): void {
-    $tree = vectorsTree($vendored ? twoCasesVendored() : [], $commit);
+    $tree = vectorsTree(match ($vendored) {
+        true => twoCasesVendored(),
+        false => [],
+    }, $commit);
 
     [$code, $said] = driftAsked($tree, $archive, 'check');
 

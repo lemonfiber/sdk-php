@@ -24,7 +24,10 @@ use Lemonfiber\Sdk\Time\Duration;
 function sseEnvelope(string $kind, array $data, ?string $id = null): string
 {
     $payload = json_encode(['api_version' => 1, 'kind' => $kind, 'data' => $data], JSON_THROW_ON_ERROR);
-    $line = $id === null ? '' : 'id: ' . $id . "\n";
+    $line = match ($id) {
+        null => '',
+        default => 'id: ' . $id . "\n",
+    };
 
     return $line . 'event: ' . $kind . "\n" . 'data: ' . $payload . "\n\n";
 }
