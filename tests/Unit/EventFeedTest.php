@@ -7,9 +7,11 @@ use Lemonfiber\Sdk\Envelope\EnvelopeReader;
 use Lemonfiber\Sdk\Events\EventFeed;
 use Lemonfiber\Sdk\Events\EventStream;
 use Lemonfiber\Sdk\Events\HeldValues;
+use Lemonfiber\Sdk\Events\StreamLimits;
 use Lemonfiber\Sdk\Exception\ApiVersionMismatch;
 use Lemonfiber\Sdk\Exception\ConfigurationProblem;
 use Lemonfiber\Sdk\Exception\StreamInterrupted;
+use Lemonfiber\Sdk\Exception\StreamLimitPassed;
 use Lemonfiber\Sdk\Tests\Support\FakeClock;
 use Lemonfiber\Sdk\Tests\Support\FakeEventSource;
 use Lemonfiber\Sdk\Time\Duration;
@@ -169,4 +171,75 @@ it('refuses an event speaking another version rather than handing it on', functi
 it('refuses a limit below zero', function (): void {
     expect(fn(): array => feedOver([[]], -1))
         ->toThrow(ConfigurationProblem::class, '-1 was given');
+});
+
+it('resumes from the last id a header carries, not one it cannot', function (): void {
+    [$feed, $source] = feedOver([
+        [sseEnvelope('status', ['n' => 1], '11') . sseEnvelope('status', ['n' => 2], 'café')],
+        [],
+    ], 1);
+
+    [$seen] = collect($feed);
+
+    expect($seen)->toHaveCount(2)
+        ->and($source->resumedFrom())->toBe([null, '11']);
+});
+
+it('resumes with no id once the stream sets it to nothing', function (): void {
+    [$feed, $source] = feedOver([
+        [sseEnvelope('status', ['n' => 1], '11') . "id\n\n"],
+        [],
+    ], 1);
+
+    collect($feed);
+
+    expect($source->resumedFrom())->toBe([null, null]);
+});
+
+it('opens from the id it was handed', function (): void {
+    $source = new FakeEventSource([[]]);
+    $feed = new EventFeed(
+        new EventStream($source, new FakeClock([0.0]), Duration::ofSeconds(60)),
+        new EnvelopeReader(),
+        new HeldValues(),
+        0,
+        '41',
+    );
+
+    collect($feed);
+
+    expect($source->resumedFrom())->toBe(['41']);
+});
+
+it('stops at a stream past its limits rather than reopening it', function (): void {
+    $source = new FakeEventSource([
+        [sseEnvelope('status', ['n' => 1]) . 'data: ' . str_repeat('1', 200) . "\n"],
+        [sseEnvelope('status', ['n' => 2])],
+    ]);
+    $feed = new EventFeed(
+        new EventStream($source, new FakeClock([0.0]), Duration::ofSeconds(60), new StreamLimits(line: 200)),
+        new EnvelopeReader(),
+        new HeldValues(),
+        5,
+    );
+
+    [$seen, $thrown] = collect($feed);
+
+    expect($seen)->toHaveCount(1)
+        ->and($thrown)->toBeInstanceOf(StreamLimitPassed::class)
+        ->and($source->resumedFrom())->toBe([null]);
+});
+
+it('reads each reopened connection afresh, with nothing left of the one that broke', function (): void {
+    [$feed] = feedOver([
+        [sseEnvelope('status', ['n' => 1], '11') . "event: other\ndata: unfinished"],
+        [sseEnvelope('status', ['n' => 2])],
+        [],
+    ], 2);
+
+    [$seen, $thrown] = collect($feed);
+
+    expect(array_map(static fn(Envelope $envelope): mixed => $envelope->data, $seen))->toBe([['n' => 1], ['n' => 2]])
+        ->and($seen[1]->kind)->toBe('status')
+        ->and($thrown)->toBeInstanceOf(StreamInterrupted::class);
 });

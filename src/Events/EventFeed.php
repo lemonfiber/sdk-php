@@ -9,8 +9,10 @@ use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Envelope\EnvelopeReader;
 use Lemonfiber\Sdk\Exception\ApiVersionMismatch;
 use Lemonfiber\Sdk\Exception\ConfigurationProblem;
+use Lemonfiber\Sdk\Exception\IdUnsendable;
 use Lemonfiber\Sdk\Exception\RequestFailed;
 use Lemonfiber\Sdk\Exception\StreamInterrupted;
+use Lemonfiber\Sdk\Exception\StreamLimitPassed;
 use Lemonfiber\Sdk\Exception\Unreachable;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
 
@@ -27,6 +29,7 @@ final readonly class EventFeed
         private EnvelopeReader $reader,
         private HeldValues $held,
         private int $reconnectLimit,
+        private ?string $lastEventId = null,
     ) {
         if ($reconnectLimit < 0) {
             throw ConfigurationProblem::reconnectLimitBelowZero($reconnectLimit);
@@ -37,21 +40,22 @@ final readonly class EventFeed
      * @return Generator<int, Envelope<mixed>>
      *
      * @throws ApiVersionMismatch
+     * @throws IdUnsendable
      * @throws RequestFailed
      * @throws StreamInterrupted
+     * @throws StreamLimitPassed
      * @throws Unreachable
      * @throws UnreadableResponse
      */
     public function follow(): Generator
     {
-        $lastEventId = null;
+        $parser = $this->stream->reader($this->lastEventId);
         $breaks = 0;
 
         while (true) {
             try {
-                foreach ($this->stream->listen($lastEventId) as $event) {
+                foreach ($this->stream->resume($parser) as $event) {
                     $breaks = 0;
-                    $lastEventId = $event->id ?? $lastEventId;
 
                     $envelope = $this->reader->read($event->data);
                     $this->held->remember($envelope);
@@ -65,6 +69,8 @@ final readonly class EventFeed
                 if ($breaks > $this->reconnectLimit) {
                     throw StreamInterrupted::gaveUpAfter($this->reconnectLimit);
                 }
+
+                $parser = $parser->reconnecting();
             }
         }
     }

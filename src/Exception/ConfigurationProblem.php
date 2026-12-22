@@ -120,6 +120,24 @@ final class ConfigurationProblem extends InvalidArgumentException implements Pro
         ));
     }
 
+    public static function streamLimitBelowZero(string $limit, int $bytes): self
+    {
+        return new self(sprintf(
+            'The %s limit on live updates is a number of bytes, and cannot be less than zero. %d was given.',
+            $limit,
+            $bytes,
+        ));
+    }
+
+    public static function reconnectionTimeOutOfRange(int $milliseconds, int $most): self
+    {
+        return new self(sprintf(
+            'The time to wait before reconnecting is a number of milliseconds from 0 to %d, the longest a stream can ask for. %d was given.',
+            $most,
+            $milliseconds,
+        ));
+    }
+
     public static function logsNameNoService(): self
     {
         return new self(

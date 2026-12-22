@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Lemonfiber\Sdk\Events;
 
 use Generator;
+use Lemonfiber\Sdk\Exception\IdUnsendable;
 use Lemonfiber\Sdk\Exception\StreamInterrupted;
+use Lemonfiber\Sdk\Exception\StreamLimitPassed;
 use Lemonfiber\Sdk\Time\Clock;
 use Lemonfiber\Sdk\Time\Duration;
 
@@ -28,19 +30,49 @@ final readonly class EventStream
         private EventSource $source,
         private Clock $clock,
         private Duration $heartbeat,
+        private StreamLimits $limits = new StreamLimits(),
     ) {}
 
     /**
+     * One connection, resuming after `$lastEventId` when one is given.
+     *
      * @return Generator<int, ServerEvent>
      *
+     * @throws IdUnsendable
      * @throws StreamInterrupted
+     * @throws StreamLimitPassed
      */
     public function listen(?string $lastEventId = null): Generator
     {
-        $parser = new SseParser($lastEventId);
+        return $this->resume($this->reader($lastEventId));
+    }
+
+    /**
+     * A reader for a first connection, or one resuming after `$lastEventId`,
+     * held to this stream's limits.
+     *
+     * @throws IdUnsendable
+     */
+    public function reader(?string $lastEventId = null): SseParser
+    {
+        return new SseParser($lastEventId, $this->limits);
+    }
+
+    /**
+     * One connection, read by `$parser` and resuming from the last event id it
+     * holds. What the next connection resumes from is on the parser once this
+     * ends: {@see SseParser::reconnecting()}.
+     *
+     * @return Generator<int, ServerEvent>
+     *
+     * @throws StreamInterrupted
+     * @throws StreamLimitPassed once the events the same arrival finished before it are handed out
+     */
+    public function resume(SseParser $parser): Generator
+    {
         $lastHeard = $this->clock->elapsedSeconds();
 
-        foreach ($this->source->open($lastEventId) as $chunk) {
+        foreach ($this->source->open($parser->lastEventId()) as $chunk) {
             $now = $this->clock->elapsedSeconds();
 
             if ($chunk === '') {
@@ -53,7 +85,17 @@ final readonly class EventStream
 
             $lastHeard = $now;
 
-            foreach ($parser->feed($chunk) as $event) {
+            try {
+                $events = $parser->feed($chunk);
+            } catch (StreamLimitPassed $refused) {
+                foreach ($refused->completed as $event) {
+                    yield $event;
+                }
+
+                throw $refused;
+            }
+
+            foreach ($events as $event) {
                 yield $event;
             }
         }

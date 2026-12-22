@@ -9,6 +9,7 @@ use Lemonfiber\Sdk\Envelope\EnvelopeReader;
 use Lemonfiber\Sdk\Events\EventFeed;
 use Lemonfiber\Sdk\Events\EventStream;
 use Lemonfiber\Sdk\Events\HeldValues;
+use Lemonfiber\Sdk\Events\StreamLimits;
 use Lemonfiber\Sdk\Exception\ApiVersionMismatch;
 use Lemonfiber\Sdk\Exception\ConfigurationProblem;
 use Lemonfiber\Sdk\Exception\NoSuchJob;
@@ -304,18 +305,24 @@ final readonly class Client
     }
 
     /**
+     * Live updates across reconnections, read within `$limits` and resuming
+     * after `$lastEventId` when one is given.
+     *
      * @throws ConfigurationProblem
      */
     public function events(
         Duration $heartbeat,
         ?Duration $wait = null,
         int $reconnectLimit = self::DEFAULT_RECONNECT_LIMIT,
+        StreamLimits $limits = new StreamLimits(),
+        ?string $lastEventId = null,
     ): EventFeed {
         return new EventFeed(
-            new EventStream($this->eventSource($wait), new SystemClock(), $heartbeat),
+            new EventStream($this->eventSource($wait), new SystemClock(), $heartbeat, $limits),
             $this->reader,
             new HeldValues(),
             $reconnectLimit,
+            $lastEventId,
         );
     }
 

@@ -122,6 +122,8 @@ jobs:
       # rather than after an install.
       - name: This client holds a path for every read the contract names
         run: python3 scripts/the_doors_this_client_names.py --spec .spec-canonical
+      - name: The event-stream vectors are Lunarlight's at the commit vectors/VERSION names
+        run: python3 scripts/vectors_drift.py check
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: ${{ env.PHP_VERSION }}
