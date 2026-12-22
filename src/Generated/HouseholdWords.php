@@ -63,6 +63,7 @@ final class HouseholdWords
         'sickgear',
         'sonarr',
         'tdarr',
+        'trackarr',
         'traefik',
         'transmission',
         'unpackerr',
