@@ -27,9 +27,21 @@ final class VendoredDefinition
         $branches = self::of($kind, $definition)['oneOf'] ?? null;
         $tags = [];
 
-        foreach (is_array($branches) ? $branches : [] as $branch) {
-            $properties = is_array($branch) ? $branch['properties'] ?? null : null;
-            $of = is_array($properties) && is_array($properties['of'] ?? null) ? $properties['of']['const'] ?? null : null;
+        if (! is_array($branches)) {
+            $branches = [];
+        }
+
+        foreach ($branches as $branch) {
+            $properties = null;
+            $of = null;
+
+            if (is_array($branch)) {
+                $properties = $branch['properties'] ?? null;
+            }
+
+            if (is_array($properties) && is_array($properties['of'] ?? null)) {
+                $of = $properties['of']['const'] ?? null;
+            }
 
             if (! is_string($of)) {
                 throw new LogicException($kind . ' gives ' . $definition . ' a branch tagged by no `of`');
@@ -49,7 +61,11 @@ final class VendoredDefinition
     public static function property(string $kind, string $definition, string $property): array
     {
         $properties = self::of($kind, $definition)['properties'] ?? null;
-        $declared = is_array($properties) ? $properties[$property] ?? null : null;
+        $declared = null;
+
+        if (is_array($properties)) {
+            $declared = $properties[$property] ?? null;
+        }
 
         if (! is_array($declared)) {
             throw new LogicException($kind . ' gives ' . $definition . ' no ' . $property);
@@ -74,9 +90,21 @@ final class VendoredDefinition
     private static function of(string $kind, string $definition): array
     {
         $kinds = new VendoredContract(dirname(__DIR__, 2))->artefact()['kinds'] ?? null;
-        $schema = is_array($kinds) ? $kinds[$kind] ?? null : null;
-        $definitions = is_array($schema) ? $schema['$defs'] ?? null : null;
-        $found = is_array($definitions) ? $definitions[$definition] ?? null : null;
+        $schema = null;
+        $definitions = null;
+        $found = null;
+
+        if (is_array($kinds)) {
+            $schema = $kinds[$kind] ?? null;
+        }
+
+        if (is_array($schema)) {
+            $definitions = $schema['$defs'] ?? null;
+        }
+
+        if (is_array($definitions)) {
+            $found = $definitions[$definition] ?? null;
+        }
 
         if (! is_array($found)) {
             throw new LogicException('The vendored ' . $kind . ' kind defines no ' . $definition);

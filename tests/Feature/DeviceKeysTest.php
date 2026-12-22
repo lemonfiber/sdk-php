@@ -117,11 +117,23 @@ it("mints with a device key's signature over the text the stack verifies, and no
     $mint = KeyMint::of('den', 'act', 'mcp', claim: true);
     openssl_sign($mint->signedText('a-challenge'), $signature, $phone, OPENSSL_ALGO_SHA256);
 
-    $client->keys()->mint($mint, MintProof::device('pixel', 'a-challenge', is_string($signature) ? $signature : ''));
+    if (! is_string($signature)) {
+        $signature = '';
+    }
+
+    $client->keys()->mint($mint, MintProof::device('pixel', 'a-challenge', $signature));
     $sent = theBodySent($mock);
-    $carried = is_string($sent['signature'] ?? null) ? $sent['signature'] : '';
+    $carried = '';
     $details = openssl_pkey_get_details($phone);
-    $public = is_array($details) && is_string($details['key'] ?? null) ? $details['key'] : '';
+    $public = '';
+
+    if (is_string($sent['signature'] ?? null)) {
+        $carried = $sent['signature'];
+    }
+
+    if (is_array($details) && is_string($details['key'] ?? null)) {
+        $public = $details['key'];
+    }
 
     expect($sent)->not->toHaveKey('password');
     expect($sent['device'] ?? null)->toBe('pixel')

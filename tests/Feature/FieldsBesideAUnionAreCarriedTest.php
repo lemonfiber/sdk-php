@@ -11,7 +11,11 @@ function branchesDeclared(string $file, string $name): array
 {
     $source = (string) file_get_contents(__DIR__ . '/../../src/Generated/' . $file);
 
-    return preg_match('/@phpstan-type ' . $name . ' (.+)$/m', $source, $found) === 1 ? explode('}|array{', $found[1]) : [];
+    if (preg_match('/@phpstan-type ' . $name . ' (.+)$/m', $source, $found) !== 1) {
+        return [];
+    }
+
+    return explode('}|array{', $found[1]);
 }
 
 it('carries the fields beside a union in every branch of it, and every branch', function (string $file, string $name, array $beside, array $branches): void {
