@@ -34,8 +34,9 @@ final readonly class EventFeed
     /**
      * A broken connection is reopened after the reconnection time the stream
      * asked for, or after this feed's own wait where that is longer: `$firstWait`,
-     * one second where none is given, doubled after each break in a row, up to
-     * thirty seconds.
+     * one second where none is given, doubled after each break in a row. No wait
+     * is longer than `$longestWait`, thirty seconds where none is given, whatever
+     * the stream asked for.
      *
      * @throws ConfigurationProblem
      */
@@ -47,6 +48,7 @@ final readonly class EventFeed
         private ?string $lastEventId = null,
         private Pause $pause = new SystemPause(),
         private ?Duration $firstWait = null,
+        private ?Duration $longestWait = null,
     ) {
         if ($reconnectLimit < 0) {
             throw ConfigurationProblem::reconnectLimitBelowZero($reconnectLimit);
@@ -67,7 +69,8 @@ final readonly class EventFeed
     public function follow(): Generator
     {
         $parser = $this->stream->reader($this->lastEventId);
-        $first = min($this->firstWait instanceof Duration ? $this->firstWait->milliseconds : self::FIRST_WAIT_MILLISECONDS, self::LONGEST_WAIT_MILLISECONDS);
+        $longest = $this->longestWait instanceof Duration ? $this->longestWait->milliseconds : self::LONGEST_WAIT_MILLISECONDS;
+        $first = min($this->firstWait instanceof Duration ? $this->firstWait->milliseconds : self::FIRST_WAIT_MILLISECONDS, $longest);
         $own = $first;
         $breaks = 0;
 
@@ -91,8 +94,8 @@ final readonly class EventFeed
                 }
 
                 $asked = $parser->retry();
-                $this->pause->wait(Duration::ofMilliseconds($asked === null ? $own : max($asked, $own)));
-                $own = min($own * 2, self::LONGEST_WAIT_MILLISECONDS);
+                $this->pause->wait(Duration::ofMilliseconds($asked === null ? $own : min(max($asked, $own), $longest)));
+                $own = min($own * 2, $longest);
                 $parser = $parser->reconnecting();
             }
         }

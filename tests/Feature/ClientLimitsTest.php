@@ -69,13 +69,14 @@ it('reads live updates within the limits it was handed', function (): void {
     })->toThrow(StreamLimitPassed::class, 'larger than 4 bytes');
 });
 
-it('waits before it reopens live updates, from the first wait it was handed', function (): void {
+it('waits before it reopens live updates, from the first wait it was handed up to the longest', function (): void {
     $client = aClientAnsweringEach(ReadRequest::class, MockResponse::make('', 200, ['Content-Type' => 'text/event-stream']));
     $started = hrtime(true);
 
     expect(static function () use ($client): void {
-        foreach ($client->events(Duration::ofSeconds(15), reconnectLimit: 2, firstWait: Duration::ofMilliseconds(100))->follow() as $ignored) {
+        foreach ($client->events(Duration::ofSeconds(15), reconnectLimit: 2, firstWait: Duration::ofSeconds(60), longestWait: Duration::ofMilliseconds(100))->follow() as $ignored) {
         }
     })->toThrow(StreamInterrupted::class, 'reopened 2 times')
-        ->and(hrtime(true) - $started)->toBeGreaterThanOrEqual(300_000_000);
+        ->and(hrtime(true) - $started)->toBeGreaterThanOrEqual(200_000_000)
+        ->and(hrtime(true) - $started)->toBeLessThan(10_000_000_000);
 });

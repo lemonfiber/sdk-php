@@ -7,6 +7,7 @@ use Lemonfiber\Sdk\Envelope\EnvelopeReader;
 use Lemonfiber\Sdk\Events\EventFeed;
 use Lemonfiber\Sdk\Events\EventStream;
 use Lemonfiber\Sdk\Events\HeldValues;
+use Lemonfiber\Sdk\Events\SseParser;
 use Lemonfiber\Sdk\Events\StreamLimits;
 use Lemonfiber\Sdk\Exception\ApiVersionMismatch;
 use Lemonfiber\Sdk\Exception\ConfigurationProblem;
@@ -32,7 +33,7 @@ function sseEnvelope(string $kind, array $data, ?string $id = null): string
  * @param  list<list<string>>  $connections
  * @return array{0: EventFeed, 1: FakeEventSource, 2: FakePause}
  */
-function feedOver(array $connections, int $reconnectLimit, ?Duration $firstWait = null): array
+function feedOver(array $connections, int $reconnectLimit, ?Duration $firstWait = null, ?Duration $longestWait = null): array
 {
     $source = new FakeEventSource($connections);
     $pause = new FakePause();
@@ -45,6 +46,7 @@ function feedOver(array $connections, int $reconnectLimit, ?Duration $firstWait 
         null,
         $pause,
         $firstWait,
+        $longestWait,
     );
 
     return [$feed, $source, $pause];
@@ -295,4 +297,28 @@ it('waits nothing before giving up', function (): void {
     collect($feed);
 
     expect($pause->waited())->toBe([]);
+});
+
+it('waits no longer than its longest wait, whatever reconnection time the stream asked for', function (): void {
+    [$feed, , $pause] = feedOver([['retry: ' . SseParser::MOST_RETRY . "\n"], []], 2);
+
+    collect($feed);
+
+    expect($pause->waited())->toBe([30_000, 30_000]);
+});
+
+it('waits the reconnection time the stream asked for, or its own, up to the longest wait it was handed', function (): void {
+    [$feed, , $pause] = feedOver([["retry: 7000\n"], [], [], []], 3, Duration::ofMilliseconds(3000), Duration::ofSeconds(8));
+
+    collect($feed);
+
+    expect($pause->waited())->toBe([7000, 7000, 8000]);
+});
+
+it('holds its own wait to the longest wait it was handed', function (): void {
+    [$feed, , $pause] = feedOver([[], [], []], 2, Duration::ofSeconds(10), Duration::ofSeconds(4));
+
+    collect($feed);
+
+    expect($pause->waited())->toBe([4000, 4000]);
 });

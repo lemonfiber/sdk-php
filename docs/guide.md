@@ -410,7 +410,8 @@ is reopened, up to five times in a row (`reconnectLimit`), from the last event i
 the stream set that a `Last-Event-ID` header can carry. Before each reopening the
 feed waits the reconnection time the stream asked for with `retry`, or its own
 wait where that is longer: `firstWait`, one second by default, doubled after each
-break in a row up to thirty seconds. Values gathered before the break are marked
+break in a row. No wait is longer than `longestWait`, thirty seconds by default,
+whatever `retry` the stream asked for. Values gathered before the break are marked
 stale rather than shown as current.
 
 The stream is read as the HTML standard reads an event stream, and held to
@@ -425,6 +426,7 @@ $feed = $client->events(
     limits: new StreamLimits(line: 1_048_576, event: 1_048_576, held: 2_097_152),
     lastEventId: '41',   // resume after an event an earlier run saw
     firstWait: Duration::ofMilliseconds(500),
+    longestWait: Duration::ofSeconds(10),
 );
 ```
 

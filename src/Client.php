@@ -308,7 +308,8 @@ final readonly class Client
     /**
      * Live updates across reconnections, read within `$limits` and resuming
      * after `$lastEventId` when one is given. A broken connection is reopened
-     * after the wait {@see EventFeed} describes, starting from `$firstWait`.
+     * after the wait {@see EventFeed} describes, starting from `$firstWait` and
+     * never longer than `$longestWait`.
      *
      * @throws ConfigurationProblem
      */
@@ -319,6 +320,7 @@ final readonly class Client
         StreamLimits $limits = new StreamLimits(),
         ?string $lastEventId = null,
         ?Duration $firstWait = null,
+        ?Duration $longestWait = null,
     ): EventFeed {
         return new EventFeed(
             new EventStream($this->eventSource($wait), new SystemClock(), $heartbeat, $limits),
@@ -328,6 +330,7 @@ final readonly class Client
             $lastEventId,
             new SystemPause(),
             $firstWait,
+            $longestWait,
         );
     }
 
