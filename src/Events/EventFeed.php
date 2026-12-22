@@ -15,13 +15,28 @@ use Lemonfiber\Sdk\Exception\StreamInterrupted;
 use Lemonfiber\Sdk\Exception\StreamLimitPassed;
 use Lemonfiber\Sdk\Exception\Unreachable;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
+use Lemonfiber\Sdk\Time\Duration;
+use Lemonfiber\Sdk\Time\Pause;
+use Lemonfiber\Sdk\Time\SystemPause;
+
+use function max;
+use function min;
 
 /**
  * Updates across reconnections, marking everything held before a break as out of date.
  */
 final readonly class EventFeed
 {
+    public const int FIRST_WAIT_MILLISECONDS = 1000;
+
+    public const int LONGEST_WAIT_MILLISECONDS = 30_000;
+
     /**
+     * A broken connection is reopened after the reconnection time the stream
+     * asked for, or after this feed's own wait where that is longer: `$firstWait`,
+     * one second where none is given, doubled after each break in a row, up to
+     * thirty seconds.
+     *
      * @throws ConfigurationProblem
      */
     public function __construct(
@@ -30,6 +45,8 @@ final readonly class EventFeed
         private HeldValues $held,
         private int $reconnectLimit,
         private ?string $lastEventId = null,
+        private Pause $pause = new SystemPause(),
+        private ?Duration $firstWait = null,
     ) {
         if ($reconnectLimit < 0) {
             throw ConfigurationProblem::reconnectLimitBelowZero($reconnectLimit);
@@ -50,12 +67,15 @@ final readonly class EventFeed
     public function follow(): Generator
     {
         $parser = $this->stream->reader($this->lastEventId);
+        $first = min($this->firstWait instanceof Duration ? $this->firstWait->milliseconds : self::FIRST_WAIT_MILLISECONDS, self::LONGEST_WAIT_MILLISECONDS);
+        $own = $first;
         $breaks = 0;
 
         while (true) {
             try {
                 foreach ($this->stream->resume($parser) as $event) {
                     $breaks = 0;
+                    $own = $first;
 
                     $envelope = $this->reader->read($event->data);
                     $this->held->remember($envelope);
@@ -70,6 +90,9 @@ final readonly class EventFeed
                     throw StreamInterrupted::gaveUpAfter($this->reconnectLimit);
                 }
 
+                $asked = $parser->retry();
+                $this->pause->wait(Duration::ofMilliseconds($asked === null ? $own : max($asked, $own)));
+                $own = min($own * 2, self::LONGEST_WAIT_MILLISECONDS);
                 $parser = $parser->reconnecting();
             }
         }

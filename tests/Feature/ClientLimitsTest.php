@@ -44,7 +44,7 @@ it('reopens live updates five times before it gives up, where it is told no othe
     $client = aClientAnsweringEach(ReadRequest::class, MockResponse::make('', 200, ['Content-Type' => 'text/event-stream']));
 
     expect(static function () use ($client): void {
-        foreach ($client->events(Duration::ofSeconds(15))->follow() as $ignored) {
+        foreach ($client->events(Duration::ofSeconds(15), firstWait: Duration::ofMilliseconds(1))->follow() as $ignored) {
         }
     })->toThrow(StreamInterrupted::class, 'reopened 5 times');
 });
@@ -67,4 +67,15 @@ it('reads live updates within the limits it was handed', function (): void {
         foreach ($client->events(Duration::ofSeconds(15), limits: new StreamLimits(event: 4))->follow() as $ignored) {
         }
     })->toThrow(StreamLimitPassed::class, 'larger than 4 bytes');
+});
+
+it('waits before it reopens live updates, from the first wait it was handed', function (): void {
+    $client = aClientAnsweringEach(ReadRequest::class, MockResponse::make('', 200, ['Content-Type' => 'text/event-stream']));
+    $started = hrtime(true);
+
+    expect(static function () use ($client): void {
+        foreach ($client->events(Duration::ofSeconds(15), reconnectLimit: 2, firstWait: Duration::ofMilliseconds(100))->follow() as $ignored) {
+        }
+    })->toThrow(StreamInterrupted::class, 'reopened 2 times')
+        ->and(hrtime(true) - $started)->toBeGreaterThanOrEqual(300_000_000);
 });

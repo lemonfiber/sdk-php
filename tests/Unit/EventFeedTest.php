@@ -14,6 +14,7 @@ use Lemonfiber\Sdk\Exception\StreamInterrupted;
 use Lemonfiber\Sdk\Exception\StreamLimitPassed;
 use Lemonfiber\Sdk\Tests\Support\FakeClock;
 use Lemonfiber\Sdk\Tests\Support\FakeEventSource;
+use Lemonfiber\Sdk\Tests\Support\FakePause;
 use Lemonfiber\Sdk\Time\Duration;
 
 /**
@@ -29,20 +30,24 @@ function sseEnvelope(string $kind, array $data, ?string $id = null): string
 
 /**
  * @param  list<list<string>>  $connections
- * @return array{0: EventFeed, 1: FakeEventSource}
+ * @return array{0: EventFeed, 1: FakeEventSource, 2: FakePause}
  */
-function feedOver(array $connections, int $reconnectLimit): array
+function feedOver(array $connections, int $reconnectLimit, ?Duration $firstWait = null): array
 {
     $source = new FakeEventSource($connections);
+    $pause = new FakePause();
 
     $feed = new EventFeed(
         new EventStream($source, new FakeClock([0.0]), Duration::ofSeconds(60)),
         new EnvelopeReader(),
         new HeldValues(),
         $reconnectLimit,
+        null,
+        $pause,
+        $firstWait,
     );
 
-    return [$feed, $source];
+    return [$feed, $source, $pause];
 }
 
 /**
@@ -204,6 +209,7 @@ it('opens from the id it was handed', function (): void {
         new HeldValues(),
         0,
         '41',
+        new FakePause(),
     );
 
     collect($feed);
@@ -221,6 +227,8 @@ it('stops at a stream past its limits rather than reopening it', function (): vo
         new EnvelopeReader(),
         new HeldValues(),
         5,
+        null,
+        new FakePause(),
     );
 
     [$seen, $thrown] = collect($feed);
@@ -242,4 +250,49 @@ it('reads each reopened connection afresh, with nothing left of the one that bro
     expect(array_map(static fn(Envelope $envelope): mixed => $envelope->data, $seen))->toBe([['n' => 1], ['n' => 2]])
         ->and($seen[1]->kind)->toBe('status')
         ->and($thrown)->toBeInstanceOf(StreamInterrupted::class);
+});
+
+it('waits a second before reopening, doubling the wait for each break in a row up to thirty seconds', function (): void {
+    [$feed, , $pause] = feedOver(array_fill(0, 8, []), 7);
+
+    collect($feed);
+
+    expect($pause->waited())->toBe([1000, 2000, 4000, 8000, 16_000, 30_000, 30_000])
+        ->and(EventFeed::FIRST_WAIT_MILLISECONDS)->toBe(1000)
+        ->and(EventFeed::LONGEST_WAIT_MILLISECONDS)->toBe(30_000);
+});
+
+it('starts its wait from the first wait it was handed, and holds it to the longest', function (): void {
+    [$short, , $shortPause] = feedOver([[], [], []], 2, Duration::ofMilliseconds(5));
+    [$long, , $longPause] = feedOver([[], []], 1, Duration::ofSeconds(60));
+
+    collect($short);
+    collect($long);
+
+    expect($shortPause->waited())->toBe([5, 10])
+        ->and($longPause->waited())->toBe([30_000]);
+});
+
+it('waits from the first wait again once an event arrives', function (): void {
+    [$feed, , $pause] = feedOver([[], [sseEnvelope('status', ['n' => 1])], [], []], 2);
+
+    collect($feed);
+
+    expect($pause->waited())->toBe([1000, 1000, 2000]);
+});
+
+it('waits the reconnection time the stream asked for where it is longer than its own', function (): void {
+    [$feed, , $pause] = feedOver([["retry: 2500\n"], [], ["retry: 10\n"], []], 3);
+
+    collect($feed);
+
+    expect($pause->waited())->toBe([2500, 2500, 4000]);
+});
+
+it('waits nothing before giving up', function (): void {
+    [$feed, , $pause] = feedOver([[]], 0);
+
+    collect($feed);
+
+    expect($pause->waited())->toBe([]);
 });

@@ -30,6 +30,7 @@ use Lemonfiber\Sdk\Http\SignOutRequest;
 use Lemonfiber\Sdk\Http\StreamingEventSource;
 use Lemonfiber\Sdk\Time\Duration;
 use Lemonfiber\Sdk\Time\SystemClock;
+use Lemonfiber\Sdk\Time\SystemPause;
 use Saloon\Http\Faking\MockClient;
 use SensitiveParameter;
 
@@ -306,7 +307,8 @@ final readonly class Client
 
     /**
      * Live updates across reconnections, read within `$limits` and resuming
-     * after `$lastEventId` when one is given.
+     * after `$lastEventId` when one is given. A broken connection is reopened
+     * after the wait {@see EventFeed} describes, starting from `$firstWait`.
      *
      * @throws ConfigurationProblem
      */
@@ -316,6 +318,7 @@ final readonly class Client
         int $reconnectLimit = self::DEFAULT_RECONNECT_LIMIT,
         StreamLimits $limits = new StreamLimits(),
         ?string $lastEventId = null,
+        ?Duration $firstWait = null,
     ): EventFeed {
         return new EventFeed(
             new EventStream($this->eventSource($wait), new SystemClock(), $heartbeat, $limits),
@@ -323,6 +326,8 @@ final readonly class Client
             new HeldValues(),
             $reconnectLimit,
             $lastEventId,
+            new SystemPause(),
+            $firstWait,
         );
     }
 

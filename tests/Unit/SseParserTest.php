@@ -314,14 +314,22 @@ it('reads nothing more of what it held once a limit is passed', function (): voi
         ->and($refused?->completed)->toBe([]);
 });
 
-it('says which limit was passed and how many bytes it holds', function (StreamLimitPassed $refused, string $kind, string $said): void {
+it('says which limit was passed and how many bytes it holds', function (string $named, int $limit, string $kind, string $said): void {
+    $refused = match ($named) {
+        'line' => StreamLimitPassed::lineTooLong($limit),
+        'event' => StreamLimitPassed::eventTooLarge($limit),
+        default => StreamLimitPassed::heldTooMuch($limit),
+    };
+
     expect($refused->kind)->toBe($kind)
+        ->and($refused->limit)->toBe($limit)
         ->and($refused->getMessage())->toBe($said)
         ->and($refused->completed)->toBe([]);
 })->with([
-    'a line' => [StreamLimitPassed::lineTooLong(10), 'line_too_long', 'Live updates carried a line longer than 10 bytes, the most this client reads in one line, so nothing after it was read.'],
-    'an event' => [StreamLimitPassed::eventTooLarge(1), 'event_too_large', 'Live updates carried an event larger than 1 byte, the most this client reads in one event, so nothing after it was read.'],
-    'what is held' => [StreamLimitPassed::heldTooMuch(0), 'held_too_much', 'Live updates asked this client to hold more than 0 bytes at once, the most it holds, so nothing after that was read.'],
+    'a line' => ['line', 10, 'line_too_long', 'Live updates carried a line longer than 10 bytes, the most this client reads in one line, so nothing after it was read.'],
+    'an event' => ['event', 1, 'event_too_large', 'Live updates carried an event larger than 1 byte, the most this client reads in one event, so nothing after it was read.'],
+    'what is held' => ['held', 0, 'held_too_much', 'Live updates asked this client to hold more than 0 bytes at once, the most it holds, so nothing after that was read.'],
+    'two bytes held' => ['held', 2, 'held_too_much', 'Live updates asked this client to hold more than 2 bytes at once, the most it holds, so nothing after that was read.'],
 ]);
 
 it('keeps the refusal it was given when handed the events before it', function (): void {

@@ -69,13 +69,7 @@ final class SseParser
      */
     private string $pending = '';
 
-    private bool $opening = true;
-
-    /**
-     * Whether the last byte read was a carriage return, which a line feed right
-     * after it belongs to.
-     */
-    private bool $afterReturn = false;
+    private StreamPlace $place = StreamPlace::Opening;
 
     /**
      * Each `data` value gathered for the event, a line feed after each.
@@ -211,7 +205,7 @@ final class SseParser
      */
     private function read(string $chunk): void
     {
-        if (! $this->opening) {
+        if ($this->place !== StreamPlace::Opening) {
             $this->lines($chunk);
 
             return;
@@ -223,7 +217,7 @@ final class SseParser
             return;
         }
 
-        $this->opening = false;
+        $this->place = StreamPlace::Reading;
         $opened = $this->pending;
         $this->pending = '';
 
@@ -238,8 +232,8 @@ final class SseParser
         $at = 0;
         $length = strlen($chunk);
 
-        if ($this->afterReturn && $length > 0) {
-            $this->afterReturn = false;
+        if ($this->place === StreamPlace::AfterReturn && $length > 0) {
+            $this->place = StreamPlace::Reading;
             $at = $chunk[0] === self::LINE_FEED ? 1 : 0;
         }
 
@@ -252,9 +246,14 @@ final class SseParser
 
             $at = $end + 1;
 
-            if ($chunk[$end] === self::CARRIAGE_RETURN) {
-                $this->afterReturn = $at === $length;
-                $at += $at < $length && $chunk[$at] === self::LINE_FEED ? 1 : 0;
+            if ($chunk[$end] !== self::CARRIAGE_RETURN) {
+                continue;
+            }
+
+            if ($at === $length) {
+                $this->place = StreamPlace::AfterReturn;
+            } elseif ($chunk[$at] === self::LINE_FEED) {
+                $at++;
             }
         }
 

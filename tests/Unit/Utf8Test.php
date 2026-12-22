@@ -13,6 +13,7 @@ it('keeps text that is UTF-8 as it is', function (string $text): void {
     'three bytes, lowest and highest' => ["\u{800}\u{FFFF}"],
     'three bytes beside the surrogates' => ["\u{D7FF}\u{E000}"],
     'four bytes, lowest and highest' => ["\u{10000}\u{10FFFF}"],
+    'four bytes between them' => ["\u{40000}\u{FFFFF}"],
     'the replacement character itself' => ["\u{FFFD}"],
 ]);
 
@@ -32,5 +33,11 @@ it('reads each longest piece that is not UTF-8 as one replacement character', fu
     'an overlong four-byte form' => ["\xF0\x80\x80\x80", "\u{FFFD}\u{FFFD}\u{FFFD}\u{FFFD}"],
     'past the last code point' => ["\xF4\x90\x80\x80", "\u{FFFD}\u{FFFD}\u{FFFD}\u{FFFD}"],
     'a lead past four bytes' => ["\xF5\x80", "\u{FFFD}\u{FFFD}"],
+    'the lowest three-byte start cut short' => ["\xE0\xA0a", "\u{FFFD}a"],
+    'a three-byte start below the surrogates cut short' => ["\xED\x9Fa", "\u{FFFD}a"],
+    'a four-byte start cut short after one byte' => ["\xF1\x80a", "\u{FFFD}a"],
+    'a four-byte start cut short after two bytes' => ["\xF3\xBF\xBFa", "\u{FFFD}a"],
+    'the highest four-byte start cut short' => ["\xF4\x8F\xBFa", "\u{FFFD}a"],
+    'the highest four-byte start cut short after one byte' => ["\xF4\x80a", "\u{FFFD}a"],
     'whole characters on either side' => ["\u{E9}\xFF\u{10000}", "\u{E9}\u{FFFD}\u{10000}"],
 ]);
