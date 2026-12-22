@@ -27,7 +27,7 @@ final readonly class StreamLimits
     ) {
         foreach (['line' => $line, 'event' => $event, 'held' => $held] as $limit => $bytes) {
             if ($bytes < 0) {
-                throw ConfigurationProblem::streamLimitBelowZero($limit, $bytes);
+                throw ConfigurationProblem::streamSettingOutOfRange($limit . ' limit', 'bytes', $bytes);
             }
         }
     }

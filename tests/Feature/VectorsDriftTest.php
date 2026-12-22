@@ -69,7 +69,7 @@ function driftAsked(string $tree, string $archive, string $action): array
     $said = [];
     $code = 0;
     exec(sprintf(
-        'cd %s && python3 -I %s %s --archive lunarlight.tar.gz 2>&1',
+        'cd %s && python3 -I %s %s --archive 2>&1',
         escapeshellarg($tree),
         escapeshellarg((string) realpath(VECTORS_DRIFT)),
         $action,

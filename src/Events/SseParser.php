@@ -123,7 +123,7 @@ final class SseParser
         }
 
         if ($retry !== null && ($retry < 0 || $retry > self::MOST_RETRY)) {
-            throw ConfigurationProblem::reconnectionTimeOutOfRange($retry, self::MOST_RETRY);
+            throw ConfigurationProblem::streamSettingOutOfRange('wait before reconnecting', 'milliseconds', $retry, self::MOST_RETRY);
         }
 
         $this->lastEventId = $this->id;

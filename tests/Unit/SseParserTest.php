@@ -213,7 +213,7 @@ it('starts from the reconnection time it was handed', function (): void {
 
 it('refuses a reconnection time no stream can ask for', function (int $retry): void {
     expect(fn(): SseParser => new SseParser(retry: $retry))
-        ->toThrow(ConfigurationProblem::class, sprintf('from 0 to %d, the longest a stream can ask for. %d was given.', SseParser::MOST_RETRY, $retry));
+        ->toThrow(ConfigurationProblem::class, sprintf('Live updates take a wait before reconnecting of 0 to %d milliseconds. %d was given.', SseParser::MOST_RETRY, $retry));
 })->with([
     'below zero' => [-1],
     'past the longest' => [SseParser::MOST_RETRY + 1],
@@ -274,7 +274,7 @@ it('reads a stream within its own limits by default', function (): void {
 
 it('refuses a limit below zero, naming it', function (string $limit): void {
     expect(fn(): StreamLimits => new StreamLimits(...[$limit => -1]))
-        ->toThrow(ConfigurationProblem::class, sprintf('The %s limit on live updates is a number of bytes, and cannot be less than zero. -1 was given.', $limit));
+        ->toThrow(ConfigurationProblem::class, sprintf('Live updates take a %s limit of 0 or more bytes. -1 was given.', $limit));
 })->with(['line', 'event', 'held']);
 
 it('takes a limit of zero', function (): void {

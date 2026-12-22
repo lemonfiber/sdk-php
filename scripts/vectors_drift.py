@@ -10,8 +10,8 @@ reader to cases nobody wrote.
 
 `check` compares the copy with the commit's, byte for byte and file for file.
 `take` replaces the copy with the commit's and records the commit. Each fetches
-the commit as the archive of its tree, over HTTPS only; `--archive <path>`
-reads a local archive in its place.
+the commit as the archive of its tree, over HTTPS only; `--archive` reads the
+archive already beside the copy, as `lunarlight.tar.gz`, in its place.
 
 Exits 0 when the copies agree or the copy was taken, 1 when they differ,
 naming each file that does, and 2 when the commit or the copy cannot be read.
@@ -30,6 +30,7 @@ import urllib.request
 
 REVISION = pathlib.Path("vectors/VERSION")
 COPY = "vectors/sse/parse"
+SERVED = "lunarlight.tar.gz"
 ARCHIVE = "https://codeload.github.com/nightworksio/lunarlight/tar.gz/{commit}"
 COMMIT = re.compile(r"[0-9a-f]{40}")
 TIMEOUT_SECONDS = 60
@@ -58,7 +59,7 @@ def commit_of(text: str) -> str:
 
 def fetched(commit: str, into: pathlib.Path) -> pathlib.Path:
     """The archive of the commit's tree, written under `into`."""
-    archive = into / "lunarlight.tar.gz"
+    archive = into / SERVED
     opener = urllib.request.build_opener(HttpsOnly)
     try:
         with opener.open(ARCHIVE.format(commit=commit), timeout=TIMEOUT_SECONDS) as answer:
@@ -124,7 +125,7 @@ def main(argv: list[str]) -> int:
     asked = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     asked.add_argument("action", choices=["check", "take"])
     asked.add_argument("commit", nargs="?")
-    asked.add_argument("--archive", type=pathlib.Path)
+    asked.add_argument("--archive", action="store_true")
     args = asked.parse_args(argv)
     root = pathlib.Path.cwd()
 
@@ -137,7 +138,7 @@ def main(argv: list[str]) -> int:
             except OSError as error:
                 raise Unreadable(f"{REVISION} could not be read: {error}") from error
         with tempfile.TemporaryDirectory() as scratch:
-            archive = args.archive or fetched(commit, pathlib.Path(scratch))
+            archive = root / SERVED if args.archive else fetched(commit, pathlib.Path(scratch))
             theirs = served(archive)
         if args.action == "take":
             take(root, commit, theirs)
