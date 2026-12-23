@@ -299,27 +299,26 @@ final class SseParser
      */
     private function line(string $line): void
     {
-        if ($line === '') {
-            $this->dispatch();
+        if ($line !== '') {
+            $colon = strpos($line, self::COLON);
+            $field = $line;
+            $value = '';
+
+            if ($colon !== false) {
+                $field = substr($line, 0, $colon);
+                $value = substr($line, $colon + 1);
+            }
+
+            if (str_starts_with($value, self::SPACE)) {
+                $value = substr($value, 1);
+            }
+
+            $this->field($field, $value);
 
             return;
         }
 
-        $colon = strpos($line, self::COLON);
-
-        if ($colon === false) {
-            $this->field($line, '');
-
-            return;
-        }
-
-        $value = substr($line, $colon + 1);
-
-        if (str_starts_with($value, self::SPACE)) {
-            $value = substr($value, 1);
-        }
-
-        $this->field(substr($line, 0, $colon), $value);
+        $this->dispatch();
     }
 
     /**
