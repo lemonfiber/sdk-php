@@ -10,6 +10,7 @@ use Lemonfiber\Sdk\Http\ReadRequest;
 use Lemonfiber\Sdk\Http\ReleaseRequest;
 use Lemonfiber\Sdk\JobStanding;
 use Lemonfiber\Sdk\Time\Duration;
+use Lemonfiber\Sdk\Unrecognised;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
 
@@ -32,7 +33,7 @@ it('takes a release answered below 400 for where the work stands, and one at 400
     $standing = aClientAnsweringEach(ReleaseRequest::class, $named(399))->letGoOf('k3n9v2xq');
     $refused = aClientAnsweringEach(ReleaseRequest::class, $named(400));
 
-    expect($standing->answering(static fn(): string => 'still going', static fn(Envelope $outcome): string => 'finished', static fn(string $why): string => $why))
+    expect($standing->answering(static fn(): string => 'still going', static fn(Envelope $outcome): string => 'finished', static fn(string|Unrecognised $why): string|Unrecognised => $why))
         ->toBe('released')
         ->and(static fn(): JobStanding => $refused->letGoOf('k3n9v2xq'))->toThrow(RequestFailed::class);
 });

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lemonfiber\Sdk\Scripts;
 
+use function array_filter;
 use function array_key_exists;
 use function array_keys;
 use function array_map;
@@ -153,6 +154,16 @@ final class ShapePlan
     public function schemaOf(string $name): array
     {
         return $this->schemas[$name] ?? [];
+    }
+
+    /**
+     * Every definition this plan names, by name, with its schema.
+     *
+     * @return array<string, array<mixed, mixed>>
+     */
+    public function everyNamed(): array
+    {
+        return array_filter($this->schemas, fn(string $name): bool => $this->owner($name) !== null, ARRAY_FILTER_USE_KEY);
     }
 
     /**

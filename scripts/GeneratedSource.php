@@ -400,6 +400,14 @@ final readonly class GeneratedSource
         return $this->header() . new SecretsSource($this->types)->written($held);
     }
 
+    /**
+     * @param  array<string, array<mixed, mixed>>  $named  every definition the plan names, by name
+     */
+    public function closedWordsClass(array $named): string
+    {
+        return $this->header() . new ClosedWordsSource($this->types)->written($named);
+    }
+
     public function contractClass(): string
     {
         return $this->header() . sprintf(

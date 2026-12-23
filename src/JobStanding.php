@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Lemonfiber\Sdk;
 
-use function in_array;
 use function is_array;
+use function is_string;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
+use Lemonfiber\Sdk\Generated\ClosedWords;
 use Lemonfiber\Sdk\Generated\EndedEnvelope;
 use Lemonfiber\Sdk\Generated\Kind;
 
@@ -30,7 +31,9 @@ use Lemonfiber\Sdk\Generated\Kind;
  * Work that ended was released by name, let go for want of anybody asking, or
  * followed services that stopped saying anything. It is neither of the other
  * two, so {@see self::answering()} takes an arm for each of the three, has no
- * default, and hands the ended arm which of those it was.
+ * default, and hands the ended arm which of those it was. A stack newer than
+ * this client may give a reason in a word this client was not generated with;
+ * the ended arm is handed that word as {@see Unrecognised}, exactly as it came.
  *
  * A failure is not one of the three. Work that stopped on a problem answers
  * with the `error` envelope at the status that problem warrants, which is a
@@ -52,18 +55,13 @@ final readonly class JobStanding
     private const int STILL_GOING = 202;
 
     /**
-     * Every reason work ends before it finished for.
-     */
-    private const array ENDINGS = ['released', 'let-go', 'quiet'];
-
-    /**
      * @param Envelope<mixed>|null $outcome
-     * @param JobEnding|null $ending
+     * @param JobEnding|Unrecognised|null $ending
      */
     private function __construct(
         public string $job,
         private ?Envelope $outcome,
-        private ?string $ending,
+        private string|Unrecognised|null $ending,
     ) {}
 
     /**
@@ -100,7 +98,7 @@ final readonly class JobStanding
      *
      * @param  callable(): T  $stillRunning
      * @param  callable(Envelope<mixed>): T  $finished
-     * @param  callable(JobEnding): T  $ended
+     * @param  callable(JobEnding|Unrecognised): T  $ended
      * @return T
      */
     public function answering(callable $stillRunning, callable $finished, callable $ended): mixed
@@ -117,13 +115,14 @@ final readonly class JobStanding
     }
 
     /**
-     * Why the work ended, read from the `ended` envelope's payload.
+     * Why the work ended, read from the `ended` envelope's payload: one of the
+     * listed words, or the word it gave as {@see Unrecognised}.
      *
-     * @return JobEnding
+     * @return JobEnding|Unrecognised
      *
      * @throws UnreadableResponse
      */
-    private static function endingIn(mixed $data): string
+    private static function endingIn(mixed $data): string|Unrecognised
     {
         $ending = null;
 
@@ -131,10 +130,10 @@ final readonly class JobStanding
             $ending = $data['ended'] ?? null;
         }
 
-        if (! in_array($ending, self::ENDINGS, true)) {
+        if (! is_string($ending)) {
             throw UnreadableResponse::endingUnknown();
         }
 
-        return $ending;
+        return Unrecognised::among(ClosedWords::LISTED['JobEnding'], $ending);
     }
 }

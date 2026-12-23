@@ -6,6 +6,7 @@ use Lemonfiber\Sdk\Contract\Api;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\JobStanding;
+use Lemonfiber\Sdk\Unrecognised;
 
 const A_NAME = 'k3n9v2xq';
 
@@ -47,7 +48,7 @@ function wordFor(JobStanding $standing): string
     return $standing->answering(
         static fn(): string => 'still going',
         static fn(Envelope $outcome): string => 'finished as ' . $outcome->kind,
-        static fn(string $why): string => 'ended: ' . $why,
+        static fn(string|Unrecognised $why): string => 'ended: ' . reasonShown($why),
     );
 }
 
@@ -64,13 +65,34 @@ it('refuses a name answered at any status but the one work still going is answer
         ->toThrow(UnreadableResponse::class, 'named the work at ' . $status);
 })->with([200, 201, 203]);
 
-it('refuses work that ended for a reason it does not know', function (mixed $data): void {
+it('hands the ended arm a reason it was not generated with as unrecognised, exactly as it arrived', function (string $why): void {
+    $handed = JobStanding::of(A_NAME, 200, endedWork($why))->answering(
+        static fn(): null => null,
+        static fn(): null => null,
+        static fn(string|Unrecognised $ending): string|Unrecognised => $ending,
+    );
+
+    expect($handed)->toEqual(new Unrecognised($why))
+        ->and(wordFor(JobStanding::of(A_NAME, 200, endedWork($why))))->toBe('ended: a word it has none for, ' . $why);
+})->with(['stopped', 'Released', ' released', 'let go', '', 'ausgelaufen ✓']);
+
+it('hands the ended arm a listed reason as the listed word itself', function (string $why): void {
+    $handed = JobStanding::of(A_NAME, 200, endedWork($why))->answering(
+        static fn(): null => null,
+        static fn(): null => null,
+        static fn(string|Unrecognised $ending): string|Unrecognised => $ending,
+    );
+
+    expect($handed)->toBe($why);
+})->with(['released', 'let-go', 'quiet']);
+
+it('refuses work that ended and does not say why in a word', function (mixed $data): void {
     expect(static fn(): JobStanding => JobStanding::of(A_NAME, 200, new Envelope(Api::VERSION, 'ended', $data)))
         ->toThrow(UnreadableResponse::class, 'ended and not why');
 })->with([
     'no reason' => [['job' => A_NAME, 'action' => 'repair']],
-    'a reason it does not know' => [['job' => A_NAME, 'action' => 'repair', 'ended' => 'stopped']],
     'a reason that is not a word' => [['job' => A_NAME, 'action' => 'repair', 'ended' => 1]],
+    'a reason that is null' => [['job' => A_NAME, 'action' => 'repair', 'ended' => null]],
     'no payload' => ['ended'],
 ]);
 
@@ -82,7 +104,7 @@ it('hands the finished arm what the work came to', function (): void {
     $came = JobStanding::of(A_NAME, 200, whatItCameTo())->answering(
         static fn(): Envelope => whatItCameTo(),
         static fn(Envelope $outcome): Envelope => $outcome,
-        static fn(string $why): Envelope => endedWork($why),
+        static fn(): Envelope => endedWork('released'),
     );
 
     expect($came->kind)->toBe('repair')

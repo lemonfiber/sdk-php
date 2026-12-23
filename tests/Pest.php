@@ -10,6 +10,7 @@ use Lemonfiber\Sdk\Http\RunToken;
 use Lemonfiber\Sdk\Tests\Support\GeneratedRefusals;
 use Lemonfiber\Sdk\Time\Duration;
 use Lemonfiber\Sdk\Time\SystemClock;
+use Lemonfiber\Sdk\Unrecognised;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Repositories\Body\JsonBodyRepository;
@@ -129,4 +130,16 @@ function theBodySent(MockClient $mock): array
 function anEnvelopeOf(string $kind): MockResponse
 {
     return MockResponse::make(['api_version' => 1, 'kind' => $kind, 'data' => []]);
+}
+
+/**
+ * A reason work ended as a test shows it: the listed word, or the word it has none for.
+ */
+function reasonShown(string|Unrecognised $why): string
+{
+    if ($why instanceof Unrecognised) {
+        return 'a word it has none for, ' . $why->word;
+    }
+
+    return $why;
 }

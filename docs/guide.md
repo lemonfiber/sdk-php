@@ -228,17 +228,27 @@ a name another credential started is:
 
 ```php
 use Lemonfiber\Sdk\Envelope\Envelope;
+use Lemonfiber\Sdk\Unrecognised;
 
 $client->whatBecameOf($job)->answering(
     stillRunning: fn() => 'ask again in a moment',
     finished: fn(Envelope $outcome) => $outcome,
-    ended: fn(string $why) => "it stopped before it got there: {$why}",
+    ended: fn(string|Unrecognised $why) => match ($why) {
+        'released' => 'its name was released',
+        'let-go' => 'nobody asked about it for a while',
+        'quiet' => 'the services stopped saying anything',
+        default => "it stopped for a reason this app has no word for: {$why->word}",
+    },
 );
 ```
 
 Pass the three arms by name. The ended arm is given why the work ended:
 `released` (its name was let go of), `let-go` (nothing asked about it for a whole
-lease) or `quiet` (the services it followed stopped saying anything). A job name only lives as long as the lemonfiber run that made
+lease) or `quiet` (the services it followed stopped saying anything). A stack
+newer than this client may give a reason it has no word for; that reason arrives
+as an `Unrecognised`, whose `word` is the reason exactly as it came, so type the
+arm `string|Unrecognised` and give it a default. An `Unrecognised` is never equal
+to a listed word, `==` included. A job name only lives as long as the lemonfiber run that made
 it; asking about one that run never made raises `NoSuchJob`. A job that stopped
 on a problem raises `RequestFailed` with lemonfiber's own sentence.
 
@@ -539,6 +549,12 @@ one kind carries is an alias on that kind's envelope class; one several kinds ca
 is an alias on `Generated\Shapes`. Code reading a payload imports the alias it
 needs with `@phpstan-import-type`. A reference inside a cycle of definitions is
 `mixed`, since an alias may not be defined through itself.
+
+A shape that is one of a list of words, a closed set, is also listed at run time
+in `Generated\ClosedWords::LISTED`, under the same name as its alias. Hand a word
+an answer carries to `Unrecognised::among(ClosedWords::LISTED['<Alias>'], $word)`
+and it comes back as the listed word, or as an `Unrecognised` holding it where
+this client was generated without it.
 
 Generation refuses a contract whose `api_version` this package does not speak, a
 `$ref` that resolves to no definition the contract carries, a definition named
