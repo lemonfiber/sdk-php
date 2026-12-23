@@ -1,7 +1,7 @@
 {
     "format": 1,
-    "commit": "820562b8269d9937a0eedabec52a110fb922fa1a",
-    "time": "2026-12-23T17:11:51Z",
+    "commit": "59e082dbe839b189c56eaa067ec76fcf3410305d",
+    "time": "2026-12-23T17:57:48Z",
     "verdict": "passed",
     "score": 100.0,
     "trees": [
@@ -28,63 +28,63 @@
         {
             "runner": "pest",
             "mutator": "Pest\\Mutate\\Mutators\\Number\\DecrementInteger",
-            "seconds": 2428.917559959375,
+            "seconds": 2449.8332367595776,
             "survived": 0,
             "killRate": 100.0
         },
         {
             "runner": "pest",
             "mutator": "Pest\\Mutate\\Mutators\\Number\\IncrementInteger",
-            "seconds": 1739.2407332758592,
+            "seconds": 1749.0550545099313,
             "survived": 0,
             "killRate": 100.0
         },
         {
             "runner": "pest",
             "mutator": "Pest\\Mutate\\Mutators\\Arithmetic\\PlusToMinus",
-            "seconds": 698.6150799347191,
+            "seconds": 710.6644074500022,
             "survived": 0,
             "killRate": 100.0
         },
         {
             "runner": "pest",
             "mutator": "Pest\\Mutate\\Mutators\\ControlStructures\\IfNegated",
-            "seconds": 689.9654365669808,
+            "seconds": 695.6082073057657,
             "survived": 0,
             "killRate": 100.0
         },
         {
             "runner": "pest",
             "mutator": "Pest\\Mutate\\Mutators\\Equality\\IdenticalToNotIdentical",
-            "seconds": 551.2991629955989,
+            "seconds": 554.4830692403049,
             "survived": 0,
             "killRate": 100.0
         },
         {
             "runner": "pest",
             "mutator": "Pest\\Mutate\\Mutators\\Removal\\RemoveEarlyReturn",
-            "seconds": 517.8904083849098,
+            "seconds": 530.373729308652,
             "survived": 0,
             "killRate": 100.0
         },
         {
             "runner": "pest",
             "mutator": "Pest\\Mutate\\Mutators\\Logical\\BooleanAndToBooleanOr",
-            "seconds": 440.4929932025761,
+            "seconds": 440.9972107612506,
             "survived": 0,
             "killRate": 100.0
         },
         {
             "runner": "pest",
             "mutator": "Pest\\Mutate\\Mutators\\ControlStructures\\ForeachEmptyIterable",
-            "seconds": 415.83986032678234,
+            "seconds": 428.5044073240137,
             "survived": 0,
             "killRate": 100.0
         },
         {
             "runner": "pest",
             "mutator": "Pest\\Mutate\\Mutators\\Logical\\TrueToFalse",
-            "seconds": 401.2612742981886,
+            "seconds": 401.7857687416612,
             "survived": 0,
             "killRate": 100.0
         }
