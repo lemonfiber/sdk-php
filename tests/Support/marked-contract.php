@@ -71,8 +71,14 @@ foreach (['minted' => $key, 'plain' => $plain, 'concealed' => $concealed, 'liste
 echo json_encode([
     'admitted' => $admitted->token,
     'issued' => [$issued->code, $issued->waiting->reveal()],
-    'approved' => $approved instanceof CodeStillWaiting ? null : $approved->token,
-    'unapproved' => $unapproved instanceof CodeStillWaiting ? $unapproved->waiting->reveal() : null,
+    'approved' => match (true) {
+        $approved instanceof CodeStillWaiting => null,
+        default => $approved->token,
+    },
+    'unapproved' => match (true) {
+        $unapproved instanceof CodeStillWaiting => $unapproved->waiting->reveal(),
+        default => null,
+    },
     'minted' => Concealed::revealed($key->data['secret']),
     'sent' => [$plain->payload()['value'], $concealed->payload()['value'], $listed->payload()['inputs'], new ConfigSetAction()->payload()['value']],
     'printed' => $shown,

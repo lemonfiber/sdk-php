@@ -15,9 +15,12 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
 /**
  * The `capabilities` envelope, shaped as the contract describes it.
  *
- * @phpstan-type Capabilities array{capabilities: array<string, CapabilityState>, scope: CredentialScope, stack?: string|null}
+ * @phpstan-import-type MemberAct from Shapes
+ * @phpstan-import-type Obstacle from Shapes
+ * @phpstan-type Capabilities array{capabilities: array<string, CapabilityState>, scope: CredentialScope, stack?: string|null, stalled?: list<StalledAct>}
  * @phpstan-type CapabilityState 'available'|'unconfigured'|'unpermitted'
  * @phpstan-type CredentialScope 'operator'|'read'|'act'|'member'
+ * @phpstan-type StalledAct array{act: MemberAct, obstacle: Obstacle}
  * @phpstan-type Data Capabilities
  */
 final class CapabilitiesEnvelope

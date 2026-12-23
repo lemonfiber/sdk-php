@@ -71,8 +71,10 @@ final class PathSegment
      */
     private static function held(string $named, string $namedBy): string
     {
-        return in_array($named, self::NO_SEGMENT, true)
-            ? throw ConfigurationProblem::namesNoPathSegment($namedBy, $named)
-            : $named;
+        if (in_array($named, self::NO_SEGMENT, true)) {
+            throw ConfigurationProblem::namesNoPathSegment($namedBy, $named);
+        }
+
+        return $named;
     }
 }

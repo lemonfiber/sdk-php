@@ -95,7 +95,11 @@ final readonly class Tarball
 
             $path = $named ?? $entry['path'];
             $named = null;
-            $relative = in_array($entry['type'], self::REGULAR, true) ? $this->under($path, $directory) : null;
+            $relative = null;
+
+            if (in_array($entry['type'], self::REGULAR, true)) {
+                $relative = $this->under($path, $directory);
+            }
 
             if ($relative !== null) {
                 $files[$relative] = $entry['body'];
@@ -168,7 +172,11 @@ final readonly class Tarball
     private function under(string $path, string $directory): ?string
     {
         $slash = strpos($path, '/');
-        $inside = $slash === false ? '' : substr($path, $slash + 1);
+        if ($slash === false) {
+            return null;
+        }
+
+        $inside = substr($path, $slash + 1);
 
         if (! str_starts_with($inside, $directory . '/')) {
             return null;
@@ -204,7 +212,11 @@ final readonly class Tarball
         $name = rtrim(substr($header, 0, self::NAME_LENGTH), "\0");
         $prefix = rtrim(substr($header, self::PREFIX_AT, self::PREFIX_LENGTH), "\0");
 
-        return $prefix === '' ? $name : $prefix . '/' . $name;
+        if ($prefix === '') {
+            return $name;
+        }
+
+        return $prefix . '/' . $name;
     }
 
     /**

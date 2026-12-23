@@ -23,6 +23,10 @@ final readonly class SystemHostResolver implements HostResolver
     {
         $found = gethostbynamel($host);
 
-        return is_array($found) ? $found : [];
+        if (is_array($found)) {
+            return $found;
+        }
+
+        return [];
     }
 }

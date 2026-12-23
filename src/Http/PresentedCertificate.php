@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Lemonfiber\Sdk\Http;
 
-use function is_string;
+use function array_find;
 use function openssl_x509_fingerprint;
 
 use OpenSSLCertificate;
@@ -60,7 +60,7 @@ final readonly class PresentedCertificate
 
         $digest = openssl_x509_fingerprint($options['ssl']['peer_certificate'], self::DIGEST);
 
-        return is_string($digest) ? $digest : null;
+        return array_find([$digest], static fn(string|false $read): bool => $read !== false);
     }
 
     /**

@@ -57,7 +57,11 @@ function whatWasSentIn(MockClient $mock): mixed
 {
     $body = $mock->getLastPendingRequest()?->body();
 
-    return $body instanceof BodyRepository ? $body->all() : null;
+    if ($body instanceof BodyRepository) {
+        return $body->all();
+    }
+
+    return null;
 }
 
 /** What asking for a code or finishing one was refused with, or nothing where nothing refused it. */
@@ -123,7 +127,10 @@ it('says a code the member has not approved yet still waits, and when it lapses'
     $waiting = $door->finishByCode(WaitingCode::of(A_HANDLE));
 
     expect($waiting)->toBeInstanceOf(CodeStillWaiting::class)
-        ->and($waiting instanceof CodeStillWaiting ? [$waiting->waiting->reveal(), $waiting->lapsesAtEpochSeconds] : null)->toBe([A_HANDLE, 1789380000]);
+        ->and(match (true) {
+            $waiting instanceof CodeStillWaiting => [$waiting->waiting->reveal(), $waiting->lapsesAtEpochSeconds],
+            default => null,
+        })->toBe([A_HANDLE, 1789380000]);
 });
 
 it('comes away with the member\'s session once the code was approved', function (): void {
@@ -146,9 +153,10 @@ it('reads a handle the door no longer waits on by its code, never as a wrong pas
 
     expect($met)->toBeInstanceOf(RequestFailed::class)
         ->and($met)->not->toBeInstanceOf(PasswordWasRefused::class)
-        ->and($met instanceof RequestFailed ? $met->code() : null)->toBe(RefusalCode::CodeNotWaiting)
-        ->and($met instanceof RequestFailed ? $met->status() : null)->toBe(401)
-        ->and($met instanceof RequestFailed ? $met->endpoint() : null)->toBe(Admission::CODE_ENDPOINT);
+        ->and(match (true) {
+            $met instanceof RequestFailed => [$met->code(), $met->status(), $met->endpoint()],
+            default => null,
+        })->toBe([RefusalCode::CodeNotWaiting, 401, Admission::CODE_ENDPOINT]);
 });
 
 it('reads a household that signs in with a password by its code', function (): void {
@@ -156,7 +164,10 @@ it('reads a household that signs in with a password by its code', function (): v
 
     $met = whatTheCodeMet(fn(): CodeIssued => $door->askForACode());
 
-    expect($met instanceof RequestFailed ? $met->code() : null)->toBe(RefusalCode::SignsInByPassword);
+    expect(match (true) {
+        $met instanceof RequestFailed => $met->code(),
+        default => null,
+    })->toBe(RefusalCode::SignsInByPassword);
 });
 
 it('tells too many codes asked for apart, with how long to wait', function (): void {
@@ -165,5 +176,8 @@ it('tells too many codes asked for apart, with how long to wait', function (): v
     $met = whatTheCodeMet(fn(): CodeIssued => $door->askForACode());
 
     expect($met)->toBeInstanceOf(TooManyAttempts::class)
-        ->and($met instanceof TooManyAttempts ? $met->seconds() : null)->toBe(45);
+        ->and(match (true) {
+            $met instanceof TooManyAttempts => $met->seconds(),
+            default => null,
+        })->toBe(45);
 });

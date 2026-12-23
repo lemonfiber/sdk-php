@@ -13,7 +13,6 @@ use function count;
 use function implode;
 use function in_array;
 use function is_array;
-use function is_bool;
 use function is_string;
 use function json_encode;
 use function rtrim;
@@ -46,6 +45,16 @@ final readonly class ActionSource
     public function written(string $class, array $action): string
     {
         $arguments = $this->ordered($action['arguments']);
+        $import = '';
+        $rehearsal = '';
+
+        if (array_any($arguments, static fn(array $argument): bool => $argument['secret'])) {
+            $import = "use Lemonfiber\\Sdk\\Concealed;\n";
+        }
+
+        if ($action['rehearsal']) {
+            $rehearsal = $this->rehearsal();
+        }
 
         return sprintf(
             <<<'PHP'
@@ -85,14 +94,14 @@ final readonly class ActionSource
                 }
 
                 PHP,
-            array_any($arguments, static fn(array $argument): bool => $argument['secret']) ? "use Lemonfiber\\Sdk\\Concealed;\n" : '',
+            $import,
             $action['action'],
             $this->consentNote($action['consent']),
             $class,
             $this->types->quoted($action['action']),
             $this->constructor($arguments, $action['consent']),
             $this->literal($action['consent']),
-            $action['rehearsal'] ? $this->rehearsal() : '',
+            $rehearsal,
             $this->body($action['arguments']),
         );
     }
@@ -123,7 +132,10 @@ final readonly class ActionSource
         return sprintf(
             "\n *\n * `%s` %s the operator's yes to what it would cost.",
             implode('`, `', $consent),
-            count($consent) === 1 ? 'carries' : 'carry',
+            match (count($consent)) {
+                1 => 'carries',
+                default => 'carry',
+            },
         );
     }
 
@@ -143,17 +155,32 @@ final readonly class ActionSource
         $kept = '';
 
         foreach ($arguments as $argument) {
-            $said = in_array($argument['wire'], $consent, true) ? trim("Carries the operator's yes. " . $argument['description']) : $argument['description'];
-            $concealed = $argument['secret'] ? new ConcealedArgument($argument) : null;
+            $said = $argument['description'];
+            $concealed = null;
+            $default = '';
+
+            if (in_array($argument['wire'], $consent, true)) {
+                $said = trim("Carries the operator's yes. " . $argument['description']);
+            }
+
+            if ($argument['secret']) {
+                $concealed = new ConcealedArgument($argument);
+            }
+
             $docs .= rtrim(sprintf('     * @param  %s  $%s  %s', $concealed?->documented() ?? $argument['doc'], $argument['param'], $said)) . "\n";
-            $parameters .= sprintf(
-                "        %s $%s%s,\n",
-                $concealed?->declared() ?? 'public readonly ' . $argument['native'],
-                $argument['param'],
-                $argument['optional'] ? ' = ' . $this->literal($argument['default']) : '',
-            );
+            $declared = $concealed?->declared() ?? 'public readonly ' . $argument['native'];
+
+            if ($argument['optional']) {
+                $default = ' = ' . $this->literal($argument['default']);
+            }
+
+            $parameters .= sprintf("        %s $%s%s,\n", $declared, $argument['param'], $default);
             $properties .= $concealed?->property() ?? '';
             $kept .= $concealed?->kept() ?? '';
+        }
+
+        if ($kept !== '') {
+            $kept = "\n" . $kept . '    ';
         }
 
         return sprintf(
@@ -161,7 +188,7 @@ final readonly class ActionSource
             $properties,
             $docs,
             $parameters,
-            $kept === '' ? '' : "\n" . $kept . '    ',
+            $kept,
         );
     }
 
@@ -205,7 +232,11 @@ final readonly class ActionSource
     private function sent(array $argument): string
     {
         $held = sprintf('$this->%s', $argument['param']);
-        $value = $argument['secret'] ? new ConcealedArgument($argument)->revealed() : $held;
+        $value = $held;
+
+        if ($argument['secret']) {
+            $value = new ConcealedArgument($argument)->revealed();
+        }
 
         return match (true) {
             ! $argument['map'] => $value,
@@ -220,7 +251,8 @@ final readonly class ActionSource
             is_array($value) && array_is_list($value) => '[' . implode(', ', array_map($this->literal(...), $value)) . ']',
             is_array($value) => '[' . implode(', ', array_map(fn(int|string $key): string => $this->literal($key) . ' => ' . $this->literal($value[$key]), array_keys($value))) . ']',
             $value === null => 'null',
-            is_bool($value) => $value ? 'true' : 'false',
+            $value === true => 'true',
+            $value === false => 'false',
             is_string($value) => $this->types->quoted($value),
             default => json_encode($value, JSON_THROW_ON_ERROR),
         };

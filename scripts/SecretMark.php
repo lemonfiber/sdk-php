@@ -102,7 +102,9 @@ final readonly class SecretMark
         $found = [];
 
         foreach ($kinds as $kind => $schema) {
-            $found = [...$found, ...(is_array($schema) ? $this->refusedInKind($schema, strval($kind)) : [])];
+            if (is_array($schema)) {
+                $found = [...$found, ...$this->refusedInKind($schema, strval($kind))];
+            }
         }
 
         return $found;
@@ -118,10 +120,13 @@ final readonly class SecretMark
     {
         $within = array_diff_key($argument, [self::KEYWORD => true]);
 
-        return [
-            ...$this->refusedAt($argument, $path, true),
-            ...(self::reaches($within, []) ? [sprintf('%s (inside an argument)', $path)] : $this->refusedUnder($within, $path, false)),
-        ];
+        $refused = $this->refusedAt($argument, $path, true);
+
+        if (self::reaches($within, [])) {
+            return [...$refused, sprintf('%s (inside an argument)', $path)];
+        }
+
+        return [...$refused, ...$this->refusedUnder($within, $path, false)];
     }
 
     /**
@@ -132,9 +137,16 @@ final readonly class SecretMark
      */
     public function without(array $schema): array
     {
+        if (is_bool($schema[self::KEYWORD] ?? null)) {
+            $schema = array_diff_key($schema, [self::KEYWORD => true]);
+        }
+
         return array_map(
-            fn(mixed $value): mixed => is_array($value) ? $this->without($value) : $value,
-            is_bool($schema[self::KEYWORD] ?? null) ? array_diff_key($schema, [self::KEYWORD => true]) : $schema,
+            fn(mixed $value): mixed => match (true) {
+                is_array($value) => $this->without($value),
+                default => $value,
+            },
+            $schema,
         );
     }
 
@@ -149,13 +161,27 @@ final readonly class SecretMark
      */
     private function refusedInKind(array $kind, string $path): array
     {
-        $defs = is_array($kind[self::DEFINITIONS] ?? null) ? $kind[self::DEFINITIONS] : [];
-        $properties = is_array($kind[self::PROPERTIES] ?? null) ? $kind[self::PROPERTIES] : [];
+        $defs = [];
+        $properties = [];
+
+        if (is_array($kind[self::DEFINITIONS] ?? null)) {
+            $defs = $kind[self::DEFINITIONS];
+        }
+
+        if (is_array($kind[self::PROPERTIES] ?? null)) {
+            $properties = $kind[self::PROPERTIES];
+        }
+
         $payload = array_intersect_key($properties, ['data' => true]);
         $beside = [...array_diff_key($kind, [self::DEFINITIONS => true]), self::PROPERTIES => array_diff_key($properties, $payload)];
+        $outside = [sprintf('%s (outside its payload)', $path)];
+
+        if (! self::reaches($beside, $defs)) {
+            $outside = $this->refusedUnder($beside, $path, false);
+        }
 
         return [
-            ...(self::reaches($beside, $defs) ? [sprintf('%s (outside its payload)', $path)] : $this->refusedUnder($beside, $path, false)),
+            ...$outside,
             ...$this->refusedUnder($payload, $path . '/' . self::PROPERTIES, false),
             ...$this->refusedUnder([self::DEFINITIONS => $defs], $path, false),
         ];
@@ -210,7 +236,11 @@ final readonly class SecretMark
      */
     private function refusedAt(array $schema, string $path, bool $here): array
     {
-        $mark = array_key_exists(self::KEYWORD, $schema) ? $schema[self::KEYWORD] : false;
+        $mark = false;
+
+        if (array_key_exists(self::KEYWORD, $schema)) {
+            $mark = $schema[self::KEYWORD];
+        }
 
         return match (true) {
             ! is_bool($mark) => [sprintf('%s (%s, neither true nor false)', $path, References::written($mark))],

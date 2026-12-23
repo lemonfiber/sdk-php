@@ -55,7 +55,15 @@ it('reads the default of each moved setting by what it is of, keeping the own de
         $said[$move['setting']] = match ($default['of']) {
             'core', 'declared' => $default['of'] . ': ' . $default['value'],
             'per-reader' => array_map(
-                static fn(array $reader): string => $reader['service'] . ' ' . ($reader['met'] ? 'met' : 'unmet') . ': ' . ($reader['default'] ?? 'declares none'),
+                static fn(array $reader): string => sprintf(
+                    '%s %s: %s',
+                    $reader['service'],
+                    match ($reader['met']) {
+                        true => 'met',
+                        false => 'unmet',
+                    },
+                    $reader['default'] ?? 'declares none',
+                ),
                 $default['readers'],
             ),
             'none' => 'none',

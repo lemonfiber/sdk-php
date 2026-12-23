@@ -101,13 +101,18 @@ final readonly class StackSender implements Sender
         }
 
         $streamed = $pendingRequest->config()->get(RequestOptions::STREAM) === true;
+        $timeout = RequestOptions::TIMEOUT;
+
+        if ($streamed) {
+            $timeout = RequestOptions::READ_TIMEOUT;
+        }
 
         try {
             $answer = $this->transport->getGuzzleClient()->send($request, [
                 RequestOptions::ALLOW_REDIRECTS => false,
                 RequestOptions::HTTP_ERRORS => false,
                 RequestOptions::STREAM => $streamed,
-                ...($streamed ? [RequestOptions::READ_TIMEOUT => $left] : [RequestOptions::TIMEOUT => $left]),
+                $timeout => $left,
                 ...$this->peerCheck,
             ]);
         } catch (TransferException $nothingAnswered) {

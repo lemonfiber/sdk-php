@@ -64,7 +64,10 @@ final class AdmissionRequest extends Request implements HasBody, ReadsItsAnswer
         return [
             'password' => Concealed::HIDDEN,
             'name' => $this->name,
-            'claim' => $this->claim === null ? null : Concealed::HIDDEN,
+            'claim' => match ($this->claim) {
+                null => null,
+                default => Concealed::HIDDEN,
+            },
         ];
     }
 

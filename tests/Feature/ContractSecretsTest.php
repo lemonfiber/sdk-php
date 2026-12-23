@@ -22,7 +22,13 @@ const A_MARKED_VALUE = 'a-value-the-contract-marks';
 function contractMarking(array $payload, array $defs = [], array $envelope = [], ?array $argument = null): string
 {
     $kind = [...['type' => 'object', 'properties' => ['kind' => ['type' => 'string'], 'data' => $payload], '$defs' => $defs], ...$envelope];
-    $action = ['action' => 'say', 'arguments' => $argument === null ? [] : [['name' => 'word', 'type' => $argument]], 'consent' => [], 'rehearsal' => false];
+    $arguments = [];
+
+    if ($argument !== null) {
+        $arguments = [['name' => 'word', 'type' => $argument]];
+    }
+
+    $action = ['action' => 'say', 'arguments' => $arguments, 'consent' => [], 'rehearsal' => false];
 
     return json_encode(['api_version' => 1, 'kinds' => ['word' => $kind], 'actions' => ['say' => $action]], JSON_THROW_ON_ERROR);
 }
@@ -38,12 +44,17 @@ function theVendoredContractWith(array $marks): string
     $files = [];
 
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS | FilesystemIterator::CURRENT_AS_PATHNAME)) as $file) {
-        $file = is_string($file) ? $file : '';
+        if (! is_string($file)) {
+            $file = '';
+        }
+
         $path = substr($file, strlen($root));
         $text = (string) file_get_contents($file);
-        $files[$path] = array_key_exists($path, $marks)
-            ? array_replace_recursive((array) json_decode($text, true, 512, JSON_THROW_ON_ERROR), $marks[$path])
-            : $text;
+        $files[$path] = $text;
+
+        if (array_key_exists($path, $marks)) {
+            $files[$path] = array_replace_recursive((array) json_decode($text, true, 512, JSON_THROW_ON_ERROR), $marks[$path]);
+        }
     }
 
     return ContractTree::withDirectory($files);
@@ -58,7 +69,11 @@ function generatedFrom(string $contract, string $file): array
 {
     $tree = ContractTree::withFile($contract);
     $result = ContractTree::generate($tree);
-    $written = is_file($tree . '/src/Generated/' . $file) ? (string) file_get_contents($tree . '/src/Generated/' . $file) : '';
+    $written = '';
+
+    if (is_file($tree . '/src/Generated/' . $file)) {
+        $written = (string) file_get_contents($tree . '/src/Generated/' . $file);
+    }
     ContractTree::remove($tree);
 
     return [...$result, 'written' => $written];

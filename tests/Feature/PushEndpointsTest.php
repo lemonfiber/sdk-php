@@ -95,8 +95,11 @@ it('raises each refusal of a registration as its family, by its code, and sends 
         $raised = $failed;
     }
 
-    expect($raised === null ? null : $raised::class)->toBe($family)
-        ->and($raised instanceof RequestFailed ? $raised->code() : null)->toBe($named);
+    expect(get_debug_type($raised))->toBe($family)
+        ->and(match (true) {
+            $raised instanceof RequestFailed => $raised->code(),
+            default => null,
+        })->toBe($named);
     $mock->assertSentCount(1);
 })->with([
     'a word that cannot name one' => ['PUSH-1', 400, Misasked::class, RefusalCode::NotAPushName],
@@ -116,7 +119,10 @@ it('raises the removal of a name no endpoint holds as missing, and sends it once
     }
 
     expect($raised)->toBeInstanceOf(Missing::class)
-        ->and($raised instanceof RequestFailed ? $raised->code() : null)->toBe(RefusalCode::PushNotRegistered);
+        ->and(match (true) {
+            $raised instanceof RequestFailed => $raised->code(),
+            default => null,
+        })->toBe(RefusalCode::PushNotRegistered);
     $mock->assertSentCount(1);
 });
 

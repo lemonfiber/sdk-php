@@ -87,7 +87,11 @@ it('generates from the vendored artefact, and from the revision it came from', f
     $artefact = new VendoredContract($root)->artefact();
     $kinds = $artefact['kinds'] ?? null;
 
-    $vendored = is_array($kinds) ? array_keys($kinds) : [];
+    $vendored = [];
+
+    if (is_array($kinds)) {
+        $vendored = array_keys($kinds);
+    }
     $generated = array_map(static fn(Kind $kind): string => $kind->value, Kind::cases());
     sort($vendored);
     sort($generated);

@@ -15,8 +15,9 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
 /**
  * The `standing` envelope, shaped as the contract describes it.
  *
+ * @phpstan-import-type MemberAct from Shapes
  * @phpstan-type PlayOrigin string
- * @phpstan-type StackStanding array{members_mint: bool, plays_from?: PlayOrigin|null, reaches: list<string>, stack?: string|null, switched_off: list<string>, told: bool, waiting: bool}
+ * @phpstan-type StackStanding array{members_mint: bool, plays_from?: PlayOrigin|null, reaches: list<string>, stack?: string|null, stalled: list<MemberAct>, switched_off: list<string>, told: bool, waiting: bool}
  * @phpstan-type Data StackStanding
  */
 final class StandingEnvelope

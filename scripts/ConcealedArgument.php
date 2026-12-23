@@ -68,7 +68,7 @@ final readonly class ConcealedArgument
             "\n    /** @var Concealed<%s>%s */\n    public readonly %sConcealed $%s;\n",
             $this->doc,
             $this->orNull(),
-            $this->nullable ? '?' : '',
+            $this->nullMark(),
             $this->param,
         );
     }
@@ -86,16 +86,36 @@ final readonly class ConcealedArgument
      */
     public function revealed(): string
     {
-        return sprintf('$this->%s%s->reveal()', $this->param, $this->nullable ? '?' : '');
+        return sprintf('$this->%s%s->reveal()', $this->param, $this->nullMark());
     }
 
     private function lessNull(string $type): string
     {
-        return str_ends_with($type, self::OR_NULL) ? substr($type, 0, -strlen(self::OR_NULL)) : $type;
+        if (! str_ends_with($type, self::OR_NULL)) {
+            return $type;
+        }
+
+        return substr($type, 0, -strlen(self::OR_NULL));
+    }
+
+    /**
+     * The `?` a nullable type is marked with, or nothing.
+     */
+    private function nullMark(): string
+    {
+        if (! $this->nullable) {
+            return '';
+        }
+
+        return '?';
     }
 
     private function orNull(): string
     {
-        return $this->nullable ? self::OR_NULL : '';
+        if (! $this->nullable) {
+            return '';
+        }
+
+        return self::OR_NULL;
     }
 }

@@ -155,9 +155,11 @@ abstract class RequestFailed extends RuntimeException implements Problem
     {
         $code = RefusalCode::of($refusal?->code());
 
-        return !$code instanceof RefusalCode || $code === RefusalCode::NotAdmitted || $said === null
-            ? new NotAdmitted($endpoint, $status, $said, $refusal, $message)
-            : new Declined($endpoint, $status, $said, $refusal, $message);
+        if (! $code instanceof RefusalCode || $code === RefusalCode::NotAdmitted || $said === null) {
+            return new NotAdmitted($endpoint, $status, $said, $refusal, $message);
+        }
+
+        return new Declined($endpoint, $status, $said, $refusal, $message);
     }
 
     /**
@@ -197,7 +199,11 @@ abstract class RequestFailed extends RuntimeException implements Problem
             return null;
         }
 
-        return $envelope->kind === Kind::Error->value ? $envelope->data : null;
+        if ($envelope->kind === Kind::Error->value) {
+            return $envelope->data;
+        }
+
+        return null;
     }
 
     /**
@@ -216,7 +222,11 @@ abstract class RequestFailed extends RuntimeException implements Problem
      */
     private static function sentenceIn(mixed $data): ?string
     {
-        $summary = is_array($data) ? ($data['summary'] ?? null) : null;
+        $summary = null;
+
+        if (is_array($data)) {
+            $summary = $data['summary'] ?? null;
+        }
 
         if (! is_string($summary)) {
             return null;
@@ -224,6 +234,10 @@ abstract class RequestFailed extends RuntimeException implements Problem
 
         $sentence = trim($summary);
 
-        return $sentence === '' ? null : $sentence;
+        if ($sentence === '') {
+            return null;
+        }
+
+        return $sentence;
     }
 }

@@ -60,7 +60,11 @@ final class ContractTree
                 mkdir(dirname($target), 0o755, true);
             }
 
-            file_put_contents($target, is_string($contents) ? $contents : json_encode($contents, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+            if (! is_string($contents)) {
+                $contents = json_encode($contents, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+            }
+
+            file_put_contents($target, $contents);
         }
 
         return $tree;
@@ -88,7 +92,11 @@ final class ContractTree
         fclose($pipes[1]);
         fclose($pipes[2]);
 
-        return ['status' => proc_close($process), 'stderr' => is_string($stderr) ? $stderr : ''];
+        if (! is_string($stderr)) {
+            $stderr = '';
+        }
+
+        return ['status' => proc_close($process), 'stderr' => $stderr];
     }
 
     public static function remove(string $tree): void
@@ -106,7 +114,11 @@ final class ContractTree
 
         $scripts = glob($root . '/scripts/*.php');
 
-        foreach ($scripts === false ? [] : $scripts as $script) {
+        if ($scripts === false) {
+            $scripts = [];
+        }
+
+        foreach ($scripts as $script) {
             copy($script, $tree . '/scripts/' . basename($script));
         }
 

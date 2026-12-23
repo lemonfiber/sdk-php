@@ -16,7 +16,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * The `plugin-recording` envelope, shaped as the contract describes it.
  *
  * @phpstan-import-type Violation from Shapes
- * @phpstan-type Failed array{log: list<string>, service: string, step: string, why: string}
+ * @phpstan-type Failed array{asked: list<string>, log: list<string>, service: string, step: string, why: string}
  * @phpstan-type Recorded array{failed: list<Failed>, holds: bool, id: string, recordings: list<RecordingTaken>, refusals: list<Violation>}
  * @phpstan-type RecordingTaken array{fixture?: string|null, named: string, took: Took}
  * @phpstan-type Took array{outcome: 'written'}|array{outcome: 'unnoted'}|array{outcome: 'reproduced'}|array{outcome: 'unreproduced', why: string}|array{outcome: 'overran', seconds: int}|array{outcome: 'unrecorded', why: string}|array{outcome: 'removed'}|array{outcome: 'unasked'}|array{host: string, outcome: 'left'}

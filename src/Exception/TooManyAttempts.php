@@ -39,13 +39,13 @@ final class TooManyAttempts extends RequestFailed
     {
         // A made-up wait is worse than none: a screen counting down from a guess
         // tells the operator to try at a moment the door is still shut.
-        parent::__construct(
-            $endpoint,
-            $status,
-            $said,
-            $refusal,
-            $seconds === null ? self::FOR_SOME_UNSAID_TIME : sprintf(self::FOR_THIS_LONG, $seconds),
-        );
+        $message = self::FOR_SOME_UNSAID_TIME;
+
+        if ($seconds !== null) {
+            $message = sprintf(self::FOR_THIS_LONG, $seconds);
+        }
+
+        parent::__construct($endpoint, $status, $said, $refusal, $message);
     }
 
     /**

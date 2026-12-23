@@ -121,7 +121,11 @@ final readonly class Client
      */
     public function act(ActionRequest $action, ?string $idempotencyKey = null): Envelope
     {
-        $attempt = $idempotencyKey === null ? null : IdempotencyKey::fromString($idempotencyKey);
+        $attempt = null;
+
+        if ($idempotencyKey !== null) {
+            $attempt = IdempotencyKey::fromString($idempotencyKey);
+        }
 
         return $this->connector->answer(new ActRequest($action, $attempt));
     }

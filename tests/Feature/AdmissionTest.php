@@ -123,7 +123,10 @@ it('sends the password in the body, to the one endpoint, and never in the addres
 
     expect($address)->toBe('http://127.0.0.1:9000' . Admission::ENDPOINT)
         ->and($address)->not->toContain(A_PASSWORD)
-        ->and($body instanceof BodyRepository ? $body->all() : [])
+        ->and(match (true) {
+            $body instanceof BodyRepository => $body->all(),
+            default => [],
+        })
         ->toBe(['password' => A_PASSWORD]);
 });
 
@@ -141,7 +144,10 @@ it('sends a member\'s name beside the password, in the body, to the one endpoint
     expect($admitted->member)->toBe('a7f3')
         ->and($address)->toBe('http://127.0.0.1:9000' . Admission::ENDPOINT)
         ->and($address)->not->toContain('ada')
-        ->and($body instanceof BodyRepository ? $body->all() : [])
+        ->and(match (true) {
+            $body instanceof BodyRepository => $body->all(),
+            default => [],
+        })
         ->toBe(['name' => 'ada', 'password' => A_PASSWORD]);
 });
 
@@ -314,7 +320,10 @@ it('claims an invitation with the name, the chosen password and the claim, in th
     expect($admitted->member)->toBe('a7f3')
         ->and($address)->toBe('http://127.0.0.1:9000' . Admission::ENDPOINT)
         ->and($address)->not->toContain('a-claim-token')
-        ->and($body instanceof BodyRepository ? $body->all() : [])
+        ->and(match (true) {
+            $body instanceof BodyRepository => $body->all(),
+            default => [],
+        })
         ->toBe(['name' => 'ada', 'password' => 'a-password-of-twelve', 'claim' => 'a-claim-token']);
 });
 

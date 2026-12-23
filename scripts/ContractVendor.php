@@ -81,7 +81,12 @@ final readonly class ContractVendor
 
         $described = $this->described($this->object($served, VendoredContract::FILE, $revision), VendoredContract::FILE, $revision);
         $this->remove($this->root . '/' . VendoredContract::DIRECTORY);
-        $this->write($this->root . '/' . VendoredContract::FILE, str_ends_with($served, "\n") ? $served : $served . "\n");
+
+        if (! str_ends_with($served, "\n")) {
+            $served .= "\n";
+        }
+
+        $this->write($this->root . '/' . VendoredContract::FILE, $served);
         $this->write($this->root . '/' . VendoredContract::STAMP, $revision . "\n");
 
         return ['layout' => VendoredContract::FILE] + $described;
@@ -120,8 +125,16 @@ final readonly class ContractVendor
 
         $index = $this->object($files[VendoredContract::INDEX], $named, $revision);
         $described = $this->described($index, $named, $revision);
-        $kinds = is_array($index['kinds'] ?? null) ? $index['kinds'] : [];
-        $actions = is_array($index[VendoredContract::ACTIONS] ?? null) ? $index[VendoredContract::ACTIONS] : [];
+        $kinds = [];
+        $actions = [];
+
+        if (is_array($index['kinds'] ?? null)) {
+            $kinds = $index['kinds'];
+        }
+
+        if (is_array($index[VendoredContract::ACTIONS] ?? null)) {
+            $actions = $index[VendoredContract::ACTIONS];
+        }
 
         foreach ([...$kinds, ...$actions, ...$this->lists($index)] as $path) {
             if (! is_string($path) || ! array_key_exists($path, $files)) {
@@ -169,7 +182,13 @@ final readonly class ContractVendor
 
         foreach (VendoredContract::LISTS as $list) {
             if (array_key_exists($list, $index)) {
-                $named = is_array($index[$list]) ? [...$named, ...array_values($index[$list])] : [...$named, $index[$list]];
+                $listed = [$index[$list]];
+
+                if (is_array($index[$list])) {
+                    $listed = array_values($index[$list]);
+                }
+
+                $named = [...$named, ...$listed];
             }
         }
 
@@ -275,7 +294,11 @@ final readonly class ContractVendor
 
         $entries = scandir($path);
 
-        foreach ($entries === false ? [] : $entries as $entry) {
+        if ($entries === false) {
+            $entries = [];
+        }
+
+        foreach ($entries as $entry) {
             if ($entry !== '.' && $entry !== '..') {
                 $this->remove($path . '/' . $entry);
             }

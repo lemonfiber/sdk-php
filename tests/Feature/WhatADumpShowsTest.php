@@ -65,9 +65,17 @@ function everyParameterCarryingASecret(): array
         }
 
         foreach (new ReflectionClass($class)->getMethods() as $method) {
-            foreach ($method->getFileName() === $file->getPathname() ? $method->getParameters() : [] as $parameter) {
+            if ($method->getFileName() !== $file->getPathname()) {
+                continue;
+            }
+
+            foreach ($method->getParameters() as $parameter) {
                 $type = $parameter->getType();
-                $typed = $type instanceof ReflectionNamedType ? $type->getName() : '';
+                $typed = '';
+
+                if ($type instanceof ReflectionNamedType) {
+                    $typed = $type->getName();
+                }
 
                 if (in_array($typed, WHAT_CARRIES_A_SECRET, true) || ($typed === 'string' && in_array($parameter->getName(), NAMES_A_SECRET_GOES_BY, true))) {
                     $found[$class . '::' . $method->getName() . '($' . $parameter->getName() . ')'] = $parameter->getAttributes(SensitiveParameter::class) !== [];
@@ -95,7 +103,10 @@ it('shows no secret where what holds it is dumped or lands in a trace', function
 it('shows no secret where a request is dumped once its body was made', function (Closure $made): void {
     $request = $made();
 
-    expect($request instanceof HasBody ? json_encode($request->body()->all()) : '')->toContain(WHAT_NO_DUMP_SHOWS)
+    expect(match (true) {
+        $request instanceof HasBody => json_encode($request->body()->all()),
+        default => '',
+    })->toContain(WHAT_NO_DUMP_SHOWS)
         ->and(Printing::revealing(WHAT_NO_DUMP_SHOWS, Printing::dumped($request)))->toBe([]);
 })->with([
     'a claim' => [static fn(): object => new AdmissionRequest(WHAT_NO_DUMP_SHOWS, 'ana', WHAT_NO_DUMP_SHOWS)],
