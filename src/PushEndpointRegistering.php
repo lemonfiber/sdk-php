@@ -14,6 +14,7 @@ final readonly class PushEndpointRegistering
 {
     private function __construct(
         public string $name,
+        #[SensitiveParameter]
         private string $endpoint,
         private string $p256dh,
         #[SensitiveParameter]
@@ -37,6 +38,7 @@ final readonly class PushEndpointRegistering
      */
     public static function of(
         string $name,
+        #[SensitiveParameter]
         string $endpoint,
         string $p256dh,
         #[SensitiveParameter]

@@ -15,6 +15,7 @@ use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\Generated\RefusalCode;
 use Lemonfiber\Sdk\JobStanding;
 use Saloon\Http\Response;
+use SensitiveParameter;
 
 use function str_contains;
 
@@ -39,7 +40,7 @@ final readonly class JobAnswer
     /**
      * Whether an answer is a refusal, which a name nobody minted is not.
      */
-    public static function refused(Response $response): bool
+    public static function refused(#[SensitiveParameter] Response $response): bool
     {
         return $response->status() >= self::REFUSED_FROM && ! self::noSuchName($response);
     }
@@ -51,7 +52,7 @@ final readonly class JobAnswer
      * @throws NoSuchJob
      * @throws UnreadableResponse
      */
-    public static function standing(string $job, Response $response): JobStanding
+    public static function standing(string $job, #[SensitiveParameter] Response $response): JobStanding
     {
         if (self::noSuchName($response)) {
             throw NoSuchJob::inThisRun($job);
@@ -63,7 +64,7 @@ final readonly class JobAnswer
     /**
      * Whether the answer is the surface saying that no work goes by the name.
      */
-    private static function noSuchName(Response $response): bool
+    private static function noSuchName(#[SensitiveParameter] Response $response): bool
     {
         if ($response->status() !== self::NO_SUCH_NAME) {
             return false;
@@ -75,7 +76,11 @@ final readonly class JobAnswer
         }
 
         $said = json_decode($response->body(), associative: true);
-        $data = is_array($said) ? ($said['data'] ?? null) : null;
+        $data = null;
+
+        if (is_array($said)) {
+            $data = $said['data'] ?? null;
+        }
 
         return is_array($data) && ($data['code'] ?? null) === RefusalCode::NoSuchJob->value;
     }

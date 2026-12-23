@@ -15,7 +15,7 @@ final readonly class MintProof
     /**
      * @param array<string, string> $fields
      */
-    private function __construct(private array $fields) {}
+    private function __construct(#[SensitiveParameter] private array $fields) {}
 
     /**
      * What is said of a proof: nothing it carries.

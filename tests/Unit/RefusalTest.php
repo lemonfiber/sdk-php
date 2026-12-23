@@ -50,7 +50,10 @@ it('reads every field of the problem document', function (): void {
         ->and($refusal?->detail())->toBe('services.txt line 3 — nothing was written')
         ->and($refusal?->cause())->toBeNull()
         ->and($refusal?->retryAfter())->toBe(30)
-        ->and($refusal instanceof Refusal ? whatARefusalSaysToDo($refusal) : [])->toBe([
+        ->and(match (true) {
+            $refusal instanceof Refusal => whatARefusalSaysToDo($refusal),
+            default => [],
+        })->toBe([
             ['Report which file this names', null],
             ['Send a diagnostic bundle', 'lemonfiber support'],
         ]);

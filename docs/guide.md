@@ -138,6 +138,29 @@ $status->data['active_forms'];   // list<string>
 `StatusEnvelope::in()` raises `UnexpectedKind` for an envelope of any other kind.
 `Generated\Kind` lists every kind.
 
+A value the contract marks secret, such as a key's or a session's token, arrives as
+a `Concealed`, in an envelope of any type and wherever its payload holds one. It
+prints as hidden in a dump, an export, JSON and a trace, and refuses to be
+serialised; `reveal()` hands it to the one place that uses it. A marked value that
+is null or absent stays so. An action's argument the contract marks is taken as
+itself or as a `Concealed`, and the action holds it concealed until it is sent.
+
+```php
+$secret->reveal();                // the value itself
+Concealed::revealed($value);      // the same, of a value that may or may not be concealed
+```
+
+A few classes of this package hold a secret as plain text: `Admitted` its token,
+`CodeIssued` its code, and what carries a password, a claim, a run token, a proof or
+a push endpoint to the stack. `var_dump()`, `print_r()` and an exception's trace show
+it as hidden or leave it out. `var_export()` still shows it in all of them,
+`serialize()` in all but `CodeIssued`, which refuses to be serialised, and
+`json_encode()` in `Admitted` and `CodeIssued`, so keep these objects out of a log, a
+cache and a session store.
+
+`Generated\Secrets` holds where each kind's payload holds one. It is empty where the
+vendored contract marks none.
+
 ## Acting
 
 Each action lemonfiber offers is a class of its own, generated from the
@@ -152,6 +175,9 @@ use Lemonfiber\Sdk\Generated\RestartAction;
 
 $client->act(new RestartAction(forms: ['tv'], services: ['sonarr']));
 ```
+
+An argument the contract gives several plain types, such as an id that is text or a
+whole number, takes any of them and is sent as the one it was given.
 
 An action that can be rehearsed has `rehearsed()`, which asks what it would do
 and does none of it:
@@ -517,4 +543,7 @@ needs with `@phpstan-import-type`. A reference inside a cycle of definitions is
 Generation refuses a contract whose `api_version` this package does not speak, a
 `$ref` that resolves to no definition the contract carries, a definition named
 like a generated class, and a definition two kinds carry as two different shapes.
+It refuses a list where a schema belongs, such as a property that is `[{...}]`.
+It refuses a secret mark that is no boolean, or that is anywhere but on a property
+of an object a payload holds or on an action's argument as a whole.
 It names what it refused, a `$ref` with the file it is in, and writes nothing.

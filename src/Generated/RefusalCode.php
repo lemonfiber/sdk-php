@@ -276,6 +276,7 @@ enum RefusalCode: string
     case ResetMoved = 'STACK-13';
     case ServiceUnfenced = 'STACK-15';
     case ServiceUnegressed = 'STACK-18';
+    case ServiceOwed = 'STACK-19';
     case RootRefused = 'STORAGE-9';
     case MovedForGood = 'UNDO-5';
     case UpdateMoved = 'UPDATE-5';

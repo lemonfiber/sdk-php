@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace Lemonfiber\Sdk\Generated;
 
+use Lemonfiber\Sdk\Concealed;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Envelope\Payload;
 use Lemonfiber\Sdk\Exception\UnexpectedKind;
@@ -16,7 +17,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * The `admission` envelope, shaped as the contract describes it.
  *
  * @phpstan-import-type Instant from Shapes
- * @phpstan-type Admitted array{member?: string|null, name?: string|null, token: string, until: Instant}
+ * @phpstan-type Admitted array{member?: string|null, name?: string|null, token: Concealed<string>, until: Instant}
  * @phpstan-type Data Admitted
  */
 final class AdmissionEnvelope

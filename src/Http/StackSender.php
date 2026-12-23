@@ -18,6 +18,7 @@ use Saloon\Exceptions\Request\FatalRequestException;
 use Saloon\Http\PendingRequest;
 use Saloon\Http\Response;
 use Saloon\Http\Senders\GuzzleSender;
+use SensitiveParameter;
 
 use function sprintf;
 
@@ -84,7 +85,7 @@ final readonly class StackSender implements Sender
      * @throws FatalRequestException
      * @throws LogicException where the request belongs to no call
      */
-    public function send(PendingRequest $pendingRequest): Response
+    public function send(#[SensitiveParameter] PendingRequest $pendingRequest): Response
     {
         $request = $pendingRequest->createPsrRequest();
         $uri = $request->getUri();
@@ -100,13 +101,18 @@ final readonly class StackSender implements Sender
         }
 
         $streamed = $pendingRequest->config()->get(RequestOptions::STREAM) === true;
+        $timeout = RequestOptions::TIMEOUT;
+
+        if ($streamed) {
+            $timeout = RequestOptions::READ_TIMEOUT;
+        }
 
         try {
             $answer = $this->transport->getGuzzleClient()->send($request, [
                 RequestOptions::ALLOW_REDIRECTS => false,
                 RequestOptions::HTTP_ERRORS => false,
                 RequestOptions::STREAM => $streamed,
-                ...($streamed ? [RequestOptions::READ_TIMEOUT => $left] : [RequestOptions::TIMEOUT => $left]),
+                $timeout => $left,
                 ...$this->peerCheck,
             ]);
         } catch (TransferException $nothingAnswered) {
@@ -125,7 +131,7 @@ final readonly class StackSender implements Sender
         return $response;
     }
 
-    public function sendAsync(PendingRequest $pendingRequest): PromiseInterface
+    public function sendAsync(#[SensitiveParameter] PendingRequest $pendingRequest): PromiseInterface
     {
         return Utils::task(fn(): Response => $this->send($pendingRequest));
     }

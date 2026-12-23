@@ -30,6 +30,7 @@ use Lemonfiber\Sdk\Http\StreamingEventSource;
 use Lemonfiber\Sdk\Time\Duration;
 use Lemonfiber\Sdk\Time\SystemClock;
 use Saloon\Http\Faking\MockClient;
+use SensitiveParameter;
 
 /**
  * The client: reads, actions and live updates against one running lemonfiber.
@@ -50,7 +51,7 @@ final readonly class Client
      *
      * @throws ConfigurationProblem
      */
-    public static function onPort(int $port, string $token, Duration $wait): self
+    public static function onPort(int $port, #[SensitiveParameter] string $token, Duration $wait): self
     {
         return new self(new LemonfiberConnector(BaseUrl::onPort($port), $wait, RunToken::fromString($token)));
     }
@@ -60,7 +61,7 @@ final readonly class Client
      *
      * @throws ConfigurationProblem
      */
-    public static function at(string $address, string $token, Duration $wait): self
+    public static function at(string $address, #[SensitiveParameter] string $token, Duration $wait): self
     {
         return new self(new LemonfiberConnector(BaseUrl::fromString($address), $wait, RunToken::fromString($token)));
     }
@@ -72,7 +73,7 @@ final readonly class Client
      *
      * @throws ConfigurationProblem
      */
-    public static function pinnedAt(string $address, string $token, string $certificateDigest, Duration $wait): self
+    public static function pinnedAt(string $address, #[SensitiveParameter] string $token, string $certificateDigest, Duration $wait): self
     {
         return new self(new LemonfiberConnector(
             BaseUrl::pinned($address, CertificatePin::fromSha256($certificateDigest)),
@@ -118,7 +119,11 @@ final readonly class Client
      */
     public function act(ActionRequest $action, ?string $idempotencyKey = null): Envelope
     {
-        $attempt = $idempotencyKey === null ? null : IdempotencyKey::fromString($idempotencyKey);
+        $attempt = null;
+
+        if ($idempotencyKey !== null) {
+            $attempt = IdempotencyKey::fromString($idempotencyKey);
+        }
 
         return $this->connector->answer(new ActRequest($action, $attempt));
     }

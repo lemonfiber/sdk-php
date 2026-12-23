@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace Lemonfiber\Sdk\Generated;
 
+use Lemonfiber\Sdk\Concealed;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Envelope\Payload;
 use Lemonfiber\Sdk\Exception\UnexpectedKind;
@@ -15,7 +16,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
 /**
  * The `grant` envelope, shaped as the contract describes it.
  *
- * @phpstan-type GrantReport array{granted: bool, lasts_until: string, member: string, rehearsed: bool, token?: string|null}
+ * @phpstan-type GrantReport array{granted: bool, lasts_until: string, member: string, rehearsed: bool, token?: Concealed<string>|null}
  * @phpstan-type Data GrantReport
  */
 final class GrantEnvelope

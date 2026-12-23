@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace Lemonfiber\Sdk\Generated;
 
+use Lemonfiber\Sdk\Concealed;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Envelope\Payload;
 use Lemonfiber\Sdk\Exception\UnexpectedKind;
@@ -16,7 +17,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * The `play` envelope, shaped as the contract describes it.
  *
  * @phpstan-import-type Obstacle from Shapes
- * @phpstan-type PlayReport array{id: string, lapses?: int|null, member: string, rehearsed: bool, stream_from?: string|null, unlocated?: Obstacle|null}
+ * @phpstan-type PlayReport array{id: string, lapses?: int|null, member: string, rehearsed: bool, stream_from?: Concealed<string>|null, unlocated?: Obstacle|null}
  * @phpstan-type Data PlayReport
  */
 final class PlayEnvelope

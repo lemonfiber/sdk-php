@@ -9,7 +9,9 @@ use function array_map;
 use function array_values;
 use function implode;
 use function is_array;
+use function json_encode;
 use function sprintf;
+use function str_contains;
 
 use UnexpectedValueException;
 
@@ -28,7 +30,7 @@ use UnexpectedValueException;
 final readonly class GeneratedSource
 {
     /** The classes every envelope class imports by their short names. */
-    public const array IMPORTED = ['Envelope', 'Payload', 'UnexpectedKind'];
+    public const array IMPORTED = ['Concealed', 'Envelope', 'Payload', 'UnexpectedKind'];
 
     private const string NAMESPACE = 'Lemonfiber\\Sdk\\Generated';
 
@@ -53,14 +55,25 @@ final readonly class GeneratedSource
     public function envelopeClass(string $kind, string $name, array $schema): string
     {
         $properties = $schema['properties'] ?? null;
-        $payload = is_array($properties) ? $properties['data'] ?? null : null;
-        $type = is_array($payload) ? $this->types->typeOf($payload) : SchemaTypes::UNKNOWN;
-        $aliases = $this->aliases($name . 'Envelope', is_array($payload) ? [$payload] : []);
+        $payload = null;
+        $type = SchemaTypes::UNKNOWN;
+        $also = [];
+
+        if (is_array($properties)) {
+            $payload = $properties['data'] ?? null;
+        }
+
+        if (is_array($payload)) {
+            $type = $this->types->typeOf($payload);
+            $also = [$payload];
+        }
+
+        $aliases = $this->aliases($name . 'Envelope', $also);
 
         return $this->header() . sprintf(
             <<<'PHP'
 
-                use Lemonfiber\Sdk\Envelope\Envelope;
+                %suse Lemonfiber\Sdk\Envelope\Envelope;
                 use Lemonfiber\Sdk\Envelope\Payload;
                 use Lemonfiber\Sdk\Exception\UnexpectedKind;
 
@@ -94,6 +107,7 @@ final readonly class GeneratedSource
                 }
 
                 PHP,
+            $this->concealing($type . $aliases),
             $kind,
             $aliases,
             $type,
@@ -109,17 +123,25 @@ final readonly class GeneratedSource
      */
     public function shapesClass(): string
     {
+        $aliases = $this->aliases(ShapePlan::SHARED, []);
+        $import = $this->concealing($aliases);
+
+        if ($import !== '') {
+            $import .= "\n";
+        }
+
         return $this->header() . sprintf(
             <<<'PHP'
 
-                /**
+                %s/**
                  * Every shape more than one kind carries, each named once and imported where it is used.
                  *
                 %s */
                 final class %s {}
 
                 PHP,
-            $this->aliases(ShapePlan::SHARED, []),
+            $import,
+            $aliases,
             ShapePlan::SHARED,
         );
     }
@@ -243,8 +265,8 @@ final readonly class GeneratedSource
 
         foreach ($actions as $name => $action) {
             $cases .= sprintf(self::CASE, $name, $this->types->quoted($action['action']));
-            $disturbs .= sprintf("            self::%s => %s,\n", $name, $action['disturbs'] ? 'true' : 'false');
-            $rehearsal .= sprintf("            self::%s => %s,\n", $name, $action['rehearsal'] ? 'true' : 'false');
+            $disturbs .= sprintf("            self::%s => %s,\n", $name, json_encode($action['disturbs'], JSON_THROW_ON_ERROR));
+            $rehearsal .= sprintf("            self::%s => %s,\n", $name, json_encode($action['rehearsal'], JSON_THROW_ON_ERROR));
         }
 
         return $this->header() . sprintf(
@@ -370,6 +392,14 @@ final readonly class GeneratedSource
         );
     }
 
+    /**
+     * @param  array<string, array<array-key, mixed>>  $held  kind to where its payload holds a value marked secret
+     */
+    public function secretsClass(array $held): string
+    {
+        return $this->header() . new SecretsSource($this->types)->written($held);
+    }
+
     public function contractClass(): string
     {
         return $this->header() . sprintf(
@@ -419,6 +449,18 @@ final readonly class GeneratedSource
         }
 
         return "[\n" . implode('', array_map(static fn(string $entry): string => '        ' . $entry . ",\n", $entries)) . '    ]';
+    }
+
+    /**
+     * The import a class needs where a type it names is concealed, or nothing where none is.
+     */
+    private function concealing(string $types): string
+    {
+        if (! str_contains($types, 'Concealed<')) {
+            return '';
+        }
+
+        return "use Lemonfiber\Sdk\Concealed;\n";
     }
 
     /**

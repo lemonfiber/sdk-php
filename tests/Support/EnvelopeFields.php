@@ -103,7 +103,11 @@ final class EnvelopeFields
     private static function decoded(string $path): array
     {
         $text = file_get_contents($path);
-        $decoded = is_string($text) ? json_decode($text, true) : null;
+        $decoded = null;
+
+        if (is_string($text)) {
+            $decoded = json_decode($text, true);
+        }
 
         if (! is_array($decoded)) {
             throw new LogicException($path . ' is not a JSON object');

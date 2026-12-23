@@ -10,6 +10,7 @@ use GuzzleHttp\Exception\ConnectTimeoutException;
 use GuzzleHttp\Exception\NetworkTimeoutException;
 use GuzzleHttp\Exception\ResponseTimeoutException;
 use Lemonfiber\Sdk\WhyNothingAnswered;
+use SensitiveParameter;
 
 use function str_contains;
 use function strtolower;
@@ -44,7 +45,7 @@ final readonly class WhatTheTransportReported
     ];
 
     /** Which way the request met nothing, from what was raised or what it was raised over. */
-    public static function in(Throwable $raised): WhyNothingAnswered
+    public static function in(#[SensitiveParameter] Throwable $raised): WhyNothingAnswered
     {
         $transferred = $raised->getPrevious() ?? $raised;
 

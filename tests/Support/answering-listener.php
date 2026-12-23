@@ -20,15 +20,27 @@ if (! is_array($given) || count($given) !== 7) {
     throw new RuntimeException('started without the six things it answers with');
 }
 
-[, $mode, $host, $heard, $status, $location, $body] = array_map(static fn(mixed $one): string => is_string($one) ? $one : '', $given);
+[, $mode, $host, $heard, $status, $location, $body] = array_map(
+    static fn(mixed $one): string => match (true) {
+        is_string($one) => $one,
+        default => '',
+    },
+    $given,
+);
 
 $context = [];
 $digest = '-';
 
 if ($mode === 'tls') {
     $key = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
-    $request = $key instanceof OpenSSLAsymmetricKey ? openssl_csr_new(['commonName' => '127.0.0.1'], $key) : false;
-    $certificate = $request instanceof OpenSSLCertificateSigningRequest ? openssl_csr_sign($request, null, $key, 1) : false;
+    $request = match (true) {
+        $key instanceof OpenSSLAsymmetricKey => openssl_csr_new(['commonName' => '127.0.0.1'], $key),
+        default => false,
+    };
+    $certificate = match (true) {
+        $request instanceof OpenSSLCertificateSigningRequest => openssl_csr_sign($request, null, $key, 1),
+        default => false,
+    };
 
     if (! $certificate instanceof OpenSSLCertificate) {
         throw new RuntimeException('no certificate could be signed');
@@ -68,8 +80,14 @@ fwrite(STDOUT, substr($name, (int) strrpos($name, ':') + 1) . ' ' . $digest . "\
 
 set_error_handler(static fn(): bool => true);
 
+$redirect = '';
+
+if ($location !== '-') {
+    $redirect = sprintf("Location: %s\r\n", $location);
+}
+
 $answer = sprintf("HTTP/1.1 %s Answered\r\n", $status)
-    . ($location === '-' ? '' : sprintf("Location: %s\r\n", $location))
+    . $redirect
     . "Content-Type: application/json\r\n"
     . sprintf("Content-Length: %d\r\n", strlen($body))
     . "Connection: close\r\n\r\n"
@@ -83,9 +101,15 @@ $held = [];
 // forever, so a client that waits on nothing fails its test rather than hanging it.
 $holdsFor = 3;
 
+$waitsFor = 60;
+
+if ($status === '0') {
+    $waitsFor = 1;
+}
+
 // Until the test that started it ends it.
 for (;;) {
-    $accepted = stream_socket_accept($listening, $status === '0' ? 1 : 60);
+    $accepted = stream_socket_accept($listening, $waitsFor);
 
     foreach ($held as $at => [$connection, $heardAt]) {
         if (microtime(true) - $heardAt >= $holdsFor) {

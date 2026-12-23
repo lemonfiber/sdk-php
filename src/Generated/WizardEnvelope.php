@@ -26,7 +26,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-type SetupHouse array{locale: Locale, zone: Zone}
  * @phpstan-type StorageFinding array{found: 'links', inferred_from?: string|null}|array{found: 'copy-only', limitation?: string|null}|array{found: 'untested', reason: string}
  * @phpstan-type WizardReport array{asks: bool, at: WizardStep, guard: list<GuardQuestion>, house: SetupHouse, offered: bool, phase: Phase, plan: list<SettingReport>, proof?: Validation|null, ready_for_review: bool, rehearsed: Ran, setup: SetUp, storage?: StorageFinding|null, unanswered: list<WizardStep>, written: list<string>}
- * @phpstan-type WizardStep 'welcome'|'preflight'|'prerequisites'|'protocols'|'vpn'|'data-location'|'credentials'|'provider'|'service-user'|'library'|'household'|'notifications'|'autostart'|'review'
+ * @phpstan-type WizardStep 'welcome'|'preflight'|'prerequisites'|'protocols'|'vpn'|'data-location'|'credentials'|'indexer-protocol'|'provider'|'service-user'|'library'|'household'|'notifications'|'autostart'|'review'
  * @phpstan-type Zone string
  * @phpstan-type Data WizardReport
  */

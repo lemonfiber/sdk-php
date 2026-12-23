@@ -22,11 +22,11 @@ final class SubtitlesFetchAction extends ActionRequest
 
     /**
      * @param  string|null  $mediaType  The media type a quality choice applies to, or the one item a subtitle fetch is for is filed as.
-     * @param  int|null  $itemId  The curator's own id for the one item a subtitle fetch is for, as the subtitles read lists each item missing a language, filed as the media type beside it; every item missing a wanted language where absent.
+     * @param  string|int|null  $itemId  The curator's own id for the one item a subtitle fetch is for, as the subtitles read lists each item missing a language, filed as the media type beside it; every item missing a wanted language where absent.
      */
     public function __construct(
         public readonly ?string $mediaType = null,
-        public readonly ?int $itemId = null,
+        public readonly string|int|null $itemId = null,
     ) {}
 
     public function action(): string

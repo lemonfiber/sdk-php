@@ -97,7 +97,7 @@ final class DeviceKeyRequest extends Request implements HasBody, ReadsItsAnswer
      * @return Envelope<mixed>
      */
     #[Override]
-    public function createDtoFromResponse(Response $response): Envelope
+    public function createDtoFromResponse(#[SensitiveParameter] Response $response): Envelope
     {
         return new EnvelopeReader()->read($response->body());
     }

@@ -110,7 +110,11 @@ final class ShapePlan
             return null;
         }
 
-        return count($users) === 1 ? $users[0] : self::SHARED;
+        if (count($users) === 1) {
+            return $users[0];
+        }
+
+        return self::SHARED;
     }
 
     /**
@@ -126,9 +130,11 @@ final class ShapePlan
      */
     public static function definitionIn(mixed $reference): ?string
     {
-        return is_string($reference) && str_starts_with($reference, self::DEFINITIONS)
-            ? substr($reference, strlen(self::DEFINITIONS))
-            : null;
+        if (! is_string($reference) || ! str_starts_with($reference, self::DEFINITIONS)) {
+            return null;
+        }
+
+        return substr($reference, strlen(self::DEFINITIONS));
     }
 
     /**
@@ -137,6 +143,16 @@ final class ShapePlan
     public function names(string $name): bool
     {
         return array_key_exists($name, $this->users);
+    }
+
+    /**
+     * The schema a definition is, empty where this plan names none by that name.
+     *
+     * @return array<mixed, mixed>
+     */
+    public function schemaOf(string $name): array
+    {
+        return $this->schemas[$name] ?? [];
     }
 
     /**
@@ -207,7 +223,10 @@ final class ShapePlan
     private function collect(string $kind, array $schema, array $held): void
     {
         $defs = $schema['$defs'] ?? [];
-        $defs = is_array($defs) ? $defs : [];
+
+        if (! is_array($defs)) {
+            $defs = [];
+        }
 
         foreach ($defs as $name => $definition) {
             if (is_string($name) && is_array($definition)) {
@@ -216,7 +235,11 @@ final class ShapePlan
         }
 
         $properties = $schema['properties'] ?? null;
-        $payload = is_array($properties) && is_array($properties['data'] ?? null) ? $properties['data'] : [];
+        $payload = [];
+
+        if (is_array($properties) && is_array($properties['data'] ?? null)) {
+            $payload = $properties['data'];
+        }
 
         foreach ($this->reached($payload, $defs) as $name) {
             $this->users[$name][] = $kind;
@@ -290,7 +313,11 @@ final class ShapePlan
     private function gathered(array $node): array
     {
         $name = self::definitionIn($node['$ref'] ?? null);
-        $found = $name === null ? [] : [$name];
+        $found = [];
+
+        if ($name !== null) {
+            $found = [$name];
+        }
 
         foreach ($node as $key => $child) {
             if ($key !== '$defs' && is_array($child)) {

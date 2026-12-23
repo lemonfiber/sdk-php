@@ -15,6 +15,7 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
+use SensitiveParameter;
 
 /**
  * Minting an integration key, as the request that asks for it, with the operator's proof.
@@ -36,6 +37,16 @@ final class MintKeyRequest extends Request implements HasBody, ReadsItsAnswer
         private readonly MintProof $proof,
     ) {}
 
+    /**
+     * What is said of the request: the key it mints and the proof, which hides itself, and not the body they are sent as.
+     *
+     * @return array{mint: KeyMint, proof: MintProof}
+     */
+    public function __debugInfo(): array
+    {
+        return ['mint' => $this->mint, 'proof' => $this->proof];
+    }
+
     public function resolveEndpoint(): string
     {
         return Api::KEYS_ENDPOINT;
@@ -45,7 +56,7 @@ final class MintKeyRequest extends Request implements HasBody, ReadsItsAnswer
      * @return Envelope<mixed>
      */
     #[Override]
-    public function createDtoFromResponse(Response $response): Envelope
+    public function createDtoFromResponse(#[SensitiveParameter] Response $response): Envelope
     {
         return new EnvelopeReader()->read($response->body());
     }

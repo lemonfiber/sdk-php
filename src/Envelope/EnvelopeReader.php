@@ -15,12 +15,17 @@ use JsonException;
 use Lemonfiber\Sdk\Contract\Api;
 use Lemonfiber\Sdk\Exception\ApiVersionMismatch;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
+use Lemonfiber\Sdk\Generated\Secrets;
+use SensitiveParameter;
 
 /**
  * Turns an answer's text into an envelope, refusing one this client cannot read.
  *
  * Reading yields `Envelope<mixed>`, since only the generated types know which
  * shape a given `kind` carries. A caller narrows it through those.
+ *
+ * Every value the contract marks secret leaves here {@see \Lemonfiber\Sdk\Concealed},
+ * so an envelope nobody has narrowed yet shows none of them either.
  *
  * Two shapes of body, one rule for a line of it. Nearly every answer is a
  * single envelope; the logs are a document a line, and each of those documents
@@ -34,7 +39,10 @@ final readonly class EnvelopeReader
 
     private const string LINE = "\n";
 
-    public function __construct(private int $spokenVersion = Api::VERSION) {}
+    /**
+     * @param array<string, array<string, mixed>> $secrets where each kind's payload holds a value marked secret, by kind
+     */
+    public function __construct(private int $spokenVersion = Api::VERSION, private array $secrets = Secrets::HELD) {}
 
     /**
      * @return Envelope<mixed>
@@ -42,7 +50,7 @@ final readonly class EnvelopeReader
      * @throws ApiVersionMismatch
      * @throws UnreadableResponse
      */
-    public function read(string $body): Envelope
+    public function read(#[SensitiveParameter] string $body): Envelope
     {
         $decoded = $this->decode($body);
 
@@ -82,7 +90,7 @@ final readonly class EnvelopeReader
             throw UnreadableResponse::jobUnreadable();
         }
 
-        return new Envelope($version, $kind, $decoded['data'], $host, $job);
+        return new Envelope($version, $kind, Concealment::of($decoded['data'], $this->secrets[$kind] ?? []), $host, $job);
     }
 
     /**
@@ -99,7 +107,7 @@ final readonly class EnvelopeReader
      * @throws ApiVersionMismatch
      * @throws UnreadableResponse
      */
-    public function readEach(string $body): array
+    public function readEach(#[SensitiveParameter] string $body): array
     {
         $envelopes = [];
 
@@ -115,7 +123,7 @@ final readonly class EnvelopeReader
     /**
      * @throws UnreadableResponse
      */
-    private function decode(string $body): mixed
+    private function decode(#[SensitiveParameter] string $body): mixed
     {
         try {
             return json_decode($body, true, self::MAX_DEPTH, JSON_THROW_ON_ERROR);

@@ -33,11 +33,25 @@ function theRoutesListed(): array
 {
     $contract = __DIR__ . '/../../contract/web-api/';
     $index = json_decode((string) file_get_contents($contract . 'index.json'), true, flags: JSON_THROW_ON_ERROR);
-    $files = is_array($index) && is_array($index['routes'] ?? null) ? $index['routes'] : [];
+    $files = [];
     $routes = [];
+
+    if (is_array($index) && is_array($index['routes'] ?? null)) {
+        $files = $index['routes'];
+    }
+
     foreach ($files as $file) {
-        $listed = is_string($file) ? json_decode((string) file_get_contents($contract . $file), true, flags: JSON_THROW_ON_ERROR) : [];
-        foreach (is_array($listed) ? $listed : [] as $route) {
+        if (! is_string($file)) {
+            continue;
+        }
+
+        $listed = json_decode((string) file_get_contents($contract . $file), true, flags: JSON_THROW_ON_ERROR);
+
+        if (! is_array($listed)) {
+            continue;
+        }
+
+        foreach ($listed as $route) {
             if (is_array($route) && is_string($route['method'] ?? null) && is_string($route['path'] ?? null)) {
                 $routes[] = ['method' => $route['method'], 'path' => $route['path']];
             }
@@ -107,7 +121,11 @@ function everyRequestBuilt(): array
 it('builds a request of every request class this client sends', function (): void {
     $classes = [];
     $files = glob(__DIR__ . '/../../src/Http/*Request.php');
-    foreach (is_array($files) ? $files : [] as $file) {
+    if (! is_array($files)) {
+        $files = [];
+    }
+
+    foreach ($files as $file) {
         $classes[] = 'Lemonfiber\\Sdk\\Http\\' . basename($file, '.php');
     }
     $sent = array_values(array_filter($classes, static fn(string $class): bool => is_subclass_of($class, Request::class)));

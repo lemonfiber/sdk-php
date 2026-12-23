@@ -57,9 +57,9 @@ it('gives nothing back when a wait ends empty-handed', function (): void {
 
 it('raises a read the connection broke under as the stream having been interrupted, and lets go of it', function (): void {
     AStreamThatBreaks::register();
-    $escaped = [];
-    set_error_handler(static function (int $level, string $said) use (&$escaped): bool {
-        $escaped[] = $said;
+    $escaped = new ArrayObject();
+    set_error_handler(static function (int $level, string $said) use ($escaped): bool {
+        $escaped->append($said);
 
         return true;
     });
@@ -78,7 +78,7 @@ it('raises a read the connection broke under as the stream having been interrupt
         expect(static fn(): mixed => $reader->current())
             ->toThrow(StreamInterrupted::class, 'Live updates were cut short.')
             ->and(is_resource($handle))->toBeFalse()
-            ->and($escaped)->toBe([])
+            ->and($escaped->getArrayCopy())->toBe([])
             ->and(error_get_last())->toBeNull();
     } finally {
         restore_error_handler();

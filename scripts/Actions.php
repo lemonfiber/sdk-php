@@ -146,7 +146,11 @@ final readonly class Actions
         $read = [];
 
         foreach ($listed as $argument) {
-            $name = is_array($argument) ? ($argument['name'] ?? null) : null;
+            $name = null;
+
+            if (is_array($argument)) {
+                $name = $argument['name'] ?? null;
+            }
 
             if (! is_string($name) || preg_match(self::ARGUMENT, $name) !== 1) {
                 throw new UnexpectedValueException(sprintf('The action `%s` lists an argument with no name an argument can have.', $action));

@@ -56,7 +56,11 @@ abstract class ActionRequest
      */
     final public function payload(): array
     {
-        return $this->rehearsal ? [...$this->arguments(), self::DRY_RUN => true] : $this->arguments();
+        if ($this->rehearsal) {
+            return [...$this->arguments(), self::DRY_RUN => true];
+        }
+
+        return $this->arguments();
     }
 
     /**

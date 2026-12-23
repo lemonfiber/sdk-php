@@ -8,13 +8,19 @@ require_once __DIR__ . '/ActionArgument.php';
 require_once __DIR__ . '/ActionRecord.php';
 require_once __DIR__ . '/Actions.php';
 require_once __DIR__ . '/ActionSource.php';
+require_once __DIR__ . '/ConcealedArgument.php';
 require_once __DIR__ . '/GeneratedSource.php';
 require_once __DIR__ . '/HouseholdWords.php';
 require_once __DIR__ . '/KeyCallable.php';
 require_once __DIR__ . '/LineCap.php';
+require_once __DIR__ . '/ListedSchemas.php';
+require_once __DIR__ . '/PlainUnion.php';
 require_once __DIR__ . '/References.php';
 require_once __DIR__ . '/Refusals.php';
 require_once __DIR__ . '/SchemaTypes.php';
+require_once __DIR__ . '/SecretMark.php';
+require_once __DIR__ . '/SecretsHeld.php';
+require_once __DIR__ . '/SecretsSource.php';
 require_once __DIR__ . '/ShapePlan.php';
 require_once __DIR__ . '/VendoredContract.php';
 
@@ -73,8 +79,11 @@ final readonly class ContractGenerator
 
     private const string OUTPUT = 'src/Generated';
 
+    /** How a refusal ends that names what the contract holds and cannot be generated from. */
+    private const string NOTHING_GENERATED = '. Nothing was generated.';
+
     /** The classes generated beside the envelopes, whose names no definition may take. */
-    private const array CLASSES = ['Kind', 'RefusalCode', 'RefusalStatus', 'RefusalDescription', 'KeyCallableAction', 'HouseholdWords', 'Contract'];
+    private const array CLASSES = ['Kind', 'RefusalCode', 'RefusalStatus', 'RefusalDescription', 'KeyCallableAction', 'HouseholdWords', 'Secrets', 'Contract'];
 
     private VendoredContract $vendored;
 
@@ -99,7 +108,10 @@ final readonly class ContractGenerator
 
         $kinds = $this->generable($artefact);
 
-        return $kinds === null ? 1 : $this->generate($artefact, $kinds, $version);
+        return match ($kinds) {
+            null => 1,
+            default => $this->generate($artefact, $kinds, $version),
+        };
     }
 
     /**
@@ -179,34 +191,17 @@ final readonly class ContractGenerator
     }
 
     /**
-     * The same kinds in generation order, or nothing when one puts a constraint beside a reference.
+     * The same kinds in generation order, or nothing when they hold something that cannot be generated from.
      *
      * @param  array<mixed, mixed>  $kinds
      * @return array<mixed, mixed>|null
      */
     private function ordered(array $kinds): ?array
     {
-        $references = new References();
-        $ambiguous = $references->besideAReference($kinds, '');
+        $unwritable = $this->unwritable($kinds);
 
-        if ($ambiguous !== []) {
-            $this->refuse(
-                'The vendored contract puts a constraint beside a reference, and generating would drop one of the two: '
-                . implode(', ', $ambiguous),
-            );
-
-            return null;
-        }
-
-        $dangling = $references->pointingAtNothing($kinds);
-
-        if ($dangling !== []) {
-            $this->refuse(sprintf(
-                'The vendored contract holds references that resolve to no definition it carries, and every one of them '
-                . 'would have been generated as mixed. In %s: %s. Nothing was generated.',
-                $this->vendored->source(),
-                implode(', ', $dangling),
-            ));
+        if ($unwritable !== null) {
+            $this->refuse($unwritable);
 
             return null;
         }
@@ -214,6 +209,48 @@ final readonly class ContractGenerator
         ksort($kinds);
 
         return $kinds;
+    }
+
+    /**
+     * What is wrong with the first thing the kinds hold that cannot be generated from, or nothing where all of it can.
+     *
+     * @param  array<mixed, mixed>  $kinds
+     */
+    private function unwritable(array $kinds): ?string
+    {
+        $references = new References();
+
+        return $this->naming(
+            'The vendored contract puts a constraint beside a reference, and generating would drop one of the two: ',
+            $references->besideAReference($kinds, ''),
+        ) ?? $this->naming(
+            'The vendored contract holds references that resolve to no definition it carries, and every one of them '
+            . sprintf('would have been generated as mixed. In %s: ', $this->vendored->source()),
+            $references->pointingAtNothing($kinds),
+            self::NOTHING_GENERATED,
+        ) ?? $this->naming(
+            'The vendored contract holds a list where a schema belongs: ',
+            new ListedSchemas()->inKinds($kinds),
+            self::NOTHING_GENERATED,
+        ) ?? $this->naming(
+            'The vendored contract marks a value secret where this generator conceals none: ',
+            new SecretMark()->refusedInKinds($kinds),
+            self::NOTHING_GENERATED,
+        );
+    }
+
+    /**
+     * A sentence naming everything found, or nothing where nothing was.
+     *
+     * @param  list<string>  $found
+     */
+    private function naming(string $before, array $found, string $after = ''): ?string
+    {
+        if ($found === []) {
+            return null;
+        }
+
+        return $before . implode(', ', $found) . $after;
     }
 
     /**
@@ -252,12 +289,15 @@ final readonly class ContractGenerator
 
         $over = LineCap::firstOver($planned['files']);
 
-        return $over === null ? $this->write($planned, $stamp) : $this->refuse(sprintf(
-            '%s would hold %d lines, over the %d a file may hold, so nothing was generated.',
-            $over,
-            LineCap::of($planned['files'][$over]),
-            LineCap::MAX_LINES,
-        ));
+        return match ($over) {
+            null => $this->write($planned, $stamp),
+            default => $this->refuse(sprintf(
+                '%s would hold %d lines, over the %d a file may hold, so nothing was generated.',
+                $over,
+                LineCap::of($planned['files'][$over]),
+                LineCap::MAX_LINES,
+            )),
+        };
     }
 
     /**
@@ -273,9 +313,14 @@ final readonly class ContractGenerator
     private function planned(array $kinds, array $listed, string $stamp, int $version): ?array
     {
         $found = $this->classesOf($kinds);
-        $plan = $found === null ? null : $this->planOf($found['classes'], array_keys($listed['actions']), $found['named']);
 
-        if ($found === null || ! $plan instanceof ShapePlan) {
+        if ($found === null) {
+            return null;
+        }
+
+        $plan = $this->planOf($found['classes'], array_keys($listed['actions']), $found['named']);
+
+        if (! $plan instanceof ShapePlan) {
             return null;
         }
 
@@ -298,6 +343,7 @@ final readonly class ContractGenerator
             $files[self::OUTPUT . '/' . $class . '.php'] = $source->actionClass($class, $action);
         }
 
+        $files[self::OUTPUT . '/Secrets.php'] = $source->secretsClass(SecretsHeld::inEach($kinds));
         $files[self::OUTPUT . '/Contract.php'] = $source->contractClass();
 
         return ['named' => $named, 'refusals' => count($listed['refusals']), 'actions' => count($listed['actions']), 'files' => $files];
@@ -430,7 +476,11 @@ final readonly class ContractGenerator
     {
         $text = file_get_contents($this->root . '/' . VendoredContract::STAMP);
 
-        return $text === false ? 'an unrecorded revision' : trim($text);
+        if ($text === false) {
+            return 'an unrecorded revision';
+        }
+
+        return trim($text);
     }
 
     /**
@@ -440,7 +490,11 @@ final readonly class ContractGenerator
     {
         $found = glob($this->root . '/' . self::OUTPUT . '/*.php');
 
-        foreach ($found === false ? [] : $found as $path) {
+        if ($found === false) {
+            return;
+        }
+
+        foreach ($found as $path) {
             unlink($path);
         }
     }
@@ -453,7 +507,11 @@ final readonly class ContractGenerator
         $parts = preg_split('/[^A-Za-z0-9]+/', $kind);
         $name = '';
 
-        foreach ($parts === false ? [] : $parts as $part) {
+        if ($parts === false) {
+            $parts = [];
+        }
+
+        foreach ($parts as $part) {
             $name .= ucfirst($part);
         }
 

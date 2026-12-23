@@ -223,7 +223,10 @@ it('reads too many attempts with the wait the answer named', function (): void {
     $waiting = RequestFailed::from('/api/session', 429, refusedWith(RefusalCode::TooManyAttempts->value), 45);
 
     expect($waiting)->toBeInstanceOf(TooManyAttempts::class)
-        ->and($waiting instanceof TooManyAttempts ? $waiting->seconds() : 0)->toBe(45)
+        ->and(match (true) {
+            $waiting instanceof TooManyAttempts => $waiting->seconds(),
+            default => 0,
+        })->toBe(45)
         ->and($waiting->getMessage())->toContain('45 more seconds')
         ->and($waiting->code())->toBe(RefusalCode::TooManyAttempts)
         ->and($waiting->endpoint())->toBe('/api/session');
@@ -241,7 +244,10 @@ it('reads the wait the problem named where no header named one, and the header\'
     ]);
     $waiting = RequestFailed::from('/api/session/code', 429, $body, $header);
 
-    expect($waiting instanceof TooManyAttempts ? $waiting->seconds() : 0)->toBe($waited);
+    expect(match (true) {
+        $waiting instanceof TooManyAttempts => $waiting->seconds(),
+        default => 0,
+    })->toBe($waited);
 })->with([
     'no header' => [null, 30],
     'a header' => [45, 45],
@@ -251,7 +257,10 @@ it('reads too many attempts with no wait as no wait, not as a guessed one', func
     $waiting = RequestFailed::from('/api/session', 429, '');
 
     expect($waiting)->toBeInstanceOf(TooManyAttempts::class)
-        ->and($waiting instanceof TooManyAttempts ? $waiting->seconds() : 0)->toBeNull()
+        ->and(match (true) {
+            $waiting instanceof TooManyAttempts => $waiting->seconds(),
+            default => 0,
+        })->toBeNull()
         ->and($waiting->getMessage())->toContain('did not say for how long');
 });
 

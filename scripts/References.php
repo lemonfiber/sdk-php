@@ -23,11 +23,11 @@ use function strval;
 final readonly class References
 {
     /**
-     * Keywords that describe a schema without constraining what it matches.
+     * Keywords that describe a schema without constraining what it matches, the secret mark among them.
      *
      * @var list<string>
      */
-    private const array ANNOTATIONS = ['description', 'title', 'default', 'examples'];
+    private const array ANNOTATIONS = ['description', 'title', 'default', 'examples', SecretMark::KEYWORD];
 
     /**
      * Every reference in a schema with a constraint sitting beside it.
@@ -47,9 +47,11 @@ final readonly class References
             static fn(string $key): bool => $key !== '$ref' && ! in_array($key, self::ANNOTATIONS, true),
         ));
 
-        $found = array_key_exists('$ref', $node) && $constraints !== []
-            ? [sprintf('%s (%s)', $path, implode(', ', $constraints))]
-            : [];
+        $found = [];
+
+        if (array_key_exists('$ref', $node) && $constraints !== []) {
+            $found = [sprintf('%s (%s)', $path, implode(', ', $constraints))];
+        }
 
         foreach ($node as $key => $value) {
             if (is_array($value)) {
@@ -96,7 +98,11 @@ final readonly class References
             }
 
             $defs = $schema['$defs'] ?? null;
-            $carried = is_array($defs) ? $defs : [];
+            $carried = [];
+
+            if (is_array($defs)) {
+                $carried = $defs;
+            }
 
             foreach ($this->referenced($schema) as $reference) {
                 $name = ShapePlan::definitionIn($reference);

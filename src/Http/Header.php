@@ -8,6 +8,7 @@ use function is_string;
 use function preg_match;
 
 use Saloon\Http\Response;
+use SensitiveParameter;
 
 /**
  * One header of an answer.
@@ -28,18 +29,26 @@ final readonly class Header
      */
     public static function wholeNumber(?string $written): ?int
     {
-        return $written !== null && preg_match(self::WHOLE_NUMBER, $written) === 1 ? (int) $written : null;
+        if ($written !== null && preg_match(self::WHOLE_NUMBER, $written) === 1) {
+            return (int) $written;
+        }
+
+        return null;
     }
 
     /**
      * The one value an answer gave a header, or none where it gave none or
      * gave several.
      */
-    public static function in(Response $response, string $name): ?string
+    public static function in(#[SensitiveParameter] Response $response, string $name): ?string
     {
         /** @var array<mixed>|string|null $value */
         $value = $response->header($name);
 
-        return is_string($value) ? $value : null;
+        if (is_string($value)) {
+            return $value;
+        }
+
+        return null;
     }
 }

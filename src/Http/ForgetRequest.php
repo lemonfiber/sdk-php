@@ -10,6 +10,7 @@ use Override;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
+use SensitiveParameter;
 
 /**
  * A request that lets go of a name and leaves the work it stands for running.
@@ -34,13 +35,13 @@ final class ForgetRequest extends Request implements ReadsItsAnswer
     }
 
     #[Override]
-    public function createDtoFromResponse(Response $response): JobStanding
+    public function createDtoFromResponse(#[SensitiveParameter] Response $response): JobStanding
     {
         return JobAnswer::standing($this->job, $response);
     }
 
     #[Override]
-    public function hasRequestFailed(Response $response): bool
+    public function hasRequestFailed(#[SensitiveParameter] Response $response): bool
     {
         return JobAnswer::refused($response);
     }

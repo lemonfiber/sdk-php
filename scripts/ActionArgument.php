@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lemonfiber\Sdk\Scripts;
 
 use function array_all;
+use function array_any;
 use function array_diff;
 use function array_filter;
 use function array_is_list;
@@ -33,12 +34,14 @@ use UnexpectedValueException;
  *
  * Read into what a PHP constructor parameter needs: the type PHP checks, the
  * type static analysis reads, and the default. An argument the
- * contract gives no default is a parameter a caller must pass. A schema this
+ * contract gives no default is a parameter a caller must pass. An argument of
+ * one of several plain types is a parameter of any of them. A schema this
  * cannot write as a parameter, or a default that is not of the argument's own
  * type, is refused naming the action and the argument, rather than written as
- * a parameter that accepts something else.
+ * a parameter that accepts something else. An argument marked secret is one the
+ * action holds concealed.
  *
- * @phpstan-type Argument array{wire: string, param: string, native: string, doc: string, optional: bool, default: mixed, description: string, map: bool}
+ * @phpstan-type Argument array{wire: string, param: string, native: string, doc: string, optional: bool, default: mixed, description: string, map: bool, secret: bool}
  */
 final readonly class ActionArgument
 {
@@ -70,6 +73,27 @@ final readonly class ActionArgument
      */
     public function read(array $schema): array
     {
+        $listed = new ListedSchemas()->under($schema, $this->wire);
+
+        if ($listed !== []) {
+            throw $this->refusal(sprintf('with a list where a schema belongs: %s', implode(', ', $listed)));
+        }
+
+        $mark = new SecretMark();
+        $unhonoured = $mark->refusedInArgument($schema, $this->wire);
+
+        if ($unhonoured !== []) {
+            throw $this->refusal(sprintf('with a value marked secret where this generator conceals none: %s', implode(', ', $unhonoured)));
+        }
+
+        $secret = SecretMark::marks($schema);
+        $schema = $mark->without($schema);
+        $union = new PlainUnion()->read($schema);
+
+        if ($union !== null) {
+            return $this->anyOf($union['branches'], $union['nullable'], $schema, $secret);
+        }
+
         $schema = $this->orNull($schema);
         $beyond = array_diff(array_keys($schema), self::UNDERSTOOD);
 
@@ -83,16 +107,79 @@ final readonly class ActionArgument
             throw $this->refusal('with `additionalProperties`, which only a map holds');
         }
         $doc = $this->docType($base, $schema);
+        $native = match ($base) {
+            self::ARRAY, self::OBJECT => 'array',
+            default => self::SCALARS[$base],
+        };
+        $default = null;
+
+        if ($nullable) {
+            $native = '?' . $native;
+            $doc .= '|null';
+        }
+
+        if (array_key_exists('default', $schema)) {
+            $default = $this->defaultOf($schema['default'], $base, $nullable, $schema);
+        }
 
         return [
             'wire' => $this->wire,
             'param' => $this->param,
-            'native' => ($nullable ? '?' : '') . (in_array($base, [self::ARRAY, self::OBJECT], true) ? 'array' : self::SCALARS[$base]),
-            'doc' => $nullable ? $doc . '|null' : $doc,
+            'native' => $native,
+            'doc' => $doc,
             'optional' => array_key_exists('default', $schema),
-            'default' => array_key_exists('default', $schema) ? $this->defaultOf($schema['default'], $base, $nullable, $schema) : null,
+            'default' => $default,
             'description' => $this->described($schema['description'] ?? null),
             'map' => $base === self::OBJECT,
+            'secret' => $secret,
+        ];
+    }
+
+    /**
+     * An argument of one of several plain types, sent as the one it was given.
+     *
+     * @param  non-empty-array<string, array<mixed, mixed>>  $branches  each type's own schema, by the type
+     * @param  array<mixed, mixed>  $schema
+     * @return Argument
+     *
+     * @throws UnexpectedValueException
+     */
+    private function anyOf(array $branches, bool $nullable, array $schema, bool $secret): array
+    {
+        $native = [];
+        $doc = [];
+
+        foreach ($branches as $type => $branch) {
+            $native[] = self::SCALARS[$type];
+            $doc[] = $this->scalarType($type, $branch);
+        }
+
+        $orNull = '';
+        $default = $schema['default'] ?? null;
+        $optional = array_key_exists('default', $schema);
+        $fits = match (true) {
+            $default === null => $nullable,
+            default => array_any(array_keys($branches), fn(string $type): bool => $this->isOf($default, $type)),
+        };
+
+        if ($nullable) {
+            $orNull = '|null';
+        }
+
+        if ($optional && ! $fits) {
+            throw $this->notOfItsType($default);
+        }
+
+        return [
+            'wire' => $this->wire,
+            'param' => $this->param,
+            'native' => implode('|', $native) . $orNull,
+            'doc' => implode('|', $doc) . $orNull,
+            'optional' => $optional,
+            'default' => $default,
+            'description' => $this->described($schema['description'] ?? null),
+            'map' => false,
+            'secret' => $secret,
         ];
     }
 
@@ -130,7 +217,11 @@ final readonly class ActionArgument
      */
     private function named(mixed $type): array
     {
-        $types = is_string($type) ? [$type] : $type;
+        $types = $type;
+
+        if (is_string($type)) {
+            $types = [$type];
+        }
 
         if (! is_array($types) || ! array_is_list($types)) {
             throw $this->refusal('with no type');
@@ -157,10 +248,20 @@ final readonly class ActionArgument
     {
         $items = $schema['items'] ?? null;
         $values = $schema['additionalProperties'] ?? null;
+        $itemSchema = [];
+        $valueSchema = [];
+
+        if (is_array($items)) {
+            $itemSchema = $items;
+        }
+
+        if (is_array($values)) {
+            $valueSchema = $values;
+        }
 
         return match ($base) {
-            self::ARRAY => sprintf('list<%s>', new ActionRecord()->shapeOf($items) ?? $this->docType($this->itemType($items), is_array($items) ? $items : [])),
-            self::OBJECT => sprintf('array<string, %s>', $this->docType($this->valueType($values), is_array($values) ? $values : [])),
+            self::ARRAY => sprintf('list<%s>', new ActionRecord()->shapeOf($items) ?? $this->docType($this->itemType($items), $itemSchema)),
+            self::OBJECT => sprintf('array<string, %s>', $this->docType($this->valueType($values), $valueSchema)),
             default => $this->scalarType($base, $schema),
         };
     }
@@ -203,9 +304,17 @@ final readonly class ActionArgument
      */
     private function plain(mixed $schema): ?string
     {
-        $type = is_array($schema) && array_diff(array_keys($schema), self::AN_ITEM_HOLDS) === [] ? ($schema['type'] ?? null) : null;
+        if (! is_array($schema) || array_diff(array_keys($schema), self::AN_ITEM_HOLDS) !== []) {
+            return null;
+        }
 
-        return is_string($type) && array_key_exists($type, self::SCALARS) ? $type : null;
+        $type = $schema['type'] ?? null;
+
+        if (! is_string($type) || ! array_key_exists($type, self::SCALARS)) {
+            return null;
+        }
+
+        return $type;
     }
 
     /**
@@ -225,7 +334,7 @@ final readonly class ActionArgument
         };
 
         if (! $fits) {
-            throw $this->refusal(sprintf('the default %s, which is not of its type', json_encode($default, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)));
+            throw $this->notOfItsType($default);
         }
 
         return $default;
@@ -267,6 +376,11 @@ final readonly class ActionArgument
         }
 
         return trim(str_replace(['*/', "\r\n", "\n", "\r"], ['* /', ' ', ' ', ' '], $description));
+    }
+
+    private function notOfItsType(mixed $default): UnexpectedValueException
+    {
+        return $this->refusal(sprintf('the default %s, which is not of its type', json_encode($default, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)));
     }
 
     private function refusal(string $what): UnexpectedValueException

@@ -11,6 +11,7 @@ use const JSON_THROW_ON_ERROR;
 use Lemonfiber\Sdk\Admission;
 use Lemonfiber\Sdk\Admitted;
 use Lemonfiber\Sdk\CodeStillWaiting;
+use Lemonfiber\Sdk\Concealed;
 use Lemonfiber\Sdk\Envelope\EnvelopeReader;
 use Lemonfiber\Sdk\Exception\ApiVersionMismatch;
 use Lemonfiber\Sdk\Exception\UnexpectedKind;
@@ -42,6 +43,16 @@ final class CodeFinishRequest extends Request implements HasBody, ReadsItsAnswer
     public function __construct(#[SensitiveParameter] private readonly WaitingCode $waiting) {}
 
     /**
+     * What is said of the request: the handle it holds, which hides itself, and not the body it is sent as.
+     *
+     * @return array{waiting: WaitingCode}
+     */
+    public function __debugInfo(): array
+    {
+        return ['waiting' => $this->waiting];
+    }
+
+    /**
      * The member's session once the code was approved, or that it still waits.
      *
      * @throws ApiVersionMismatch
@@ -56,12 +67,12 @@ final class CodeFinishRequest extends Request implements HasBody, ReadsItsAnswer
         if ($envelope->kind === Kind::Admission->value) {
             $data = AdmissionEnvelope::in($envelope)->data;
 
-            return Admitted::of($data['token'], $data['until'], $data['member'] ?? null);
+            return Admitted::of(Concealed::revealed($data['token']), $data['until'], $data['member'] ?? null);
         }
 
         $data = SignInCodeEnvelope::in($envelope)->data;
 
-        return new CodeStillWaiting(WaitingCode::of($data['waiting']), $data['lapses_at']);
+        return new CodeStillWaiting(WaitingCode::of(Concealed::revealed($data['waiting'])), $data['lapses_at']);
     }
 
     public function resolveEndpoint(): string

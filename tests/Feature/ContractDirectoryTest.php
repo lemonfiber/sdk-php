@@ -99,7 +99,11 @@ function generatedIn(string $tree): array
     $files = [];
     $found = glob($tree . '/src/Generated/*.php');
 
-    foreach ($found === false ? [] : $found as $path) {
+    if ($found === false) {
+        $found = [];
+    }
+
+    foreach ($found as $path) {
         $files[basename($path)] = (string) file_get_contents($path);
     }
 
@@ -216,9 +220,10 @@ it('refuses a list whose parts name one entry twice, or name a part it cannot re
 
 it('refuses a reference in the directory that resolves to no definition, names it and the file, and writes nothing', function (string $at, string $reference): void {
     $files = aDirectory();
-    $files[$at] = $at === 'kinds/word.json'
-        ? envelopeOf(['$ref' => $reference])
-        : ['$schema' => DIALECT, 'type' => 'object', 'properties' => ['code' => ['$ref' => $reference]]];
+    $files[$at] = match ($at) {
+        'kinds/word.json' => envelopeOf(['$ref' => $reference]),
+        default => ['$schema' => DIALECT, 'type' => 'object', 'properties' => ['code' => ['$ref' => $reference]]],
+    };
     $tree = ContractTree::withDirectory($files);
 
     $result = ContractTree::generate($tree);

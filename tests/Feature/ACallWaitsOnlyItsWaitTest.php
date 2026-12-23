@@ -117,9 +117,10 @@ function howManyReachedASilentPeer(AnsweringListener $peer): int
 it('gives up on a peer that never answers once the wait is over, however many attempts a read allows', function (bool $encrypted): void {
     $peer = AnsweringListener::silent($encrypted);
     $wait = Duration::ofMilliseconds(A_SHORT_WAIT_MS);
-    $client = $encrypted
-        ? Client::pinnedAt($peer->address(), 'a-run-token', $peer->digest, $wait)
-        : Client::at($peer->address(), 'a-run-token', $wait);
+    $client = match ($encrypted) {
+        true => Client::pinnedAt($peer->address(), 'a-run-token', $peer->digest, $wait),
+        false => Client::at($peer->address(), 'a-run-token', $wait),
+    };
 
     [$took, $raised] = timed(static fn(): mixed => $client->read('/api/status'));
 

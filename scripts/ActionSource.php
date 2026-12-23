@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lemonfiber\Sdk\Scripts;
 
+use function array_any;
 use function array_filter;
 use function array_is_list;
 use function array_keys;
@@ -12,7 +13,6 @@ use function count;
 use function implode;
 use function in_array;
 use function is_array;
-use function is_bool;
 use function is_string;
 use function json_encode;
 use function rtrim;
@@ -26,7 +26,8 @@ use function trim;
  * A class per action: a constructor taking each argument by name, with the
  * type and default the contract gives it and the arguments it gives no default
  * first; the arguments carrying the operator's yes named; and `rehearsed()`
- * only where the action takes `dry_run`.
+ * only where the action takes `dry_run`. An argument marked secret is taken as
+ * itself or already concealed, and held concealed.
  *
  * @phpstan-import-type Argument from ActionArgument
  * @phpstan-import-type Action from Actions
@@ -34,7 +35,7 @@ use function trim;
 final readonly class ActionSource
 {
     /** The class every action class imports by its short name. */
-    public const array IMPORTED = ['ActionRequest'];
+    public const array IMPORTED = ['ActionRequest', 'Concealed'];
 
     public function __construct(private SchemaTypes $types) {}
 
@@ -44,12 +45,22 @@ final readonly class ActionSource
     public function written(string $class, array $action): string
     {
         $arguments = $this->ordered($action['arguments']);
+        $import = '';
+        $rehearsal = '';
+
+        if (array_any($arguments, static fn(array $argument): bool => $argument['secret'])) {
+            $import = "use Lemonfiber\\Sdk\\Concealed;\n";
+        }
+
+        if ($action['rehearsal']) {
+            $rehearsal = $this->rehearsal();
+        }
 
         return sprintf(
             <<<'PHP'
 
                 use Lemonfiber\Sdk\ActionRequest;
-
+                %s
                 /**
                  * The `%s` action, as the contract lists it.%s
                  */
@@ -83,13 +94,14 @@ final readonly class ActionSource
                 }
 
                 PHP,
+            $import,
             $action['action'],
             $this->consentNote($action['consent']),
             $class,
             $this->types->quoted($action['action']),
             $this->constructor($arguments, $action['consent']),
             $this->literal($action['consent']),
-            $action['rehearsal'] ? $this->rehearsal() : '',
+            $rehearsal,
             $this->body($action['arguments']),
         );
     }
@@ -120,7 +132,10 @@ final readonly class ActionSource
         return sprintf(
             "\n *\n * `%s` %s the operator's yes to what it would cost.",
             implode('`, `', $consent),
-            count($consent) === 1 ? 'carries' : 'carry',
+            match (count($consent)) {
+                1 => 'carries',
+                default => 'carry',
+            },
         );
     }
 
@@ -136,19 +151,45 @@ final readonly class ActionSource
 
         $docs = '';
         $parameters = '';
+        $properties = '';
+        $kept = '';
 
         foreach ($arguments as $argument) {
-            $said = in_array($argument['wire'], $consent, true) ? trim("Carries the operator's yes. " . $argument['description']) : $argument['description'];
-            $docs .= rtrim(sprintf('     * @param  %s  $%s  %s', $argument['doc'], $argument['param'], $said)) . "\n";
-            $parameters .= sprintf(
-                "        public readonly %s $%s%s,\n",
-                $argument['native'],
-                $argument['param'],
-                $argument['optional'] ? ' = ' . $this->literal($argument['default']) : '',
-            );
+            $said = $argument['description'];
+            $concealed = null;
+            $default = '';
+
+            if (in_array($argument['wire'], $consent, true)) {
+                $said = trim("Carries the operator's yes. " . $argument['description']);
+            }
+
+            if ($argument['secret']) {
+                $concealed = new ConcealedArgument($argument);
+            }
+
+            $docs .= rtrim(sprintf('     * @param  %s  $%s  %s', $concealed?->documented() ?? $argument['doc'], $argument['param'], $said)) . "\n";
+            $declared = $concealed?->declared() ?? 'public readonly ' . $argument['native'];
+
+            if ($argument['optional']) {
+                $default = ' = ' . $this->literal($argument['default']);
+            }
+
+            $parameters .= sprintf("        %s $%s%s,\n", $declared, $argument['param'], $default);
+            $properties .= $concealed?->property() ?? '';
+            $kept .= $concealed?->kept() ?? '';
         }
 
-        return sprintf("\n    /**\n%s     */\n    public function __construct(\n%s    ) {}\n", $docs, $parameters);
+        if ($kept !== '') {
+            $kept = "\n" . $kept . '    ';
+        }
+
+        return sprintf(
+            "%s\n    /**\n%s     */\n    public function __construct(\n%s    ) {%s}\n",
+            $properties,
+            $docs,
+            $parameters,
+            $kept,
+        );
     }
 
     private function rehearsal(): string
@@ -190,11 +231,16 @@ final readonly class ActionSource
      */
     private function sent(array $argument): string
     {
-        $value = sprintf('$this->%s', $argument['param']);
+        $held = sprintf('$this->%s', $argument['param']);
+        $value = $held;
+
+        if ($argument['secret']) {
+            $value = new ConcealedArgument($argument)->revealed();
+        }
 
         return match (true) {
             ! $argument['map'] => $value,
-            str_starts_with($argument['native'], '?') => sprintf('%1$s === null ? null : (object) %1$s', $value),
+            str_starts_with($argument['native'], '?') => sprintf('%s === null ? null : (object) %s', $held, $value),
             default => sprintf('(object) %s', $value),
         };
     }
@@ -205,7 +251,8 @@ final readonly class ActionSource
             is_array($value) && array_is_list($value) => '[' . implode(', ', array_map($this->literal(...), $value)) . ']',
             is_array($value) => '[' . implode(', ', array_map(fn(int|string $key): string => $this->literal($key) . ' => ' . $this->literal($value[$key]), array_keys($value))) . ']',
             $value === null => 'null',
-            is_bool($value) => $value ? 'true' : 'false',
+            $value === true => 'true',
+            $value === false => 'false',
             is_string($value) => $this->types->quoted($value),
             default => json_encode($value, JSON_THROW_ON_ERROR),
         };

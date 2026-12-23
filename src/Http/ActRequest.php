@@ -13,6 +13,7 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Http\Response;
 use Saloon\Traits\Body\HasJsonBody;
+use SensitiveParameter;
 
 /**
  * An action, as the request that asks for it.
@@ -40,6 +41,16 @@ final class ActRequest extends Request implements HasBody, ReadsItsAnswer
         private readonly ?IdempotencyKey $attempt = null,
     ) {}
 
+    /**
+     * What is said of the request: the action and the attempt, and not the body they are sent as.
+     *
+     * @return array{action: ActionRequest, attempt: IdempotencyKey|null}
+     */
+    public function __debugInfo(): array
+    {
+        return ['action' => $this->action, 'attempt' => $this->attempt];
+    }
+
     public function resolveEndpoint(): string
     {
         return $this->action->endpoint();
@@ -49,7 +60,7 @@ final class ActRequest extends Request implements HasBody, ReadsItsAnswer
      * @return Envelope<mixed>
      */
     #[Override]
-    public function createDtoFromResponse(Response $response): Envelope
+    public function createDtoFromResponse(#[SensitiveParameter] Response $response): Envelope
     {
         return new EnvelopeReader()->read($response->body());
     }

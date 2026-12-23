@@ -84,9 +84,11 @@ final class AnsweringListener
      */
     public static function silent(bool $encrypted = false): self
     {
-        return $encrypted
-            ? self::start('tls', 'https', '127.0.0.1', 0, '-', '')
-            : self::start('tcp', 'http', '127.0.0.1', 0, '-', '');
+        if ($encrypted) {
+            return self::start('tls', 'https', '127.0.0.1', 0, '-', '');
+        }
+
+        return self::start('tcp', 'http', '127.0.0.1', 0, '-', '');
     }
 
     /**
@@ -120,7 +122,11 @@ final class AnsweringListener
     {
         $said = file_get_contents($this->heard);
 
-        return is_string($said) ? $said : '';
+        if (! is_string($said)) {
+            return '';
+        }
+
+        return $said;
     }
 
     private static function start(string $mode, string $scheme, string $host, int $status, string $location, string $body): self

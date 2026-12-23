@@ -31,6 +31,18 @@ function aPortNothingListensOn(): int
 }
 
 /**
+ * What a failure says: its message and, where nothing answered, the reason it gives.
+ */
+function everythingAFailureSays(Throwable $raised): string
+{
+    if ($raised instanceof Unreachable) {
+        return $raised->getMessage() . $raised->reason();
+    }
+
+    return $raised->getMessage();
+}
+
+/**
  * What one call raised, where nothing answered it.
  *
  * @param Closure(): mixed $ask
@@ -83,8 +95,8 @@ it('says nothing of the token or the password in what the connection reported', 
     $read = whatNothingAnsweringRaises(static fn(): mixed => aClientOnPort($port, 'a-run-token')->read('/api/status'));
     $door = whatNothingAnsweringRaises(static fn(): mixed => Admission::onPort($port, aWait())->open('a-password'));
 
-    expect($read->getMessage() . ($read instanceof Unreachable ? $read->reason() : ''))->not->toContain('a-run-token')
-        ->and($door->getMessage() . ($door instanceof Unreachable ? $door->reason() : ''))->not->toContain('a-password');
+    expect(everythingAFailureSays($read))->not->toContain('a-run-token')
+        ->and(everythingAFailureSays($door))->not->toContain('a-password');
 });
 
 it('says a connection was turned away where nothing listens, through either transport', function (Closure $ask): void {

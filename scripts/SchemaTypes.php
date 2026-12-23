@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Lemonfiber\Sdk\Scripts;
 
+use function array_any;
 use function array_diff;
+use function array_filter;
 use function array_key_exists;
 use function array_keys;
 use function array_map;
@@ -13,7 +15,6 @@ use function array_values;
 use function implode;
 use function in_array;
 use function is_array;
-use function is_bool;
 use function is_float;
 use function is_int;
 use function is_string;
@@ -31,7 +32,8 @@ use UnexpectedValueException;
  * array. An array shape is what says which keys that array holds and what each
  * one is, so a shape is what a schema becomes here. Anything the schema leaves
  * open becomes `mixed`. A reference to a definition the plan names is that
- * definition's alias, and a reference to anything else is refused.
+ * definition's alias, and a reference to anything else is refused. A property
+ * marked secret is that type inside `Concealed`, beside null where it may be null.
  */
 final readonly class SchemaTypes
 {
@@ -48,8 +50,13 @@ final readonly class SchemaTypes
         '$comment', '$defs', '$ref', '$schema', 'additionalProperties', 'anyOf', 'const', 'default', 'description',
         'enum', 'examples', 'exclusiveMaximum', 'exclusiveMinimum', 'format', 'items', 'maxItems', 'maxLength',
         'maximum', 'minItems', 'minLength', 'minimum', 'oneOf', 'pattern', 'prefixItems', 'properties', 'required',
-        'title', 'type', 'uniqueItems',
+        'title', 'type', 'uniqueItems', SecretMark::KEYWORD,
     ];
+
+    /** What a property marked secret arrives as, holding the type the schema gives it. */
+    private const string CONCEALED = 'Concealed<%s>';
+
+    private const string NULL = 'null';
 
     /**
      * @param  ShapePlan  $plan  where each definition the payloads reach is named
@@ -104,7 +111,11 @@ final readonly class SchemaTypes
     {
         $branches = $schema['oneOf'] ?? $schema['anyOf'] ?? null;
 
-        return is_array($branches) && $branches !== [] ? $branches : null;
+        if (! is_array($branches) || $branches === []) {
+            return null;
+        }
+
+        return $branches;
     }
 
     /**
@@ -127,7 +138,11 @@ final readonly class SchemaTypes
         $joined = [];
 
         foreach ($branches as $branch) {
-            $own = is_array($branch) && ! array_key_exists('$ref', $branch) ? ($branch['properties'] ?? []) : null;
+            $own = null;
+
+            if (is_array($branch) && ! array_key_exists('$ref', $branch)) {
+                $own = $branch['properties'] ?? [];
+            }
 
             if (! is_array($branch) || ! is_array($own)) {
                 throw new UnexpectedValueException(sprintf('A schema in %s holds fields beside a branch they cannot join.', $within ?? 'a payload'));
@@ -161,7 +176,13 @@ final readonly class SchemaTypes
             $types = [];
 
             foreach ($named as $one) {
-                $types[] = $this->typeOfNamed(is_string($one) ? $one : null, $schema, $within);
+                $given = null;
+
+                if (is_string($one)) {
+                    $given = $one;
+                }
+
+                $types[] = $this->typeOfNamed($given, $schema, $within);
             }
 
             return $this->union($types);
@@ -186,7 +207,11 @@ final readonly class SchemaTypes
             ));
         }
 
-        return $this->plan->closesACycle($within, $name) ? self::UNKNOWN : $name;
+        if ($this->plan->closesACycle($within, $name)) {
+            return self::UNKNOWN;
+        }
+
+        return $name;
     }
 
     /**
@@ -202,7 +227,11 @@ final readonly class SchemaTypes
 
         $items = $schema['items'] ?? null;
 
-        return 'list<' . (is_array($items) ? $this->typeOf($items, $within) : self::UNKNOWN) . '>';
+        if (! is_array($items)) {
+            return 'list<' . self::UNKNOWN . '>';
+        }
+
+        return 'list<' . $this->typeOf($items, $within) . '>';
     }
 
     /**
@@ -218,11 +247,11 @@ final readonly class SchemaTypes
 
         $additional = $schema['additionalProperties'] ?? null;
 
-        if (is_array($additional)) {
-            return 'array<string, ' . $this->typeOf($additional, $within) . '>';
-        }
-
-        return $additional === false ? 'array{}' : 'array<string, ' . self::UNKNOWN . '>';
+        return match (true) {
+            is_array($additional) => 'array<string, ' . $this->typeOf($additional, $within) . '>',
+            $additional === false => 'array{}',
+            default => 'array<string, ' . self::UNKNOWN . '>',
+        };
     }
 
     /**
@@ -238,13 +267,81 @@ final readonly class SchemaTypes
                 continue;
             }
 
-            $fields[] = $this->key($name)
-                . (in_array($name, $required, true) ? '' : '?')
-                . ': '
-                . (is_array($property) ? $this->typeOf($property, $within) : self::UNKNOWN);
+            $optional = '?';
+            $type = self::UNKNOWN;
+
+            if (in_array($name, $required, true)) {
+                $optional = '';
+            }
+
+            if (is_array($property)) {
+                $type = $this->typeOfProperty($property, $within);
+            }
+
+            $fields[] = $this->key($name) . $optional . ': ' . $type;
         }
 
-        return $fields === [] ? 'array{}' : 'array{' . implode(', ', $fields) . '}';
+        if ($fields === []) {
+            return 'array{}';
+        }
+
+        return 'array{' . implode(', ', $fields) . '}';
+    }
+
+    /**
+     * @param  array<mixed, mixed>  $property
+     */
+    private function typeOfProperty(array $property, ?string $within): string
+    {
+        if (! SecretMark::marks($property)) {
+            return $this->typeOf($property, $within);
+        }
+
+        $concealed = sprintf(self::CONCEALED, $this->typeOf($this->withoutNull($property), $within));
+
+        if (! $this->mayBeNull($property, $within)) {
+            return $concealed;
+        }
+
+        return $this->union([$concealed, self::NULL]);
+    }
+
+    /**
+     * Whether a value a schema describes may be null, as one it leaves open may.
+     *
+     * @param  array<mixed, mixed>  $schema
+     */
+    private function mayBeNull(array $schema, ?string $within): bool
+    {
+        $name = ShapePlan::definitionIn($schema['$ref'] ?? null);
+        $type = $schema['type'] ?? null;
+        $combined = $this->combined($schema);
+
+        return match (true) {
+            $name !== null => $this->plan->closesACycle($within, $name) || $this->mayBeNull($this->plan->schemaOf($name), $name),
+            array_key_exists('const', $schema) => $schema['const'] === null,
+            is_array($schema['enum'] ?? null) => in_array(null, $schema['enum'], true),
+            $combined !== null => array_any($combined, fn(mixed $branch): bool => ! is_array($branch) || $this->mayBeNull($branch, $within)),
+            is_array($type) => in_array(self::NULL, $type, true),
+            default => ! is_string($type) || $type === self::NULL,
+        };
+    }
+
+    /**
+     * A schema of one or more types or shapes with null taken from among them.
+     *
+     * @param  array<mixed, mixed>  $schema
+     * @return array<mixed, mixed>
+     */
+    private function withoutNull(array $schema): array
+    {
+        foreach (['type' => self::NULL, 'anyOf' => ['type' => self::NULL], 'oneOf' => ['type' => self::NULL]] as $keyword => $null) {
+            if (is_array($schema[$keyword] ?? null)) {
+                $schema[$keyword] = array_values(array_filter($schema[$keyword], static fn(mixed $one): bool => $one !== $null));
+            }
+        }
+
+        return $schema;
     }
 
     /**
@@ -256,7 +353,11 @@ final readonly class SchemaTypes
         $required = $schema['required'] ?? null;
         $names = [];
 
-        foreach (is_array($required) ? $required : [] as $name) {
+        if (! is_array($required)) {
+            return $names;
+        }
+
+        foreach ($required as $name) {
             if (is_string($name)) {
                 $names[] = $name;
             }
@@ -274,7 +375,13 @@ final readonly class SchemaTypes
         $types = [];
 
         foreach ($schemas as $schema) {
-            $types[] = is_array($schema) ? $this->typeOf($schema, $within) : self::UNKNOWN;
+            $type = self::UNKNOWN;
+
+            if (is_array($schema)) {
+                $type = $this->typeOf($schema, $within);
+            }
+
+            $types[] = $type;
         }
 
         return $types;
@@ -298,7 +405,8 @@ final readonly class SchemaTypes
     {
         return match (true) {
             is_string($value) => $this->quoted($value),
-            is_bool($value) => $value ? 'true' : 'false',
+            $value === true => 'true',
+            $value === false => 'false',
             is_int($value) => (string) $value,
             is_float($value) => 'float',
             $value === null => 'null',
@@ -308,6 +416,10 @@ final readonly class SchemaTypes
 
     private function key(string $name): string
     {
-        return preg_match('/^[A-Za-z_]\w*$/', $name) === 1 ? $name : $this->quoted($name);
+        if (preg_match('/^[A-Za-z_]\w*$/', $name) !== 1) {
+            return $this->quoted($name);
+        }
+
+        return $name;
     }
 }
