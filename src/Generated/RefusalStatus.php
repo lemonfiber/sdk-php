@@ -112,6 +112,7 @@ final class RefusalStatus
             RefusalCode::OfflineInstallUnheld => 409,
             RefusalCode::OfflineInstallUnread => 409,
             RefusalCode::PullThrottled => 503,
+            RefusalCode::MountUnowned => 409,
             RefusalCode::NoSuchDashboard => 404,
             RefusalCode::NoSuchRange => 400,
             RefusalCode::OfferMoved => 400,
