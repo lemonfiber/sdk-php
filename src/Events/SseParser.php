@@ -106,7 +106,11 @@ final class SseParser
 
         $value = substr($line, $colon + 1);
 
-        $this->field(substr($line, 0, $colon), str_starts_with($value, ' ') ? substr($value, 1) : $value);
+        if (str_starts_with($value, ' ')) {
+            $value = substr($value, 1);
+        }
+
+        $this->field(substr($line, 0, $colon), $value);
 
         return null;
     }
@@ -134,8 +138,12 @@ final class SseParser
             return null;
         }
 
+        if ($kind === '') {
+            $kind = self::DEFAULT_KIND;
+        }
+
         return new ServerEvent(
-            $kind === '' ? self::DEFAULT_KIND : $kind,
+            $kind,
             implode(self::LINE_FEED, $data),
             $this->lastEventId,
         );
