@@ -10,7 +10,6 @@ use function http_build_query;
 use function implode;
 use function in_array;
 use function is_array;
-use function is_bool;
 
 use Iterator;
 use Lemonfiber\Sdk\BundleFile;
@@ -215,7 +214,11 @@ final class ReadRequest extends Request implements ReadsItsAnswer
     #[Override]
     public function hasRequestFailed(#[SensitiveParameter] Response $response): ?bool
     {
-        return $this->refusedWhen instanceof Closure ? ($this->refusedWhen)($response) : null;
+        if ($this->refusedWhen instanceof Closure) {
+            return ($this->refusedWhen)($response);
+        }
+
+        return null;
     }
 
     public function resolveEndpoint(): string
@@ -231,10 +234,19 @@ final class ReadRequest extends Request implements ReadsItsAnswer
     public function handlePsrRequest(#[SensitiveParameter] RequestInterface $request, #[SensitiveParameter] PendingRequest $pendingRequest): RequestInterface
     {
         $own = (string) parse_url($this->endpoint, PHP_URL_QUERY);
-        $pairs = $own === '' ? [] : [$own];
+        $pairs = [];
+
+        if ($own !== '') {
+            $pairs[] = $own;
+        }
 
         foreach ($this->parameters as $key => $value) {
-            foreach (is_array($value) ? $value : [$value] as $one) {
+            $values = match (true) {
+                is_array($value) => $value,
+                default => [$value],
+            };
+
+            foreach ($values as $one) {
                 $pair = http_build_query([$key => $this->written($one)]);
                 if ($pair !== '') {
                     $pairs[] = $pair;
@@ -271,10 +283,10 @@ final class ReadRequest extends Request implements ReadsItsAnswer
      */
     private function written(mixed $value): int|float|string|null
     {
-        if (is_bool($value)) {
-            return $value ? 'true' : 'false';
-        }
-
-        return $value;
+        return match ($value) {
+            true => 'true',
+            false => 'false',
+            default => $value,
+        };
     }
 }

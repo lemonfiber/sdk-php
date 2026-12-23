@@ -6,8 +6,14 @@ declare(strict_types=1);
 // digest written on one line for the test that started this process.
 
 $key = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
-$request = $key instanceof OpenSSLAsymmetricKey ? openssl_csr_new(['commonName' => '127.0.0.1'], $key) : false;
-$certificate = $request instanceof OpenSSLCertificateSigningRequest ? openssl_csr_sign($request, null, $key, 1) : false;
+$request = match (true) {
+    $key instanceof OpenSSLAsymmetricKey => openssl_csr_new(['commonName' => '127.0.0.1'], $key),
+    default => false,
+};
+$certificate = match (true) {
+    $request instanceof OpenSSLCertificateSigningRequest => openssl_csr_sign($request, null, $key, 1),
+    default => false,
+};
 
 if (! $certificate instanceof OpenSSLCertificate) {
     throw new RuntimeException('no certificate could be signed');

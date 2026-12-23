@@ -35,7 +35,10 @@ final class Concealment
 
         if (is_array($fields)) {
             foreach (array_intersect_key($fields, $data) as $name => $inner) {
-                $data[$name] = is_array($inner) ? self::of($data[$name], $inner) : Concealed::hiding($data[$name]);
+                $data[$name] = match (true) {
+                    is_array($inner) => self::of($data[$name], $inner),
+                    default => Concealed::hiding($data[$name]),
+                };
             }
         }
 

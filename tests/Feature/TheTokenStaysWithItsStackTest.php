@@ -91,7 +91,10 @@ it('follows no answer that points away from the stack, and the token stays behin
     $raised = whatAskingRaised(static fn(): mixed => $client->read('/api/status'));
 
     expect($raised)->toBeInstanceOf(Unreachable::class)
-        ->and($raised instanceof Unreachable ? $raised->reason() : '')->toBe('The answer was a redirect (302), and a redirect is not followed.')
+        ->and(match (true) {
+            $raised instanceof Unreachable => $raised->reason(),
+            default => '',
+        })->toBe('The answer was a redirect (302), and a redirect is not followed.')
         ->and($stack->heard())->toContain(THE_TOKEN_AS_SENT)
         ->and($elsewhere->heard())->toBe('');
 })->with([
@@ -256,7 +259,10 @@ it('hands a refusal on as the stack answered it', function (): void {
     $raised = whatAskingRaised(static fn(): mixed => aClientOnPort($stack->port, THE_TOKEN)->read('/api/status'));
 
     expect($raised)->toBeInstanceOf(RequestFailed::class)
-        ->and($raised instanceof RequestFailed ? $raised->status() : null)->toBe(400);
+        ->and(match (true) {
+            $raised instanceof RequestFailed => $raised->status(),
+            default => null,
+        })->toBe(400);
 });
 
 it('streams an answer only where the request asked for it to be streamed', function (bool $streamed): void {
@@ -279,7 +285,11 @@ it('hands the transport to no caller', function (ReflectionClass $class): void {
 
     foreach ($class->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
         $returned = $method->getReturnType();
-        $named = $returned instanceof ReflectionNamedType ? $returned->getName() : '';
+        $named = '';
+
+        if ($returned instanceof ReflectionNamedType) {
+            $named = $returned->getName();
+        }
 
         if (is_a($named, Connector::class, true) || is_a($named, Sender::class, true)) {
             $handedOut[] = $method->getName();

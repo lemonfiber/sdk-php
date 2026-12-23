@@ -108,9 +108,19 @@ function aClientAnswering(string $request, MockResponse $answer): array
 function theBodySent(MockClient $mock): array
 {
     $body = $mock->getLastPendingRequest()?->body();
-    $sent = json_decode($body instanceof JsonBodyRepository ? (string) $body : '', true, flags: JSON_THROW_ON_ERROR);
+    $text = '';
 
-    return is_array($sent) ? $sent : [];
+    if ($body instanceof JsonBodyRepository) {
+        $text = (string) $body;
+    }
+
+    $sent = json_decode($text, true, flags: JSON_THROW_ON_ERROR);
+
+    if (! is_array($sent)) {
+        return [];
+    }
+
+    return $sent;
 }
 
 /**

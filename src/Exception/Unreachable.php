@@ -126,13 +126,16 @@ final class Unreachable extends RuntimeException implements Problem
 
         $port = parse_url($address, PHP_URL_PORT);
         $path = parse_url($address, PHP_URL_PATH);
+        $written = sprintf('%s://%s', $scheme, $host);
 
-        return sprintf(
-            '%s://%s%s%s',
-            $scheme,
-            $host,
-            is_int($port) ? sprintf(':%d', $port) : '',
-            is_string($path) ? $path : '',
-        );
+        if (is_int($port)) {
+            $written .= sprintf(':%d', $port);
+        }
+
+        if (is_string($path)) {
+            $written .= $path;
+        }
+
+        return $written;
     }
 }

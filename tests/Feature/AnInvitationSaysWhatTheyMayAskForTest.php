@@ -14,7 +14,7 @@ use Lemonfiber\Sdk\Tests\Support\VendoredDefinition;
  */
 function aRehearsedInvitation(?string $asking): array
 {
-    return [
+    $invitation = [
         'address' => 'https://192.168.1.42/join',
         'hours' => 48,
         'linked' => 'not-tried',
@@ -29,9 +29,14 @@ function aRehearsedInvitation(?string $asking): array
             'limit' => 'PG',
             'requesting' => 'made',
             'unrated' => 'held-back',
-            ...($asking === null ? [] : ['asking' => $asking]),
         ],
     ];
+
+    if ($asking !== null) {
+        $invitation['applied']['asking'] = $asking;
+    }
+
+    return $invitation;
 }
 
 it('types what an invitation holds their asking to as a policy of the household, and leaves it optional', function (): void {

@@ -141,7 +141,13 @@ it('reads a label in any case, and without its parameters', function (string $la
 ]);
 
 it('refuses an answer that is not a raster picture', function (?string $label): void {
-    [$client] = aClientShowing(A_PICTURE, $label === null ? [] : ['Content-Type' => $label]);
+    $headers = [];
+
+    if ($label !== null) {
+        $headers = ['Content-Type' => $label];
+    }
+
+    [$client] = aClientShowing(A_PICTURE, $headers);
 
     expect(fn(): Picture => $client->pictures()->poster('81'))->toThrow(UnreadableResponse::class);
 })->with([

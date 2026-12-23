@@ -184,7 +184,11 @@ final readonly class BaseUrl
     {
         $host = self::hostIn($parts);
         $port = $parts['port'] ?? null;
-        $authority = $port === null ? $host : $host . ':' . $port;
+        $authority = $host;
+
+        if ($port !== null) {
+            $authority .= ':' . $port;
+        }
 
         return self::schemeIn($parts) . '://' . $authority . rtrim($parts['path'] ?? '', '/');
     }
@@ -194,7 +198,11 @@ final readonly class BaseUrl
      */
     private static function authorityOf(array $parts): string
     {
-        $unsaid = self::schemeIn($parts) === self::ENCRYPTED_SCHEME ? self::ENCRYPTED_PORT : self::PLAIN_PORT;
+        $unsaid = self::PLAIN_PORT;
+
+        if (self::schemeIn($parts) === self::ENCRYPTED_SCHEME) {
+            $unsaid = self::ENCRYPTED_PORT;
+        }
 
         return self::hostIn($parts) . ':' . ($parts['port'] ?? $unsaid);
     }

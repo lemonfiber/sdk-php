@@ -52,7 +52,11 @@ final class GeneratedRefusals
         $root = dirname(__DIR__, 2);
         $artefact = new VendoredContract($root)->artefact();
         $vendored = $artefact['refusals'] ?? [];
-        $artefact['refusals'] = (is_array($vendored) ? $vendored : []) + [$code => $refusal];
+        if (! is_array($vendored)) {
+            $vendored = [];
+        }
+
+        $artefact['refusals'] = $vendored + [$code => $refusal];
 
         $source = new GeneratedSource('the vendored contract and one refusal more', Contract::API_VERSION, new ShapePlan([], []));
         $listed = new Refusals()->listed($artefact);

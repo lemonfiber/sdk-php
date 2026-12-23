@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Lemonfiber\Sdk;
 
 use function is_numeric;
-use function is_string;
 
 use Lemonfiber\Sdk\Exception\ApiVersionMismatch;
 use Lemonfiber\Sdk\Exception\ConfigurationProblem;
@@ -257,7 +256,7 @@ final readonly class Admission
             /** @var array<mixed>|string|null $said */
             $said = $response->header(self::RETRY_AFTER);
 
-            throw RequestFailed::from($endpoint, $response->status(), $response->body(), $this->waitOf(is_string($said) ? $said : null));
+            throw RequestFailed::from($endpoint, $response->status(), $response->body(), $this->waitOf($said));
         }
 
         return $response;
@@ -275,11 +274,17 @@ final readonly class Admission
      * is not a wait this can read either, and it takes the same road as an
      * absent one: {@see TooManyAttempts::seconds()} is null, which says the door
      * is shut and declines to guess for how long.
+     *
+     * @param  array<mixed>|string|null  $said
      */
-    private function waitOf(?string $said): ?int
+    private function waitOf(array|string|null $said): ?int
     {
-        // No null guard beside this: `is_numeric(null)` is already false, so
-        // one would be a branch that cannot be told from its absence.
-        return is_numeric($said) ? (int) $said : null;
+        // No guard beside this: `is_numeric()` is already false for null and for
+        // a list, so one would be a branch that cannot be told from its absence.
+        if (is_numeric($said)) {
+            return (int) $said;
+        }
+
+        return null;
     }
 }

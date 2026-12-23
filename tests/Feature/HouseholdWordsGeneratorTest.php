@@ -30,7 +30,11 @@ function contractWithWords(mixed $words = null): array
         ],
     ];
 
-    return $words === null ? $contract : $contract + ['household_words' => $words];
+    if ($words === null) {
+        return $contract;
+    }
+
+    return $contract + ['household_words' => $words];
 }
 
 /**

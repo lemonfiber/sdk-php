@@ -151,7 +151,10 @@ final readonly class Refusal
             self::text($data, 'meaning'),
             self::remediesIn($data),
             self::optionalText($data, 'detail'),
-            $cause === null ? null : self::read($cause),
+            match ($cause) {
+                null => null,
+                default => self::read($cause),
+            },
             self::optionalSeconds($data, 'retry_after'),
         );
     }

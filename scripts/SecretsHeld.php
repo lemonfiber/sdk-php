@@ -47,10 +47,13 @@ final readonly class SecretsHeld
         $trees = [];
 
         foreach ($kinds as $kind => $schema) {
-            $schema = is_array($schema) ? $schema : [];
-            $properties = is_array($schema['properties'] ?? null) ? $schema['properties'] : [];
-            $tree = new self((string) $kind, is_array($schema['$defs'] ?? null) ? $schema['$defs'] : [])
-                ->in(is_array($properties['data'] ?? null) ? $properties['data'] : []);
+            if (! is_array($schema)) {
+                $schema = [];
+            }
+
+            $properties = self::part($schema, 'properties');
+            $tree = new self((string) $kind, self::part($schema, '$defs'))
+                ->in(self::part($properties, 'data'));
 
             if ($tree !== []) {
                 $trees[(string) $kind] = $tree;
@@ -86,7 +89,7 @@ final readonly class SecretsHeld
     {
         $tree = $this->treeOfDefinition(ShapePlan::definitionIn($schema['$ref'] ?? null), $within);
 
-        foreach (is_array($schema['properties'] ?? null) ? $schema['properties'] : [] as $name => $property) {
+        foreach (self::part($schema, 'properties') as $name => $property) {
             if (is_array($property)) {
                 $tree = $this->merged($tree, [self::FIELDS => [$name => $this->treeOfProperty((string) $name, $property, $within)]]);
             }
@@ -133,7 +136,11 @@ final readonly class SecretsHeld
      */
     private function treeOfDefinition(?string $name, array $within): array
     {
-        $definition = $name === null ? null : ($this->defs[$name] ?? null);
+        $definition = null;
+
+        if ($name !== null) {
+            $definition = $this->defs[$name] ?? null;
+        }
 
         if ($name === null || ! is_array($definition)) {
             return [];
@@ -159,7 +166,13 @@ final readonly class SecretsHeld
     {
         $schemas = [];
 
-        foreach (is_array($held) && array_is_list($held) ? $held : [$held] as $schema) {
+        $listed = [$held];
+
+        if (is_array($held) && array_is_list($held)) {
+            $listed = $held;
+        }
+
+        foreach ($listed as $schema) {
             if (is_array($schema)) {
                 $schemas[] = $schema;
             }
@@ -179,19 +192,29 @@ final readonly class SecretsHeld
      */
     private function merged(array $one, array $other): array
     {
-        $fields = $this->part($one, self::FIELDS);
+        $fields = self::part($one, self::FIELDS);
 
-        foreach ($this->part($other, self::FIELDS) as $name => $field) {
-            $mine = array_key_exists($name, $fields) ? $fields[$name] : $field;
+        foreach (self::part($other, self::FIELDS) as $name => $field) {
+            $mine = $field;
+
+            if (array_key_exists($name, $fields)) {
+                $mine = $fields[$name];
+            }
 
             if (is_array($mine) !== is_array($field)) {
                 throw $this->refusal(sprintf('marks `%s` secret in one shape of a value and not in another', $name));
             }
 
-            $fields[$name] = is_array($mine) && is_array($field) ? $this->merged($mine, $field) : true;
+            if (! is_array($mine) || ! is_array($field)) {
+                $fields[$name] = true;
+
+                continue;
+            }
+
+            $fields[$name] = $this->merged($mine, $field);
         }
 
-        return [self::FIELDS => $fields, self::EACH => $this->mergedEach($this->part($one, self::EACH), $this->part($other, self::EACH))];
+        return [self::FIELDS => $fields, self::EACH => $this->mergedEach(self::part($one, self::EACH), self::part($other, self::EACH))];
     }
 
     /**
@@ -203,7 +226,11 @@ final readonly class SecretsHeld
      */
     private function mergedEach(array $one, array $other): array
     {
-        return $one === [] && $other === [] ? [] : $this->merged($one, $other);
+        if ($one === [] && $other === []) {
+            return [];
+        }
+
+        return $this->merged($one, $other);
     }
 
     /**
@@ -216,34 +243,55 @@ final readonly class SecretsHeld
      */
     private function pruned(array $tree): array
     {
-        $described = $this->part($tree, self::FIELDS);
+        $described = self::part($tree, self::FIELDS);
         $fields = [];
 
         foreach ($described as $name => $field) {
-            $kept = is_array($field) ? $this->pruned($field) : true;
+            $kept = true;
+
+            if (is_array($field)) {
+                $kept = $this->pruned($field);
+            }
 
             if ($kept !== []) {
                 $fields[$name] = $kept;
             }
         }
 
-        $each = $this->part($tree, self::EACH);
-        $each = $each === [] ? [] : $this->pruned($each);
+        $each = self::part($tree, self::EACH);
+
+        if ($each !== []) {
+            $each = $this->pruned($each);
+        }
 
         if ($described !== [] && $each !== []) {
             throw $this->refusal('marks a value secret among those it holds beside named fields');
         }
 
-        return [...($fields === [] ? [] : [self::FIELDS => $fields]), ...($each === [] ? [] : [self::EACH => $each])];
+        $pruned = [];
+
+        if ($fields !== []) {
+            $pruned[self::FIELDS] = $fields;
+        }
+
+        if ($each !== []) {
+            $pruned[self::EACH] = $each;
+        }
+
+        return $pruned;
     }
 
     /**
      * @param  array<array-key, mixed>  $tree
      * @return array<array-key, mixed>
      */
-    private function part(array $tree, string $part): array
+    private static function part(array $tree, string $part): array
     {
-        return is_array($tree[$part] ?? null) ? $tree[$part] : [];
+        if (! is_array($tree[$part] ?? null)) {
+            return [];
+        }
+
+        return $tree[$part];
     }
 
     private function refusal(string $what): UnexpectedValueException

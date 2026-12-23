@@ -107,14 +107,28 @@ final readonly class ActionArgument
             throw $this->refusal('with `additionalProperties`, which only a map holds');
         }
         $doc = $this->docType($base, $schema);
+        $native = match ($base) {
+            self::ARRAY, self::OBJECT => 'array',
+            default => self::SCALARS[$base],
+        };
+        $default = null;
+
+        if ($nullable) {
+            $native = '?' . $native;
+            $doc .= '|null';
+        }
+
+        if (array_key_exists('default', $schema)) {
+            $default = $this->defaultOf($schema['default'], $base, $nullable, $schema);
+        }
 
         return [
             'wire' => $this->wire,
             'param' => $this->param,
-            'native' => ($nullable ? '?' : '') . (in_array($base, [self::ARRAY, self::OBJECT], true) ? 'array' : self::SCALARS[$base]),
-            'doc' => $nullable ? $doc . '|null' : $doc,
+            'native' => $native,
+            'doc' => $doc,
             'optional' => array_key_exists('default', $schema),
-            'default' => array_key_exists('default', $schema) ? $this->defaultOf($schema['default'], $base, $nullable, $schema) : null,
+            'default' => $default,
             'description' => $this->described($schema['description'] ?? null),
             'map' => $base === self::OBJECT,
             'secret' => $secret,
@@ -140,11 +154,19 @@ final readonly class ActionArgument
             $doc[] = $this->scalarType($type, $branch);
         }
 
-        $orNull = $nullable ? '|null' : '';
+        $orNull = '';
         $default = $schema['default'] ?? null;
         $optional = array_key_exists('default', $schema);
+        $fits = match (true) {
+            $default === null => $nullable,
+            default => array_any(array_keys($branches), fn(string $type): bool => $this->isOf($default, $type)),
+        };
 
-        if ($optional && ! ($default === null ? $nullable : array_any(array_keys($branches), fn(string $type): bool => $this->isOf($default, $type)))) {
+        if ($nullable) {
+            $orNull = '|null';
+        }
+
+        if ($optional && ! $fits) {
             throw $this->notOfItsType($default);
         }
 
@@ -195,7 +217,11 @@ final readonly class ActionArgument
      */
     private function named(mixed $type): array
     {
-        $types = is_string($type) ? [$type] : $type;
+        $types = $type;
+
+        if (is_string($type)) {
+            $types = [$type];
+        }
 
         if (! is_array($types) || ! array_is_list($types)) {
             throw $this->refusal('with no type');
@@ -222,10 +248,20 @@ final readonly class ActionArgument
     {
         $items = $schema['items'] ?? null;
         $values = $schema['additionalProperties'] ?? null;
+        $itemSchema = [];
+        $valueSchema = [];
+
+        if (is_array($items)) {
+            $itemSchema = $items;
+        }
+
+        if (is_array($values)) {
+            $valueSchema = $values;
+        }
 
         return match ($base) {
-            self::ARRAY => sprintf('list<%s>', new ActionRecord()->shapeOf($items) ?? $this->docType($this->itemType($items), is_array($items) ? $items : [])),
-            self::OBJECT => sprintf('array<string, %s>', $this->docType($this->valueType($values), is_array($values) ? $values : [])),
+            self::ARRAY => sprintf('list<%s>', new ActionRecord()->shapeOf($items) ?? $this->docType($this->itemType($items), $itemSchema)),
+            self::OBJECT => sprintf('array<string, %s>', $this->docType($this->valueType($values), $valueSchema)),
             default => $this->scalarType($base, $schema),
         };
     }
@@ -268,9 +304,17 @@ final readonly class ActionArgument
      */
     private function plain(mixed $schema): ?string
     {
-        $type = is_array($schema) && array_diff(array_keys($schema), self::AN_ITEM_HOLDS) === [] ? ($schema['type'] ?? null) : null;
+        if (! is_array($schema) || array_diff(array_keys($schema), self::AN_ITEM_HOLDS) !== []) {
+            return null;
+        }
 
-        return is_string($type) && array_key_exists($type, self::SCALARS) ? $type : null;
+        $type = $schema['type'] ?? null;
+
+        if (! is_string($type) || ! array_key_exists($type, self::SCALARS)) {
+            return null;
+        }
+
+        return $type;
     }
 
     /**

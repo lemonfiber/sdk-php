@@ -109,7 +109,11 @@ final readonly class JobStanding
             return $finished($this->outcome);
         }
 
-        return $this->ending === null ? $stillRunning() : $ended($this->ending);
+        if ($this->ending === null) {
+            return $stillRunning();
+        }
+
+        return $ended($this->ending);
     }
 
     /**
@@ -121,7 +125,11 @@ final readonly class JobStanding
      */
     private static function endingIn(mixed $data): string
     {
-        $ending = is_array($data) ? $data['ended'] ?? null : null;
+        $ending = null;
+
+        if (is_array($data)) {
+            $ending = $data['ended'] ?? null;
+        }
 
         if (! in_array($ending, self::ENDINGS, true)) {
             throw UnreadableResponse::endingUnknown();
