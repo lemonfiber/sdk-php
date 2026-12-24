@@ -177,7 +177,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type Vouch array{built_on?: Based|null, digest: string, image: string, service: string, by: string, provenance: 'signed'}|array{built_on?: Based|null, digest: string, image: string, service: string, provenance: 'unproven', why: string}|array{built_on?: Based|null, digest: string, image: string, service: string, provenance: 'refused', why: string}
  * @phpstan-type Waiting array{service: string, wants: list<Wanted>}
  * @phpstan-type WalkthroughStep 'choosing'|'searching'|'grabbing'|'downloading'|'importing'|'scanning'|'available'
- * @phpstan-type Wanted array{choices?: list<string>|null, description?: string|null, kind: 'setting', setting: string}|array{kind: 'secret', secret: string}|array{kind: 'service', service: string}
+ * @phpstan-type Wanted array{choices?: list<string>|null, description?: string|null, kind: 'setting', setting: string}|array{kind: 'secret', secret: string}|array{kind: 'service', service: string}|array{kind: 'beside', service: string}
  * @phpstan-type WhenExceeded 'pause'|'throttle'|'continue'
  * @phpstan-type Whose 'stack'|'operator'
  * @phpstan-type Wired array{by: string, origin: ValueOrigin, reaches: Reaches}

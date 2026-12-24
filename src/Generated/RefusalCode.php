@@ -113,6 +113,7 @@ enum RefusalCode: string
     case OfflineInstallUnheld = 'LIFE-14';
     case OfflineInstallUnread = 'LIFE-15';
     case PullThrottled = 'LIFE-16';
+    case MountUnowned = 'LIFE-17';
     case NoSuchDashboard = 'METRICS-1';
     case NoSuchRange = 'METRICS-2';
     case OfferMoved = 'MIGRATE-1';
@@ -277,6 +278,7 @@ enum RefusalCode: string
     case ServiceUnfenced = 'STACK-15';
     case ServiceUnegressed = 'STACK-18';
     case ServiceOwed = 'STACK-19';
+    case ServiceWaiting = 'STACK-21';
     case RootRefused = 'STORAGE-9';
     case MovedForGood = 'UNDO-5';
     case UpdateMoved = 'UPDATE-5';
