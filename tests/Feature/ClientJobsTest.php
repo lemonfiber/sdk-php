@@ -12,6 +12,7 @@ use Lemonfiber\Sdk\Http\ForgetRequest;
 use Lemonfiber\Sdk\Http\ReadRequest;
 use Lemonfiber\Sdk\Http\ReleaseRequest;
 use Lemonfiber\Sdk\JobStanding;
+use Lemonfiber\Sdk\UnrecognisedWord;
 use Saloon\Enums\Method;
 use Saloon\Http\Faking\MockResponse;
 
@@ -35,7 +36,7 @@ function standingWord(JobStanding $standing): string
     return $standing->answering(
         static fn(): string => 'still going',
         static fn(Envelope $outcome): string => 'finished as ' . $outcome->kind,
-        static fn(string $why): string => 'ended: ' . $why,
+        static fn(string|UnrecognisedWord $why): string => 'ended: ' . reasonShown($why),
     );
 }
 
@@ -69,6 +70,15 @@ it('tells work that ended apart from work still going, and says why it ended', f
     [$client] = clientAnswering([ReadRequest::class => endedAs('let-go')]);
 
     expect(standingWord($client->whatBecameOf('k3n9v2xq')))->toBe('ended: let-go');
+});
+
+it('hands on a reason work ended that this client was not generated with, as it arrived', function (): void {
+    [$client] = clientAnswering([ReadRequest::class => endedAs('outgrown')]);
+
+    $standing = $client->whatBecameOf('k3n9v2xq');
+
+    expect(standingWord($standing))->toBe('ended: a word it has none for, outgrown')
+        ->and($standing->job)->toBe('k3n9v2xq');
 });
 
 it('refuses a name answered as though the work were over', function (): void {

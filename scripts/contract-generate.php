@@ -8,6 +8,7 @@ require_once __DIR__ . '/ActionArgument.php';
 require_once __DIR__ . '/ActionRecord.php';
 require_once __DIR__ . '/Actions.php';
 require_once __DIR__ . '/ActionSource.php';
+require_once __DIR__ . '/ClosedWordsSource.php';
 require_once __DIR__ . '/ConcealedArgument.php';
 require_once __DIR__ . '/GeneratedSource.php';
 require_once __DIR__ . '/HouseholdWords.php';
@@ -83,7 +84,7 @@ final readonly class ContractGenerator
     private const string NOTHING_GENERATED = '. Nothing was generated.';
 
     /** The classes generated beside the envelopes, whose names no definition may take. */
-    private const array CLASSES = ['Kind', 'RefusalCode', 'RefusalStatus', 'RefusalDescription', 'KeyCallableAction', 'HouseholdWords', 'Secrets', 'Contract'];
+    private const array CLASSES = ['Kind', 'RefusalCode', 'RefusalStatus', 'RefusalDescription', 'KeyCallableAction', 'HouseholdWords', 'ClosedWords', 'Secrets', 'Contract'];
 
     private VendoredContract $vendored;
 
@@ -338,6 +339,7 @@ final readonly class ContractGenerator
         $files[self::OUTPUT . '/RefusalDescription.php'] = $source->refusalDescriptionClass($listed['refusals']);
         $files[self::OUTPUT . '/KeyCallableAction.php'] = $source->keyCallableEnum($listed['keyCallable']);
         $files[self::OUTPUT . '/HouseholdWords.php'] = $source->householdWordsClass($listed['householdWords']);
+        $files[self::OUTPUT . '/ClosedWords.php'] = $source->closedWordsClass($plan->everyNamed());
 
         foreach ($listed['actions'] as $class => $action) {
             $files[self::OUTPUT . '/' . $class . '.php'] = $source->actionClass($class, $action);

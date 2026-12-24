@@ -17,6 +17,7 @@ use Lemonfiber\Sdk\Http\CertificatePin;
 use Lemonfiber\Sdk\Http\IdempotencyKey;
 use Lemonfiber\Sdk\Http\RunToken;
 use Lemonfiber\Sdk\Time\Duration;
+use Lemonfiber\Sdk\UnrecognisedWord;
 use Lemonfiber\Sdk\WaitingCode;
 
 arch('every file declares strict types')
@@ -53,6 +54,7 @@ arch('values are readonly')
         RunToken::class,
         WaitingCode::class,
         Duration::class,
+        UnrecognisedWord::class,
     ])
     ->toBeReadonly();
 
