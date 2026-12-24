@@ -277,6 +277,7 @@ final class RefusalDescription
             RefusalCode::ServiceUnfenced => 'Raised where a start names a fenced service no fence can be written for.',
             RefusalCode::ServiceUnegressed => 'Raised where a start names a service declaring egress no egress can be written for.',
             RefusalCode::ServiceOwed => 'Raised where a start or a restart names a service held back until a proof owed it holds.',
+            RefusalCode::ServiceWaiting => 'Raised where a start or a restart names a service held back until the operator gives what it needs to start.',
             RefusalCode::RootRefused => 'Raised where `DATA_ROOT` names an NFS export lemonfiber cannot write into the mount options, so no project is written from it.',
             RefusalCode::MovedForGood => 'Raised when a run moved one of lemonfiber\'s own guards onto its plugin, which no undo or removal puts back.',
             RefusalCode::UpdateMoved => 'Raised where an update names an offer that is not the one a fresh look at the releases builds.',

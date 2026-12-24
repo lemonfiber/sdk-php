@@ -277,6 +277,7 @@ final class RefusalStatus
             RefusalCode::ServiceUnfenced => 409,
             RefusalCode::ServiceUnegressed => 409,
             RefusalCode::ServiceOwed => 409,
+            RefusalCode::ServiceWaiting => 409,
             RefusalCode::RootRefused => 409,
             RefusalCode::MovedForGood => 409,
             RefusalCode::UpdateMoved => 400,
