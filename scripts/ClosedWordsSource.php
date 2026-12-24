@@ -79,7 +79,7 @@ final readonly class ClosedWordsSource
                  * Every closed set of words the contract defines, by the type alias naming it, in the contract's order.
                  *
                  * A word an answer carries that its set here lacks is one this client was not generated with, and is
-                 * handed on as {@see \Lemonfiber\Sdk\Unrecognised}.
+                 * handed on as {@see \Lemonfiber\Sdk\UnrecognisedWord}.
                  */
                 final class ClosedWords
                 {

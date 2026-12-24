@@ -12,7 +12,7 @@ use Lemonfiber\Sdk\Http\ForgetRequest;
 use Lemonfiber\Sdk\Http\ReadRequest;
 use Lemonfiber\Sdk\Http\ReleaseRequest;
 use Lemonfiber\Sdk\JobStanding;
-use Lemonfiber\Sdk\Unrecognised;
+use Lemonfiber\Sdk\UnrecognisedWord;
 use Saloon\Enums\Method;
 use Saloon\Http\Faking\MockResponse;
 
@@ -36,7 +36,7 @@ function standingWord(JobStanding $standing): string
     return $standing->answering(
         static fn(): string => 'still going',
         static fn(Envelope $outcome): string => 'finished as ' . $outcome->kind,
-        static fn(string|Unrecognised $why): string => 'ended: ' . reasonShown($why),
+        static fn(string|UnrecognisedWord $why): string => 'ended: ' . reasonShown($why),
     );
 }
 

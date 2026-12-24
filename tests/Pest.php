@@ -10,7 +10,7 @@ use Lemonfiber\Sdk\Http\RunToken;
 use Lemonfiber\Sdk\Tests\Support\GeneratedRefusals;
 use Lemonfiber\Sdk\Time\Duration;
 use Lemonfiber\Sdk\Time\SystemClock;
-use Lemonfiber\Sdk\Unrecognised;
+use Lemonfiber\Sdk\UnrecognisedWord;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Repositories\Body\JsonBodyRepository;
@@ -135,9 +135,9 @@ function anEnvelopeOf(string $kind): MockResponse
 /**
  * A reason work ended as a test shows it: the listed word, or the word it has none for.
  */
-function reasonShown(string|Unrecognised $why): string
+function reasonShown(string|UnrecognisedWord $why): string
 {
-    if ($why instanceof Unrecognised) {
+    if ($why instanceof UnrecognisedWord) {
         return 'a word it has none for, ' . $why->word;
     }
 

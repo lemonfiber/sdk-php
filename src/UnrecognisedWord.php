@@ -15,7 +15,7 @@ namespace Lemonfiber\Sdk;
  * over the listed words reaches its default arm. The word itself is `$word`,
  * exactly as the answer gave it.
  */
-final readonly class Unrecognised
+final readonly class UnrecognisedWord
 {
     public function __construct(public string $word) {}
 

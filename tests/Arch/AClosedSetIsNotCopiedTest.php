@@ -94,13 +94,13 @@ it('reads a closed set only to hand on a word it lacks as unrecognised', functio
     foreach (array_keys(literalsWritten()) as $file) {
         $source = (string) file_get_contents($root . '/' . $file);
         $read = substr_count($source, 'ClosedWords::LISTED');
-        $handedOn = substr_count($source, 'Unrecognised::among(ClosedWords::LISTED[');
+        $handedOn = substr_count($source, 'UnrecognisedWord::among(ClosedWords::LISTED[');
 
         if ($read !== $handedOn) {
-            $reads[] = $file . ' reads ClosedWords::LISTED ' . $read . ' times, ' . $handedOn . ' of them through Unrecognised::among';
+            $reads[] = $file . ' reads ClosedWords::LISTED ' . $read . ' times, ' . $handedOn . ' of them through UnrecognisedWord::among';
         }
     }
 
     expect($reads)->toBe([])
-        ->and(substr_count((string) file_get_contents($root . '/src/JobStanding.php'), 'Unrecognised::among(ClosedWords::LISTED['))->toBe(1);
+        ->and(substr_count((string) file_get_contents($root . '/src/JobStanding.php'), 'UnrecognisedWord::among(ClosedWords::LISTED['))->toBe(1);
 });

@@ -33,7 +33,7 @@ use Lemonfiber\Sdk\Generated\Kind;
  * two, so {@see self::answering()} takes an arm for each of the three, has no
  * default, and hands the ended arm which of those it was. A stack newer than
  * this client may give a reason in a word this client was not generated with;
- * the ended arm is handed that word as {@see Unrecognised}, exactly as it came.
+ * the ended arm is handed that word as {@see UnrecognisedWord}, exactly as it came.
  *
  * A failure is not one of the three. Work that stopped on a problem answers
  * with the `error` envelope at the status that problem warrants, which is a
@@ -56,12 +56,12 @@ final readonly class JobStanding
 
     /**
      * @param Envelope<mixed>|null $outcome
-     * @param JobEnding|Unrecognised|null $ending
+     * @param JobEnding|UnrecognisedWord|null $ending
      */
     private function __construct(
         public string $job,
         private ?Envelope $outcome,
-        private string|Unrecognised|null $ending,
+        private string|UnrecognisedWord|null $ending,
     ) {}
 
     /**
@@ -98,7 +98,7 @@ final readonly class JobStanding
      *
      * @param  callable(): T  $stillRunning
      * @param  callable(Envelope<mixed>): T  $finished
-     * @param  callable(JobEnding|Unrecognised): T  $ended
+     * @param  callable(JobEnding|UnrecognisedWord): T  $ended
      * @return T
      */
     public function answering(callable $stillRunning, callable $finished, callable $ended): mixed
@@ -116,13 +116,13 @@ final readonly class JobStanding
 
     /**
      * Why the work ended, read from the `ended` envelope's payload: one of the
-     * listed words, or the word it gave as {@see Unrecognised}.
+     * listed words, or the word it gave as {@see UnrecognisedWord}.
      *
-     * @return JobEnding|Unrecognised
+     * @return JobEnding|UnrecognisedWord
      *
      * @throws UnreadableResponse
      */
-    private static function endingIn(mixed $data): string|Unrecognised
+    private static function endingIn(mixed $data): string|UnrecognisedWord
     {
         $ending = null;
 
@@ -134,6 +134,6 @@ final readonly class JobStanding
             throw UnreadableResponse::endingUnknown();
         }
 
-        return Unrecognised::among(ClosedWords::LISTED['JobEnding'], $ending);
+        return UnrecognisedWord::among(ClosedWords::LISTED['JobEnding'], $ending);
     }
 }

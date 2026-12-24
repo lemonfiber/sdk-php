@@ -6,7 +6,7 @@ use Lemonfiber\Sdk\Contract\Api;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\JobStanding;
-use Lemonfiber\Sdk\Unrecognised;
+use Lemonfiber\Sdk\UnrecognisedWord;
 
 const A_NAME = 'k3n9v2xq';
 
@@ -48,7 +48,7 @@ function wordFor(JobStanding $standing): string
     return $standing->answering(
         static fn(): string => 'still going',
         static fn(Envelope $outcome): string => 'finished as ' . $outcome->kind,
-        static fn(string|Unrecognised $why): string => 'ended: ' . reasonShown($why),
+        static fn(string|UnrecognisedWord $why): string => 'ended: ' . reasonShown($why),
     );
 }
 
@@ -69,10 +69,10 @@ it('hands the ended arm a reason it was not generated with as unrecognised, exac
     $handed = JobStanding::of(A_NAME, 200, endedWork($why))->answering(
         static fn(): null => null,
         static fn(): null => null,
-        static fn(string|Unrecognised $ending): string|Unrecognised => $ending,
+        static fn(string|UnrecognisedWord $ending): string|UnrecognisedWord => $ending,
     );
 
-    expect($handed)->toEqual(new Unrecognised($why))
+    expect($handed)->toEqual(new UnrecognisedWord($why))
         ->and(wordFor(JobStanding::of(A_NAME, 200, endedWork($why))))->toBe('ended: a word it has none for, ' . $why);
 })->with(['stopped', 'Released', ' released', 'let go', '', 'ausgelaufen ✓']);
 
@@ -80,7 +80,7 @@ it('hands the ended arm a listed reason as the listed word itself', function (st
     $handed = JobStanding::of(A_NAME, 200, endedWork($why))->answering(
         static fn(): null => null,
         static fn(): null => null,
-        static fn(string|Unrecognised $ending): string|Unrecognised => $ending,
+        static fn(string|UnrecognisedWord $ending): string|UnrecognisedWord => $ending,
     );
 
     expect($handed)->toBe($why);
