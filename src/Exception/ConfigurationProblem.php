@@ -120,6 +120,20 @@ final class ConfigurationProblem extends InvalidArgumentException implements Pro
         ));
     }
 
+    public static function streamSettingOutOfRange(string $setting, string $unit, int $given, ?int $most = null): self
+    {
+        return new self(sprintf(
+            'Live updates take a %s of %s %s. %d was given.',
+            $setting,
+            match ($most) {
+                null => '0 or more',
+                default => '0 to ' . $most,
+            },
+            $unit,
+            $given,
+        ));
+    }
+
     public static function logsNameNoService(): self
     {
         return new self(

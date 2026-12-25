@@ -9,6 +9,7 @@ use Lemonfiber\Sdk\Envelope\EnvelopeReader;
 use Lemonfiber\Sdk\Events\EventFeed;
 use Lemonfiber\Sdk\Events\EventStream;
 use Lemonfiber\Sdk\Events\HeldValues;
+use Lemonfiber\Sdk\Events\StreamLimits;
 use Lemonfiber\Sdk\Exception\ApiVersionMismatch;
 use Lemonfiber\Sdk\Exception\ConfigurationProblem;
 use Lemonfiber\Sdk\Exception\NoSuchJob;
@@ -29,6 +30,7 @@ use Lemonfiber\Sdk\Http\SignOutRequest;
 use Lemonfiber\Sdk\Http\StreamingEventSource;
 use Lemonfiber\Sdk\Time\Duration;
 use Lemonfiber\Sdk\Time\SystemClock;
+use Lemonfiber\Sdk\Time\SystemPause;
 use Saloon\Http\Faking\MockClient;
 use SensitiveParameter;
 
@@ -308,18 +310,31 @@ final readonly class Client
     }
 
     /**
+     * Live updates across reconnections, read within `$limits` and resuming
+     * after `$lastEventId` when one is given. A broken connection is reopened
+     * after the wait {@see EventFeed} describes, starting from `$firstWait` and
+     * never longer than `$longestWait`.
+     *
      * @throws ConfigurationProblem
      */
     public function events(
         Duration $heartbeat,
         ?Duration $wait = null,
         int $reconnectLimit = self::DEFAULT_RECONNECT_LIMIT,
+        StreamLimits $limits = new StreamLimits(),
+        ?string $lastEventId = null,
+        ?Duration $firstWait = null,
+        ?Duration $longestWait = null,
     ): EventFeed {
         return new EventFeed(
-            new EventStream($this->eventSource($wait), new SystemClock(), $heartbeat),
+            new EventStream($this->eventSource($wait), new SystemClock(), $heartbeat, $limits),
             $this->reader,
             new HeldValues(),
             $reconnectLimit,
+            $lastEventId,
+            new SystemPause(),
+            $firstWait,
+            $longestWait,
         );
     }
 

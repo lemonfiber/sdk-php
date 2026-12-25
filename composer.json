@@ -118,7 +118,9 @@
         "refactor:fix": "rector process",
         "test": "pest",
         "test:coverage": "pest --coverage --min=100",
-        "test:mutation": "mutation-gate"
+        "test:mutation": "mutation-gate",
+        "vectors:check": "python3 scripts/vectors_drift.py check",
+        "vectors:sync": "python3 scripts/vectors_drift.py take"
     },
     "scripts-descriptions": {
         "changelog": "Rewrite CHANGELOG.md from the commit history with git-cliff.",
@@ -127,6 +129,8 @@
         "contract:generate": "Regenerate src/Generated from the vendored contract artefact, offline.",
         "contract:sync": "Vendor lemonfiber's contract artefact at one revision: composer contract:sync -- v1.0.0.",
         "guards": "Fail on suppressions, oversized files, remote addresses and reasoning in comments.",
-        "test:mutation": "Mutate src through nightworksio/mutation-gate at the floor of 100 mutation-gate.json gives it; CI runs it sharded, through the gate's reusable workflow."
+        "test:mutation": "Mutate src through nightworksio/mutation-gate at the floor of 100 mutation-gate.json gives it; CI runs it sharded, through the gate's reusable workflow.",
+        "vectors:check": "Fail where vectors/sse/parse is not Lunarlight's at the commit vectors/VERSION names (ARCH-R973).",
+        "vectors:sync": "Vendor Lunarlight's event-stream vectors at one commit: composer vectors:sync -- <full commit hash>."
     }
 }
