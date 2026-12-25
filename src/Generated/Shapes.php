@@ -136,6 +136,8 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type ScheduledRun array{ended: Instant, exit?: int|null, log: list<string>, started: Instant}
  * @phpstan-type ScheduledService array{fired: bool, health: RunHealth, id: string, last?: ScheduledRun|null, name: string, running: bool, skipped: int}
  * @phpstan-type Scope array{scope: 'whole_stack'}|array{name: string, scope: 'service'}|array{project: string, scope: 'existing', trees: list<Tree>}
+ * @phpstan-type SeedSeverity array{severity: 'informational'}|array{breakage: string, remediation: string, severity: 'warning'}
+ * @phpstan-type SeedState array{state: 'wired'}|array{service: string, state: 'restarted'}|array{state: 'already-wired'}|array{state: 'drifted'}|array{path: string, state: 'kept'}|array{state: 'stale'}|array{ours: string, state: 'conflicted', yours?: string|null}|array{state: 'adopted'}|array{state: 'unmanaged'}|array{ours?: string|null, state: 'would-wire', yours?: string|null}|array{state: 'would-adopt'}|array{state: 'taken-back'}|array{state: 'would-take-back'}|array{reason: string, state: 'observed'}|array{reason: string, state: 'unmatched'}|array{credential: string, cure: string, state: 'not-granted'}|array{reason: string, state: 'skipped'}|array{detail: string, state: 'failed'}|array{reason: string, state: 'refused'}
  * @phpstan-type SeedingStanding array{standing: 'never_imported'}|array{ratio: int, standing: 'seeding'}|array{standing: 'left_alone'}
  * @phpstan-type SelfUpdateStanding 'current'|'update-available'|'managed-externally'|'check-failed'
  * @phpstan-type Service array{criticality: Criticality, depends_on: list<string>, describes: string, exit?: int|null, forms: list<string>, id: string, name: string, profile: string, state: ServiceState}
@@ -156,6 +158,8 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type TitleUnit 'album'|'artist'|'book'|'author'|'series'
  * @phpstan-type Tree array{archive_path: string, host_path: string}
  * @phpstan-type Triggered array{state: 'started'}|array{state: 'not-started'}|array{detail: string, state: 'failed'}
+ * @phpstan-type Unchecked array{adapter: string, service: string, why: string}
+ * @phpstan-type Unclaimed array{adapter?: string|null, service: string, why: string}
  * @phpstan-type Undo array{action: Action, target: string}
  * @phpstan-type UndoLeft array{because: string, target: string}
  * @phpstan-type UndoNoted array{because: string, target: string}
@@ -163,6 +167,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type Unfilled array{by: string, capability: string, files?: string|null, media_types?: list<string>, native?: Apis|null}
  * @phpstan-type Unit array{medium: 'music', unit: MusicUnit}|array{medium: 'books', unit: BookUnit}
  * @phpstan-type Unrated 'held-back'|'let-through'
+ * @phpstan-type Unstopped array{because: string, service: string}
  * @phpstan-type UnsupportedReport array{because: string, what: string}
  * @phpstan-type Unvetted array{overlay: string, services: list<string>}
  * @phpstan-type UpInstallOffered array{approvals?: list<string>, offer?: string|null, plugin: string, taking?: list<PluginTaking>, why?: string|null}
@@ -181,6 +186,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type WhenExceeded 'pause'|'throttle'|'continue'
  * @phpstan-type Whose 'stack'|'operator'
  * @phpstan-type Wired array{by: string, origin: ValueOrigin, reaches: Reaches}
+ * @phpstan-type Wiring array{connection: string, severity: SeedSeverity, state: SeedState}
  * @phpstan-type WiringSettled array{settled: 'outright'}|array{settled: 'each'}|array{claimants: list<string>, settled: 'contested'}|array{over: list<string>, settled: 'chosen', whose: Whose, why?: string|null}|array{settled: 'unfilled'}|array{over: list<string>, settled: 'declined'}
  */
 final class Shapes {}
