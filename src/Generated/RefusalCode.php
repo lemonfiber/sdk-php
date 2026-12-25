@@ -114,6 +114,8 @@ enum RefusalCode: string
     case OfflineInstallUnread = 'LIFE-15';
     case PullThrottled = 'LIFE-16';
     case MountUnowned = 'LIFE-17';
+    case UnclaimedStopped = 'LIFE-18';
+    case UnclaimedRunning = 'LIFE-19';
     case NoSuchDashboard = 'METRICS-1';
     case NoSuchRange = 'METRICS-2';
     case OfferMoved = 'MIGRATE-1';

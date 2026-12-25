@@ -113,6 +113,8 @@ final class RefusalDescription
             RefusalCode::OfflineInstallUnread => 'Raised where a start would install a part whose install could not be read.',
             RefusalCode::PullThrottled => 'Raised when a registry went on refusing an image for its rate limit after every run again of the start, fetch or run that pulls it.',
             RefusalCode::MountUnowned => 'Raised when a start finds a directory of the stack\'s own on the way to a service\'s mount source that is another user\'s.',
+            RefusalCode::UnclaimedStopped => 'Raised when the first start of a service the stack held back could not claim the part in front of it, and stopped it again.',
+            RefusalCode::UnclaimedRunning => 'Raised when a part lemonfiber could not claim is still running because stopping it again failed too.',
             RefusalCode::NoSuchDashboard => 'Raised where a dashboard was asked for by a name no generated dashboard has.',
             RefusalCode::NoSuchRange => 'Raised where a dashboard was asked to be drawn over a range outside what is kept.',
             RefusalCode::OfferMoved => 'Raised when a replacement was agreed to for an offer that is not the one standing now.',
