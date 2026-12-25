@@ -15,9 +15,10 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
 /**
  * The `seed` envelope, shaped as the contract describes it.
  *
+ * @phpstan-import-type Unstopped from Shapes
  * @phpstan-import-type Wiring from Shapes
  * @phpstan-type Assessment 'assessed'|'unassessable'
- * @phpstan-type SeedReport array{assessment: Assessment, rehearsed: bool, wirings: list<Wiring>}
+ * @phpstan-type SeedReport array{assessment: Assessment, rehearsed: bool, unstopped?: list<Unstopped>, wirings: list<Wiring>}
  * @phpstan-type Data SeedReport
  */
 final class SeedEnvelope
