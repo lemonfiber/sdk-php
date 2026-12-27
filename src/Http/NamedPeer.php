@@ -21,6 +21,7 @@ use GuzzleHttp\Exception\NetworkTimeoutException;
 use function implode;
 use function is_resource;
 
+use Lemonfiber\Sdk\Time\Duration;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 
@@ -35,7 +36,6 @@ use function str_contains;
 use function stream_context_create;
 use function stream_get_meta_data;
 use function stream_set_timeout;
-use function trim;
 
 /**
  * An encrypted peer reached at one address and held to another name.
@@ -47,12 +47,8 @@ use function trim;
  */
 final readonly class NamedPeer
 {
-    private const int CHUNK_BYTES = 8192;
-
-    private const int MICROSECONDS_PER_SECOND = 1_000_000;
-
-    /** How much of the wait may be left, in seconds, when the platform's own timer says it is over. */
-    private const float TIMER_SLACK_SECONDS = 0.01;
+    /** How much of the wait may be left, in seconds, when the platform's own timer says it is over: a sixty-fourth of one. */
+    private const float TIMER_SLACK_SECONDS = 0.015625;
 
     /** What the platform says of a connection that was made and never answered. */
     private const string UNANSWERED = 'HTTP request failed!';
@@ -91,7 +87,7 @@ final readonly class NamedPeer
     private function opened(#[SensitiveParameter] RequestInterface $request, string $address, Call $call): mixed
     {
         $context = stream_context_create($this->asking($request, $call->secondsLeft()));
-        [$connection, $why] = self::heard(static fn(): mixed => fopen((string) $request->getUri()->withHost($address), 'r', false, $context));
+        [$connection, $why] = self::heard(static fn(): mixed => fopen((string) $request->getUri()->withHost($address), 'r', context: $context));
 
         if (is_resource($connection)) {
             return $connection;
@@ -149,7 +145,7 @@ final readonly class NamedPeer
 
         foreach ($lines as $line) {
             [$name, $value] = explode(':', $line, 2);
-            $response = $response->withAddedHeader($name, trim($value));
+            $response = $response->withAddedHeader($name, $value);
         }
 
         return $response;
@@ -171,8 +167,9 @@ final readonly class NamedPeer
                 throw new NetworkTimeoutException('The wait ran out while the answer was being read.', $request);
             }
 
-            stream_set_timeout($connection, 0, (int) ($left * self::MICROSECONDS_PER_SECOND));
-            [$chunk] = self::heard(static fn(): string|false => fread($connection, self::CHUNK_BYTES));
+            $wait = Duration::ofFractionalSeconds($left);
+            stream_set_timeout($connection, $wait->wholeSeconds(), $wait->remainingMicroseconds());
+            [$chunk] = self::heard(static fn(): string|false => fread($connection, ChunkedReader::CHUNK_BYTES));
             $read .= $chunk;
         }
 

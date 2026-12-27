@@ -201,3 +201,11 @@ it('joins a line that arrives in many pieces', function (): void {
 
     expect($parser->feed(':')[0]->data)->toBe("one\ntwo");
 });
+
+it('keeps an event together where a chunk ends between the two halves of a line ending', function (): void {
+    $parser = new SseParser();
+
+    expect($parser->feed("data: one\r"))->toBe([])
+        ->and($parser->feed("\ndata: two\n"))->toBe([])
+        ->and($parser->feed("\n")[0]->data)->toBe("one\ntwo");
+});

@@ -36,3 +36,11 @@ it('refuses a length of time below zero', function (): void {
     expect(fn(): Duration => Duration::ofMilliseconds(-1))
         ->toThrow(ConfigurationProblem::class, '-1 was given');
 });
+
+it('holds a part of a second, rounded up to the millisecond', function (float $seconds, int $milliseconds): void {
+    expect(Duration::ofFractionalSeconds($seconds)->milliseconds)->toBe($milliseconds);
+})->with([
+    'a second and a half' => [1.5, 1500],
+    'less than a millisecond' => [0.0001, 1],
+    'a little past one' => [0.0011, 2],
+]);

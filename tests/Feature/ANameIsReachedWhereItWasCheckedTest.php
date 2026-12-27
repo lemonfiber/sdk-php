@@ -130,12 +130,21 @@ it('tries the next address the name was checked at where one takes no connection
     expect($answer->status())->toBe(200);
 });
 
-it('says nothing answered where no address the name was checked at takes a connection', function (string $scheme): void {
+it('says nothing answered where no address the name was checked at takes a connection, the last one tried last', function (string $scheme, string $transport): void {
     $connector = namedConnector($scheme, aPortNothingListensOn(), ['127.0.0.1', '::1']);
 
-    expect(raisedBy(static fn(): mixed => $connector->send(ReadRequest::envelope('/api/status'))))
-        ->toBeInstanceOf(Unreachable::class);
-})->with(['http', 'https']);
+    $raised = raisedBy(static fn(): mixed => $connector->send(ReadRequest::envelope('/api/status')));
+
+    if (! $raised instanceof Unreachable) {
+        throw new RuntimeException('something answered');
+    }
+
+    expect($raised->reason())->toContain('::1')
+        ->and($raised->reason())->toContain($transport);
+})->with([
+    'in the clear, over the transport every request takes' => ['http', 'cURL'],
+    'encrypted, over the one that holds a peer to the name' => ['https', 'fopen('],
+]);
 
 it('asks no second address where the first took the request and hung up on it', function (): void {
     $stack = AnsweringListener::hangingUp();
@@ -181,12 +190,11 @@ it('writes nothing to an encrypted peer trusted for another name', function (): 
 });
 
 it('reads an encrypted peer at the address, trusted for the name', function (bool $streamed): void {
-    $stack = AnsweringListener::named(A_STACKS_NAME, 400, 'https://elsewhere.invalid/a:b', str_repeat('x', 20_000));
+    $stack = AnsweringListener::named(A_STACKS_NAME, 400, '-', str_repeat('x', 20_000));
 
     $answer = trusting($stack)->answer(askingTheName($stack, 'POST', '{"a":1}'), '127.0.0.1', aCall(aWait()), $streamed);
 
     expect($answer->getStatusCode())->toBe(400)
-        ->and($answer->getHeaderLine('Location'))->toBe('https://elsewhere.invalid/a:b')
         ->and($answer->getHeaderLine('Content-Type'))->toBe('application/json')
         ->and($answer->getBody()->isSeekable())->toBe(! $streamed)
         ->and($answer->getBody()->getContents())->toBe(str_repeat('x', 20_000))
@@ -200,7 +208,10 @@ it('follows no redirect an encrypted peer answers', function (): void {
     $elsewhere = AnsweringListener::plain();
     $stack = AnsweringListener::named(A_STACKS_NAME, 302, $elsewhere->address());
 
-    expect(trusting($stack)->answer(askingTheName($stack), '127.0.0.1', aCall(aWait()), false)->getStatusCode())->toBe(302)
+    $answer = trusting($stack)->answer(askingTheName($stack), '127.0.0.1', aCall(aWait()), false);
+
+    expect($answer->getStatusCode())->toBe(302)
+        ->and($answer->getHeaderLine('Location'))->toBe($elsewhere->address())
         ->and($elsewhere->heard())->toBe('');
 });
 
@@ -219,6 +230,29 @@ it('says an encrypted peer that hung up answered nothing, with the wait not over
     expect($raised)->toBeInstanceOf(NetworkException::class)
         ->and($raised)->not->toBeInstanceOf(ConnectException::class)
         ->and($raised)->not->toBeInstanceOf(NetworkTimeoutException::class);
+});
+
+it('tells a wait that ran out from a peer that hung up by how much of the wait is left', function (float $clock, string $raised): void {
+    $stack = AnsweringListener::named(A_STACKS_NAME, 1);
+    $call = Call::on(ReadRequest::envelope('/api/status'), Duration::ofSeconds(20), new FakeClock([0.0, 0.0, $clock]));
+
+    $thrown = raisedBy(static fn(): mixed => trusting($stack)->answer(askingTheName($stack), '127.0.0.1', $call, false));
+
+    if (! $thrown instanceof Throwable) {
+        throw new RuntimeException('the peer answered');
+    }
+
+    expect($thrown::class)->toBe($raised);
+})->with([
+    'as much as the timer may be early' => [19.984375, NetworkTimeoutException::class],
+    'half a second' => [19.5, NetworkException::class],
+]);
+
+it('reads an encrypted answer with half a second of the wait left', function (): void {
+    $stack = AnsweringListener::named(A_STACKS_NAME);
+    $call = Call::on(ReadRequest::envelope('/api/status'), Duration::ofSeconds(20), new FakeClock([0.0, 0.0, 19.5]));
+
+    expect((string) trusting($stack)->answer(askingTheName($stack), '127.0.0.1', $call, false)->getBody())->toBe(AnsweringListener::AN_ENVELOPE);
 });
 
 it('stops reading an encrypted answer once the wait is over', function (): void {
@@ -269,11 +303,14 @@ it('puts back whatever handled warnings before', function (): void {
 
     try {
         trusting($stack)->answer(askingTheName($stack), '127.0.0.1', aCall(aWait()), false);
+        error_clear_last();
         raisedBy(static fn(): mixed => new NamedPeer(new GuzzleSender()->getFactoryCollection())->answer(askingTheName($stack), '127.0.0.1', aCall(aWait()), false));
+        $reported = error_get_last();
         trigger_error('one of ours');
     } finally {
         restore_error_handler();
     }
 
-    expect($heard->getArrayCopy())->toBe(['one of ours']);
+    expect($heard->getArrayCopy())->toBe(['one of ours'])
+        ->and($reported)->toBeNull();
 });
