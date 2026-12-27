@@ -141,7 +141,7 @@ final readonly class StackSender implements Sender
      *
      * @throws TransferException
      */
-    private function reached(RequestInterface $request, Call $call, bool $streamed, array $addresses): ResponseInterface
+    private function reached(#[SensitiveParameter] RequestInterface $request, Call $call, bool $streamed, array $addresses): ResponseInterface
     {
         $address = array_shift($addresses);
 
@@ -165,7 +165,7 @@ final readonly class StackSender implements Sender
      *
      * @throws TransferException
      */
-    private function answered(RequestInterface $request, Call $call, bool $streamed, ?string $address): ResponseInterface
+    private function answered(#[SensitiveParameter] RequestInterface $request, Call $call, bool $streamed, ?string $address): ResponseInterface
     {
         $left = $call->secondsLeft();
         $uri = $request->getUri();

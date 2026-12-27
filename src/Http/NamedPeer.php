@@ -27,6 +27,7 @@ use Psr\Http\Message\ResponseInterface;
 use function restore_error_handler;
 
 use Saloon\Data\FactoryCollection;
+use SensitiveParameter;
 
 use function set_error_handler;
 use function sprintf;
@@ -69,7 +70,7 @@ final readonly class NamedPeer
      * @throws ConnectException where no connection was made, so nothing was sent
      * @throws NetworkException where one was made and nothing answered over it
      */
-    public function answer(RequestInterface $request, string $address, Call $call, bool $streamed): ResponseInterface
+    public function answer(#[SensitiveParameter] RequestInterface $request, string $address, Call $call, bool $streamed): ResponseInterface
     {
         $connection = $this->opened($request, $address, $call);
         $response = $this->headOf($connection);
@@ -87,7 +88,7 @@ final readonly class NamedPeer
      * @throws ConnectException
      * @throws NetworkException
      */
-    private function opened(RequestInterface $request, string $address, Call $call): mixed
+    private function opened(#[SensitiveParameter] RequestInterface $request, string $address, Call $call): mixed
     {
         $context = stream_context_create($this->asking($request, $call->secondsLeft()));
         [$connection, $why] = self::heard(static fn(): mixed => fopen((string) $request->getUri()->withHost($address), 'r', false, $context));
@@ -110,7 +111,7 @@ final readonly class NamedPeer
     /**
      * @return array<string, array<string, mixed>>
      */
-    private function asking(RequestInterface $request, float $secondsLeft): array
+    private function asking(#[SensitiveParameter] RequestInterface $request, float $secondsLeft): array
     {
         $headers = [];
 
@@ -159,7 +160,7 @@ final readonly class NamedPeer
      *
      * @throws NetworkTimeoutException
      */
-    private function readWhole(mixed $connection, RequestInterface $request, Call $call): string
+    private function readWhole(mixed $connection, #[SensitiveParameter] RequestInterface $request, Call $call): string
     {
         $read = '';
 
