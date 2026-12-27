@@ -24,7 +24,7 @@ use Saloon\Http\Senders\GuzzleSender;
 // A name that resolves to nothing outside these tests, so a request that asks
 // the system for it reaches no peer at all.
 
-const A_NAME = 'stack.invalid';
+const A_STACKS_NAME = 'stack.invalid';
 
 const A_TOKEN_FOR_THE_NAME = 'the-named-stacks-token';
 
@@ -38,7 +38,7 @@ const THAT_TOKEN_AS_SENT = 'X-Lemonfiber-Token: the-named-stacks-token';
 function namedConnector(string $scheme, int $port, array $addresses): LemonfiberConnector
 {
     return new LemonfiberConnector(
-        BaseUrl::fromString(sprintf('%s://%s:%d', $scheme, A_NAME, $port), new Resolving($addresses)),
+        BaseUrl::fromString(sprintf('%s://%s:%d', $scheme, A_STACKS_NAME, $port), new Resolving($addresses)),
         aWait(),
         RunToken::fromString(A_TOKEN_FOR_THE_NAME),
         new SystemClock(),
@@ -64,7 +64,7 @@ function trusting(AnsweringListener $listener): NamedPeer
 
 function askingTheName(AnsweringListener $listener, string $method = 'GET', string $body = ''): PsrRequest
 {
-    return new PsrRequest($method, sprintf('https://%s:%d/api/status?lines=5', A_NAME, $listener->port), ['X-Lemonfiber-Token' => A_TOKEN_FOR_THE_NAME, 'Content-Type' => 'application/json'], $body);
+    return new PsrRequest($method, sprintf('https://%s:%d/api/status?lines=5', A_STACKS_NAME, $listener->port), ['X-Lemonfiber-Token' => A_TOKEN_FOR_THE_NAME, 'Content-Type' => 'application/json'], $body);
 }
 
 /**
@@ -107,7 +107,7 @@ it('asks for the stack by its name at the address the name was checked at, and r
     $answer = namedConnector('http', $stack->port, [$resolvedTo])->send(ReadRequest::envelope('/api/status'));
 
     expect($answer->status())->toBe(200)
-        ->and($stack->heard())->toContain(sprintf('Host: %s:%d', A_NAME, $stack->port))
+        ->and($stack->heard())->toContain(sprintf('Host: %s:%d', A_STACKS_NAME, $stack->port))
         ->and($stack->heard())->toContain(THAT_TOKEN_AS_SENT);
 })->with([
     'over the fourth version' => ['127.0.0.1', '127.0.0.1'],
@@ -119,7 +119,7 @@ it('opens live updates at the address the name was checked at', function (): voi
     $source = new StreamingEventSource(namedConnector('http', $stack->port, ['127.0.0.1']), aWait());
 
     expect(implode('', iterator_to_array($source->open(null), false)))->toBe("data: one\n\n")
-        ->and($stack->heard())->toContain(sprintf('Host: %s:%d', A_NAME, $stack->port));
+        ->and($stack->heard())->toContain(sprintf('Host: %s:%d', A_STACKS_NAME, $stack->port));
 });
 
 it('tries the next address the name was checked at where one takes no connection', function (): void {
@@ -165,7 +165,7 @@ it('hands a request for this machine to no proxy the environment names', functio
 ]);
 
 it('writes nothing to an encrypted peer whose certificate the platform does not trust for the name', function (): void {
-    $stack = AnsweringListener::named(A_NAME);
+    $stack = AnsweringListener::named(A_STACKS_NAME);
     $connector = namedConnector('https', $stack->port, ['127.0.0.1']);
 
     expect(raisedBy(static fn(): mixed => $connector->send(ReadRequest::envelope('/api/status'))))->toBeInstanceOf(Unreachable::class)
@@ -181,7 +181,7 @@ it('writes nothing to an encrypted peer trusted for another name', function (): 
 });
 
 it('reads an encrypted peer at the address, trusted for the name', function (bool $streamed): void {
-    $stack = AnsweringListener::named(A_NAME, 400, 'https://elsewhere.invalid/a:b', str_repeat('x', 20_000));
+    $stack = AnsweringListener::named(A_STACKS_NAME, 400, 'https://elsewhere.invalid/a:b', str_repeat('x', 20_000));
 
     $answer = trusting($stack)->answer(askingTheName($stack, 'POST', '{"a":1}'), '127.0.0.1', aCall(aWait()), $streamed);
 
@@ -191,28 +191,28 @@ it('reads an encrypted peer at the address, trusted for the name', function (boo
         ->and($answer->getBody()->isSeekable())->toBe(! $streamed)
         ->and($answer->getBody()->getContents())->toBe(str_repeat('x', 20_000))
         ->and($stack->heard())->toContain('POST /api/status?lines=5 HTTP/1.1')
-        ->and($stack->heard())->toContain(sprintf('Host: %s:%d', A_NAME, $stack->port))
+        ->and($stack->heard())->toContain(sprintf('Host: %s:%d', A_STACKS_NAME, $stack->port))
         ->and($stack->heard())->toContain(THAT_TOKEN_AS_SENT)
         ->and($stack->heard())->toContain('Content-Length: 7');
 })->with(['read whole' => [false], 'streamed' => [true]]);
 
 it('follows no redirect an encrypted peer answers', function (): void {
     $elsewhere = AnsweringListener::plain();
-    $stack = AnsweringListener::named(A_NAME, 302, $elsewhere->address());
+    $stack = AnsweringListener::named(A_STACKS_NAME, 302, $elsewhere->address());
 
     expect(trusting($stack)->answer(askingTheName($stack), '127.0.0.1', aCall(aWait()), false)->getStatusCode())->toBe(302)
         ->and($elsewhere->heard())->toBe('');
 });
 
 it('says an encrypted peer that never answered ran the wait out', function (): void {
-    $stack = AnsweringListener::named(A_NAME, 0);
+    $stack = AnsweringListener::named(A_STACKS_NAME, 0);
 
     expect(raisedBy(static fn(): mixed => trusting($stack)->answer(askingTheName($stack), '127.0.0.1', aCall(Duration::ofMilliseconds(400)), false)))
         ->toBeInstanceOf(NetworkTimeoutException::class);
 });
 
 it('says an encrypted peer that hung up answered nothing, with the wait not over', function (): void {
-    $stack = AnsweringListener::named(A_NAME, 1);
+    $stack = AnsweringListener::named(A_STACKS_NAME, 1);
 
     $raised = raisedBy(static fn(): mixed => trusting($stack)->answer(askingTheName($stack), '127.0.0.1', aCall(aWait()), false));
 
@@ -222,7 +222,7 @@ it('says an encrypted peer that hung up answered nothing, with the wait not over
 });
 
 it('stops reading an encrypted answer once the wait is over', function (): void {
-    $stack = AnsweringListener::named(A_NAME, 2, '-', '10');
+    $stack = AnsweringListener::named(A_STACKS_NAME, 2, '-', '10');
 
     $raised = raisedBy(static fn(): mixed => trusting($stack)->answer(askingTheName($stack), '127.0.0.1', aCall(Duration::ofMilliseconds(400)), false));
 
@@ -231,7 +231,7 @@ it('stops reading an encrypted answer once the wait is over', function (): void 
 });
 
 it('gives each read of an encrypted answer only what is left of the wait', function (): void {
-    $stack = AnsweringListener::named(A_NAME, 2, '-', '10');
+    $stack = AnsweringListener::named(A_STACKS_NAME, 2, '-', '10');
     $call = Call::on(ReadRequest::envelope('/api/status'), Duration::ofSeconds(20), new FakeClock([0.0, 0.0, 0.0, 19.9, 20.0]));
     $clock = new SystemClock();
     $began = $clock->elapsedSeconds();
@@ -243,7 +243,7 @@ it('gives each read of an encrypted answer only what is left of the wait', funct
 });
 
 it('asks an encrypted peer within the wait, for its name, over no older protocol than the transport speaks', function (): void {
-    $stack = AnsweringListener::named(A_NAME);
+    $stack = AnsweringListener::named(A_STACKS_NAME);
     $call = Call::on(ReadRequest::envelope('/api/status'), Duration::ofSeconds(20), new FakeClock([0.0, 4.0]));
 
     $handle = trusting($stack)->answer(askingTheName($stack), '127.0.0.1', $call, true)->getBody()->detach();
@@ -253,12 +253,12 @@ it('asks an encrypted peer within the wait, for its name, over no older protocol
     }
 
     expect(stream_context_get_options($handle))->toMatchArray([
-        'ssl' => ['peer_name' => A_NAME, 'min_proto_version' => STREAM_CRYPTO_PROTO_TLSv1_2, 'cafile' => $stack->certificate()],
+        'ssl' => ['peer_name' => A_STACKS_NAME, 'min_proto_version' => STREAM_CRYPTO_PROTO_TLSv1_2, 'cafile' => $stack->certificate()],
     ])->toHaveKey('http.timeout', 16.0);
 });
 
 it('puts back whatever handled warnings before', function (): void {
-    $stack = AnsweringListener::named(A_NAME);
+    $stack = AnsweringListener::named(A_STACKS_NAME);
     /** @var ArrayObject<int, string> $heard */
     $heard = new ArrayObject();
     set_error_handler(static function (int $level, string $message) use ($heard): bool {
