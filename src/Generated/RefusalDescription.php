@@ -209,7 +209,7 @@ final class RefusalDescription
             RefusalCode::NotWaiting => 'Raised where the request named is not one that is waiting on anybody.',
             RefusalCode::NoReason => 'Raised where a request was turned down and the reason said nothing.',
             RefusalCode::Nobody => 'Raised where nobody in the household goes by the name that was given.',
-            RefusalCode::NeverHere => 'Raised where the request service holds no account for somebody who has one here.',
+            RefusalCode::NeverHere => 'Raised where the request service holds no account for somebody who has one here, and made none when it was asked to.',
             RefusalCode::NothingMeasured => 'Raised when a limit is expressed as a share of a line nothing has measured.',
             RefusalCode::NoZone => 'Raised when a schedule is asked for and nothing says which zone the clients would read it in.',
             RefusalCode::LimitUnreadable => 'Raised when what was asked for could not be read as a limit, a window or a cap.',
