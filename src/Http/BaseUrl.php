@@ -7,6 +7,9 @@ namespace Lemonfiber\Sdk\Http;
 use function array_all;
 use function array_intersect;
 use function array_keys;
+use function array_map;
+use function array_unique;
+use function array_values;
 use function filter_var;
 use function inet_pton;
 
@@ -14,6 +17,8 @@ use Lemonfiber\Sdk\Exception\ConfigurationProblem;
 
 use function parse_url;
 use function rtrim;
+use function sprintf;
+use function str_contains;
 use function str_starts_with;
 use function strtolower;
 use function trim;
@@ -44,11 +49,15 @@ final readonly class BaseUrl
      */
     private const array FORBIDDEN_PARTS = ['user', 'pass', 'query', 'fragment'];
 
+    /**
+     * @param  list<string>  $reached
+     */
     private function __construct(
         private string $value,
         private ?CertificatePin $pin,
         private string $authority,
         private string $origin,
+        private array $reached,
     ) {}
 
     /**
@@ -60,11 +69,14 @@ final readonly class BaseUrl
             throw ConfigurationProblem::portOutOfRange($port);
         }
 
-        return new self('http://127.0.0.1:' . $port, null, '127.0.0.1:' . $port, 'http://127.0.0.1:' . $port);
+        return new self('http://127.0.0.1:' . $port, null, '127.0.0.1:' . $port, 'http://127.0.0.1:' . $port, []);
     }
 
     /**
      * An address on this machine, which needs no pin and accepts none.
+     *
+     * A name is resolved here and nowhere later: it is accepted where every
+     * address it resolves to is loopback, and is reached at those addresses.
      *
      * @throws ConfigurationProblem
      */
@@ -72,11 +84,26 @@ final readonly class BaseUrl
     {
         $parts = self::partsOf($address);
 
-        if (! self::isOnThisMachine(self::hostIn($parts), $resolver ?? new SystemHostResolver())) {
-            throw ConfigurationProblem::addressIsNotOnThisMachine(self::hostIn($parts));
+        $host = self::hostIn($parts);
+        $bare = trim($host, '[]');
+        $literal = filter_var($bare, FILTER_VALIDATE_IP) !== false;
+        $reached = [];
+
+        if (! $literal) {
+            $reached = array_values(array_unique(($resolver ?? new SystemHostResolver())->addressesFor($bare)));
         }
 
-        return new self(self::assemble($parts), null, self::authorityOf($parts), self::originOf($parts));
+        if (! self::isOnThisMachine($literal, $bare, $reached)) {
+            throw ConfigurationProblem::addressIsNotOnThisMachine($host);
+        }
+
+        return new self(
+            self::assemble($parts),
+            null,
+            self::authorityOf($parts),
+            self::originOf($parts),
+            array_map(self::asAHost(...), $reached),
+        );
     }
 
     /**
@@ -93,7 +120,7 @@ final readonly class BaseUrl
             throw ConfigurationProblem::pinnedAddressIsNotEncrypted($scheme);
         }
 
-        return new self(self::assemble($parts), $pin, self::authorityOf($parts), self::originOf($parts));
+        return new self(self::assemble($parts), $pin, self::authorityOf($parts), self::originOf($parts), []);
     }
 
     /**
@@ -111,6 +138,21 @@ final readonly class BaseUrl
     public function authority(): string
     {
         return $this->authority;
+    }
+
+    /**
+     * The addresses a name on this machine is reached at, in the order they are
+     * tried, each written as a URL writes a host.
+     *
+     * They are the ones the name resolved to when it was given, so a name that
+     * resolves elsewhere later is reached nowhere new. A written out address and
+     * any address held to a pin are reached as they are written, and answer none.
+     *
+     * @return list<string>
+     */
+    public function reachedAt(): array
+    {
+        return $this->reached;
     }
 
     /**
@@ -215,25 +257,27 @@ final readonly class BaseUrl
         return strtolower(self::schemeIn($parts) . '://' . self::authorityOf($parts));
     }
 
-    private static function isOnThisMachine(string $host, HostResolver $resolver): bool
+    /**
+     * Whether a written out address is loopback, or every address a name resolved to is.
+     *
+     * @param  list<string>  $resolved
+     */
+    private static function isOnThisMachine(bool $literal, string $host, array $resolved): bool
     {
-        $bare = trim($host, '[]');
-
-        if (self::isLiteralAddress($bare)) {
-            return self::isLoopbackAddress($bare);
+        if ($literal) {
+            return self::isLoopbackAddress($host);
         }
 
-        $addresses = $resolver->addressesFor($bare);
-
-        if ($addresses === []) {
-            return false;
-        }
-        return array_all($addresses, fn(string $address): bool => self::isLoopbackAddress($address));
+        return $resolved !== [] && array_all($resolved, self::isLoopbackAddress(...));
     }
 
-    private static function isLiteralAddress(string $host): bool
+    private static function asAHost(string $address): string
     {
-        return filter_var($host, FILTER_VALIDATE_IP) !== false;
+        if (str_contains($address, ':')) {
+            return sprintf('[%s]', $address);
+        }
+
+        return $address;
     }
 
     private static function isLoopbackAddress(string $address): bool

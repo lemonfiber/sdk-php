@@ -6,6 +6,7 @@ namespace Lemonfiber\Sdk\Events;
 
 use Generator;
 use Lemonfiber\Sdk\Exception\StreamInterrupted;
+use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\Time\Clock;
 use Lemonfiber\Sdk\Time\Duration;
 
@@ -34,6 +35,7 @@ final readonly class EventStream
      * @return Generator<int, ServerEvent>
      *
      * @throws StreamInterrupted
+     * @throws UnreadableResponse where an event is larger than may be held
      */
     public function listen(?string $lastEventId = null): Generator
     {

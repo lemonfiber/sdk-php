@@ -20,7 +20,11 @@ $client = Client::onPort(9000, $token, Duration::ofSeconds(10));
 ```
 
 `Client::at('http://localhost:9000', $token, $wait)` does the same from an
-address. It refuses any address that is not on this machine.
+address. It refuses any address that is not on this machine. A name is resolved
+once, when the client is built. It is accepted where every address it resolves to
+is loopback, and every request and the event stream go to those addresses, never
+to a proxy the environment names. The system resolver is asked for IPv4 addresses
+alone, so a stack listening only on `::1` is given as `http://[::1]:9000`.
 
 ### From another machine
 
@@ -420,6 +424,10 @@ is reopened from the last event it carried, up to five times in a row
 (`reconnectLimit`). Values gathered before the break are marked stale rather than
 shown as current.
 
+One event's data, and one line of it, may be 16 MiB (16,777,216 bytes) at most. A
+stream that sends more raises `UnreadableResponse`, and is not opened again. How
+much a stream sends in all is not limited.
+
 ## Errors
 
 Every exception this client raises implements `Exception\Problem`. The ones you
@@ -448,7 +456,7 @@ try {
 | `CertificateWasRefused` | Something answered at a pinned address with a different certificate. `presented()` and `pinned()` give both digests       |
 | `ConfigurationProblem`  | An address, port, token or fingerprint you passed cannot be used. Nothing was sent                                        |
 | `ApiVersionMismatch`    | The answer is in an `api_version` this package does not speak; the message names both                                     |
-| `UnreadableResponse`    | What arrived was not a lemonfiber envelope                                                                                |
+| `UnreadableResponse`    | What arrived was not a lemonfiber envelope, or was an event larger than one may be                                        |
 | `UnexpectedKind`        | A typed envelope class was handed another kind                                                                            |
 | `NoSuchJob`             | The job name was not made by this run of lemonfiber                                                                       |
 | `PasswordWasRefused`    | `Admission` was given a wrong password                                                                                    |

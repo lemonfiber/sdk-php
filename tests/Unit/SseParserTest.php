@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Lemonfiber\Sdk\Events\SseParser;
+use Lemonfiber\Sdk\Exception\UnreadableResponse;
 
 it('reads one event', function (): void {
     $events = new SseParser()->feed("event: status\ndata: {\"a\":1}\n\n");
@@ -146,4 +147,57 @@ it('reads several events out of one arrival', function (): void {
     expect($events)->toHaveCount(2)
         ->and($events[0]->data)->toBe('one')
         ->and($events[1]->data)->toBe('two');
+});
+
+const THE_MOST_AN_EVENT_MAY_BE = 16_777_216;
+
+const HALF_OF_IT = 8_388_608;
+
+it('refuses an unfinished line longer than an event may be, naming the limit', function (): void {
+    $parser = new SseParser();
+
+    expect($parser->feed(str_repeat('x', HALF_OF_IT)))->toBe([])
+        ->and($parser->feed(str_repeat('x', HALF_OF_IT)))->toBe([])
+        ->and(fn(): array => $parser->feed('x'))
+        ->toThrow(UnreadableResponse::class, 'an event larger than the 16777216 bytes one is at most');
+});
+
+it('refuses an unfinished event whose lines come to more than one may be, naming the limit', function (): void {
+    $parser = new SseParser();
+    $half = 'data: ' . str_repeat('x', HALF_OF_IT) . "\n";
+
+    expect($parser->feed($half))->toBe([])
+        ->and(fn(): array => $parser->feed($half))
+        ->toThrow(UnreadableResponse::class, 'an event larger than the 16777216 bytes one is at most');
+});
+
+it('reads an event exactly as large as one may be', function (): void {
+    $parser = new SseParser();
+    $parser->feed('data: ' . str_repeat('x', HALF_OF_IT) . "\n");
+    $events = $parser->feed('data: ' . str_repeat('x', HALF_OF_IT - 1) . "\n\n");
+
+    expect(strlen($events[0]->data))->toBe(THE_MOST_AN_EVENT_MAY_BE);
+});
+
+it('reads a stream past that length where no one event in it comes near', function (): void {
+    $parser = new SseParser();
+    $quarter = 'data: ' . str_repeat('x', intdiv(HALF_OF_IT, 2)) . "\n\n";
+    $read = 0;
+
+    foreach (range(1, 6) as $_) {
+        $read += count($parser->feed($quarter . ': a sign of life'));
+        $read += count($parser->feed("\n\n"));
+    }
+
+    expect($read)->toBe(6);
+});
+
+it('joins a line that arrives in many pieces', function (): void {
+    $parser = new SseParser();
+
+    foreach (['da', 'ta: o', '', 'ne', "\r", '', "\ndata: two\r", "\r"] as $piece) {
+        expect($parser->feed($piece))->toBe([]);
+    }
+
+    expect($parser->feed(':')[0]->data)->toBe("one\ntwo");
 });

@@ -120,4 +120,12 @@ final class UnreadableResponse extends RuntimeException implements AnswerUnusabl
             Picture::MOST_BYTES,
         ));
     }
+
+    public static function eventTooLarge(int $most): self
+    {
+        return new self(sprintf(
+            'Live updates carried an event larger than the %d bytes one is at most, so none of it was kept.',
+            $most,
+        ));
+    }
 }

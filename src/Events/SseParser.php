@@ -4,53 +4,75 @@ declare(strict_types=1);
 
 namespace Lemonfiber\Sdk\Events;
 
-use function implode;
+use function array_pop;
+use function explode;
+
+use Lemonfiber\Sdk\Exception\UnreadableResponse;
+
 use function str_contains;
+use function str_ends_with;
+use function str_replace;
 use function str_starts_with;
-use function strcspn;
 use function strlen;
 use function strpos;
 use function substr;
 
 /**
  * Turns arriving bytes into events, holding partial lines until the rest arrives.
+ *
+ * Neither what is held of an unfinished line nor the data of an unfinished
+ * event grows past {@see LARGEST} bytes: a stream that sends more of either is
+ * refused rather than held. Each is counted on its own and given back as it
+ * ends, so a stream of any length is read while its events stay below that.
  */
 final class SseParser
 {
-    private const string DEFAULT_KIND = 'message';
+    /** The most bytes one event's data, or one unfinished line, may hold. */
+    private const int LARGEST = 16 * 1024 * 1024;
 
-    private const string LINE_TERMINATORS = "\r\n";
+    private const string DEFAULT_KIND = 'message';
 
     private const string CARRIAGE_RETURN = "\r";
 
     private const string LINE_FEED = "\n";
 
-    private string $buffer = '';
+    /** The line that has not ended yet. */
+    private string $line = '';
+
+    /** A carriage return what arrived ended on, held until what follows says whether a line feed is part of the same ending. */
+    private string $returned = '';
 
     private string $kind = '';
 
-    /**
-     * @var list<string>
-     */
-    private array $data = [];
+    /** The unfinished event's data, its lines joined, or null where it has none. */
+    private ?string $data = null;
 
     public function __construct(private ?string $lastEventId = null) {}
 
     /**
      * @return list<ServerEvent>
+     *
+     * @throws UnreadableResponse where an event, or a line of one, is larger than may be held
      */
     public function feed(string $chunk): array
     {
-        $this->buffer .= $chunk;
-
+        $lines = $this->linesIn($this->returned . $chunk);
+        $unfinished = array_pop($lines);
         $events = [];
 
-        while (($line = $this->takeLine()) !== null) {
-            $event = $this->consume($line);
+        foreach ($lines as $line) {
+            $event = $this->consume($this->line . $line);
+            $this->line = '';
 
             if ($event instanceof ServerEvent) {
                 $events[] = $event;
             }
+        }
+
+        $this->line .= $unfinished;
+
+        if (strlen($this->line) > self::LARGEST) {
+            throw UnreadableResponse::eventTooLarge(self::LARGEST);
         }
 
         return $events;
@@ -64,30 +86,21 @@ final class SseParser
         return $this->lastEventId;
     }
 
-    private function takeLine(): ?string
+    /**
+     * What arrived, cut at every line's end, the last of it the line that has not ended.
+     *
+     * @return non-empty-list<string>
+     */
+    private function linesIn(string $arrived): array
     {
-        $length = strcspn($this->buffer, self::LINE_TERMINATORS);
+        $this->returned = '';
 
-        if ($length === strlen($this->buffer)) {
-            return null;
+        if (str_ends_with($arrived, self::CARRIAGE_RETURN)) {
+            $this->returned = self::CARRIAGE_RETURN;
+            $arrived = substr($arrived, 0, -1);
         }
 
-        $skip = 1;
-
-        if ($this->buffer[$length] === self::CARRIAGE_RETURN) {
-            if ($length + 1 === strlen($this->buffer)) {
-                return null;
-            }
-
-            if ($this->buffer[$length + 1] === self::LINE_FEED) {
-                $skip = 2;
-            }
-        }
-
-        $line = substr($this->buffer, 0, $length);
-        $this->buffer = substr($this->buffer, $length + $skip);
-
-        return $line;
+        return explode(self::LINE_FEED, str_replace(["\r\n", self::CARRIAGE_RETURN], self::LINE_FEED, $arrived));
     }
 
     private function consume(string $line): ?ServerEvent
@@ -120,9 +133,25 @@ final class SseParser
         if ($name === 'event') {
             $this->kind = $value;
         } elseif ($name === 'data') {
-            $this->data[] = $value;
+            $this->gather($value);
         } elseif ($name === 'id' && ! str_contains($value, "\0")) {
             $this->lastEventId = $value;
+        }
+    }
+
+    /**
+     * @throws UnreadableResponse
+     */
+    private function gather(string $line): void
+    {
+        if ($this->data === null) {
+            $this->data = $line;
+        } else {
+            $this->data .= self::LINE_FEED . $line;
+        }
+
+        if (strlen($this->data) > self::LARGEST) {
+            throw UnreadableResponse::eventTooLarge(self::LARGEST);
         }
     }
 
@@ -131,10 +160,10 @@ final class SseParser
         $data = $this->data;
         $kind = $this->kind;
 
-        $this->data = [];
+        $this->data = null;
         $this->kind = '';
 
-        if ($data === []) {
+        if ($data === null) {
             return null;
         }
 
@@ -144,7 +173,7 @@ final class SseParser
 
         return new ServerEvent(
             $kind,
-            implode(self::LINE_FEED, $data),
+            $data,
             $this->lastEventId,
         );
     }
