@@ -9,18 +9,19 @@ declare(strict_types=1);
 // picture stating no length, sends `body` bytes of it, and holds the connection
 // open as status 0 does. Started as:
 //
-//   answering-listener.php <tcp|tls> <host> <heard-file> <status> <location or -> <body>
+//   answering-listener.php <tcp|tls> <host> <heard-file> <status> <location or -> <body> <name>
 //
-// It writes the port it listens on, and the digest of the certificate it
+// The certificate is signed for `name`, and written beside the heard file as
+// `<heard-file>.pem`. It writes the port it listens on, and the digest of the certificate it
 // presents or "-", on one line for the test that started it.
 
 $given = $_SERVER['argv'] ?? null;
 
-if (! is_array($given) || count($given) !== 7) {
-    throw new RuntimeException('started without the six things it answers with');
+if (! is_array($given) || count($given) !== 8) {
+    throw new RuntimeException('started without the seven things it answers with');
 }
 
-[, $mode, $host, $heard, $status, $location, $body] = array_map(
+[, $mode, $host, $heard, $status, $location, $body, $name] = array_map(
     static fn(mixed $one): string => match (true) {
         is_string($one) => $one,
         default => '',
@@ -34,7 +35,7 @@ $digest = '-';
 if ($mode === 'tls') {
     $key = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
     $request = match (true) {
-        $key instanceof OpenSSLAsymmetricKey => openssl_csr_new(['commonName' => '127.0.0.1'], $key),
+        $key instanceof OpenSSLAsymmetricKey => openssl_csr_new(['commonName' => $name], $key),
         default => false,
     };
     $certificate = match (true) {
@@ -58,6 +59,7 @@ if ($mode === 'tls') {
     }
 
     file_put_contents($pem, $certificatePem . $keyPem);
+    file_put_contents($heard . '.pem', $certificatePem);
     $context = ['ssl' => ['local_cert' => $pem, 'verify_peer' => false]];
     $digest = (string) openssl_x509_fingerprint($certificate, 'sha256');
 }
@@ -74,9 +76,9 @@ if ($listening === false) {
     throw new RuntimeException('nothing could listen');
 }
 
-$name = (string) stream_socket_get_name($listening, false);
+$listensAt = (string) stream_socket_get_name($listening, false);
 
-fwrite(STDOUT, substr($name, (int) strrpos($name, ':') + 1) . ' ' . $digest . "\n");
+fwrite(STDOUT, substr($listensAt, (int) strrpos($listensAt, ':') + 1) . ' ' . $digest . "\n");
 
 set_error_handler(static fn(): bool => true);
 

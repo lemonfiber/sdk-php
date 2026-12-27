@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lemonfiber\Sdk\Time;
 
+use function ceil;
 use function intdiv;
 
 use Lemonfiber\Sdk\Exception\ConfigurationProblem;
@@ -37,6 +38,16 @@ final readonly class Duration
     public static function ofSeconds(int $seconds): self
     {
         return self::ofMilliseconds($seconds * self::MILLISECONDS_PER_SECOND);
+    }
+
+    /**
+     * A number of seconds that need not be whole, no shorter than it was given.
+     *
+     * @throws ConfigurationProblem
+     */
+    public static function ofFractionalSeconds(float $seconds): self
+    {
+        return self::ofMilliseconds((int) ceil($seconds * self::MILLISECONDS_PER_SECOND));
     }
 
     /**

@@ -58,8 +58,11 @@ final class AnsweringListener
     public function __destruct()
     {
         proc_terminate($this->process);
-        if (is_file($this->heard)) {
-            unlink($this->heard);
+
+        foreach ([$this->heard, $this->certificate()] as $kept) {
+            if (is_file($kept)) {
+                unlink($kept);
+            }
         }
     }
 
@@ -77,6 +80,14 @@ final class AnsweringListener
     public static function encrypted(int $status = 200, string $location = '-', string $body = self::AN_ENVELOPE): self
     {
         return self::start('tls', 'https', '127.0.0.1', $status, $location, $body);
+    }
+
+    /**
+     * A peer over an encrypted connection, presenting a certificate signed for that name and no other.
+     */
+    public static function named(string $name, int $status = 200, string $location = '-', string $body = self::AN_ENVELOPE): self
+    {
+        return self::start('tls', 'https', '127.0.0.1', $status, $location, $body, $name);
     }
 
     /**
@@ -116,6 +127,14 @@ final class AnsweringListener
     }
 
     /**
+     * The file holding the certificate an encrypted peer presents.
+     */
+    public function certificate(): string
+    {
+        return $this->heard . '.pem';
+    }
+
+    /**
      * The head of every request it was sent, one after another.
      */
     public function heard(): string
@@ -129,7 +148,7 @@ final class AnsweringListener
         return $said;
     }
 
-    private static function start(string $mode, string $scheme, string $host, int $status, string $location, string $body): self
+    private static function start(string $mode, string $scheme, string $host, int $status, string $location, string $body, string $name = '127.0.0.1'): self
     {
         $heard = tempnam(sys_get_temp_dir(), 'heard');
 
@@ -139,7 +158,7 @@ final class AnsweringListener
 
         $pipes = [];
         $process = proc_open(
-            [PHP_BINARY, __DIR__ . '/answering-listener.php', $mode, $host, $heard, (string) $status, $location, $body],
+            [PHP_BINARY, __DIR__ . '/answering-listener.php', $mode, $host, $heard, (string) $status, $location, $body, $name],
             [1 => ['pipe', 'w']],
             $pipes,
         );

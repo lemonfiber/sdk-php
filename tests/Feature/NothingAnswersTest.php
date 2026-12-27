@@ -11,26 +11,6 @@ use Lemonfiber\Sdk\Repair;
 use Lemonfiber\Sdk\WhyNothingAnswered;
 
 /**
- * A port on this machine that nothing is listening on.
- *
- * Taken from the system and let go of again, so the connection is refused at
- * once rather than waited on.
- */
-function aPortNothingListensOn(): int
-{
-    $server = stream_socket_server('tcp://127.0.0.1:0');
-
-    if ($server === false) {
-        throw new RuntimeException('no port could be taken to let go of');
-    }
-
-    $name = (string) stream_socket_get_name($server, false);
-    fclose($server);
-
-    return (int) substr($name, (int) strrpos($name, ':') + 1);
-}
-
-/**
  * What a failure says: its message and, where nothing answered, the reason it gives.
  */
 function everythingAFailureSays(Throwable $raised): string

@@ -10,6 +10,7 @@ use Lemonfiber\Sdk\Events\HeldValues;
 use Lemonfiber\Sdk\Exception\ApiVersionMismatch;
 use Lemonfiber\Sdk\Exception\ConfigurationProblem;
 use Lemonfiber\Sdk\Exception\StreamInterrupted;
+use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\Tests\Support\FakeClock;
 use Lemonfiber\Sdk\Tests\Support\FakeEventSource;
 use Lemonfiber\Sdk\Time\Duration;
@@ -173,4 +174,17 @@ it('refuses an event speaking another version rather than handing it on', functi
 it('refuses a limit below zero', function (): void {
     expect(fn(): array => feedOver([[]], -1))
         ->toThrow(ConfigurationProblem::class, '-1 was given');
+});
+
+it('stops at an event larger than one may be, and does not open the stream again for it', function (): void {
+    [$feed, $source] = feedOver([
+        [sseEnvelope('status', ['health' => 'healthy']), str_repeat('x', 16 * 1024 * 1024 + 1)],
+        [sseEnvelope('status', ['health' => 'healthy'])],
+    ], 3);
+
+    [$seen, $thrown] = collect($feed);
+
+    expect($seen)->toHaveCount(1)
+        ->and($thrown)->toBeInstanceOf(UnreadableResponse::class)
+        ->and($source->resumedFrom())->toHaveCount(1);
 });

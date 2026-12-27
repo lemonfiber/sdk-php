@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Lemonfiber\Sdk\Http;
 
+use function array_shift;
+
+use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\TransferException;
 use GuzzleHttp\Handler\StreamHandler;
 use GuzzleHttp\Promise\PromiseInterface;
@@ -11,6 +14,8 @@ use GuzzleHttp\Promise\Utils;
 use GuzzleHttp\RequestOptions;
 use Lemonfiber\Sdk\Exception\ConfigurationProblem;
 use LogicException;
+use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\UriInterface;
 use Saloon\Contracts\Sender;
 use Saloon\Data\FactoryCollection;
@@ -32,6 +37,11 @@ use function sprintf;
  * asks for, only whether to stream the answer is read; every other option is
  * this sender's, so no request turns the pin off, swaps the handler that
  * honours it, or follows an answer somewhere else.
+ *
+ * A name on this machine is reached at the addresses it was checked at, tried in
+ * order until one takes a connection, and is asked for there by its name. It is
+ * never resolved again, and no proxy the environment names is handed the request
+ * of an address without a pin, since a proxy would decide where it goes.
  *
  * An answer pointing elsewhere is not followed, and is raised as the stack not
  * answering: what was asked for did not come back from the stack.
@@ -56,9 +66,10 @@ final readonly class StackSender implements Sender
     private GuzzleSender $transport;
 
     /**
-     * The peer check every request is sent with, where the address carries a pin.
+     * What every request is sent with: the peer check where the address carries a
+     * pin, and no proxy where it carries none.
      *
-     * @var array{}|array{verify: false, stream_context: array{ssl: array{peer_fingerprint: array{sha256: string}}}}
+     * @var array{proxy: ''}|array{verify: false, stream_context: array{ssl: array{peer_fingerprint: array{sha256: string}}}}
      */
     private array $peerCheck;
 
@@ -94,27 +105,11 @@ final readonly class StackSender implements Sender
             throw ConfigurationProblem::requestLeavesTheStack($this->originIn($uri));
         }
 
-        $left = Call::of($pendingRequest)->secondsLeft();
-
-        if ($left <= 0.0) {
-            throw new FatalRequestException(new TransferException(self::OUT_OF_TIME, $request), $pendingRequest);
-        }
-
+        $call = Call::of($pendingRequest);
         $streamed = $pendingRequest->config()->get(RequestOptions::STREAM) === true;
-        $timeout = RequestOptions::TIMEOUT;
-
-        if ($streamed) {
-            $timeout = RequestOptions::READ_TIMEOUT;
-        }
 
         try {
-            $answer = $this->transport->getGuzzleClient()->send($request, [
-                RequestOptions::ALLOW_REDIRECTS => false,
-                RequestOptions::HTTP_ERRORS => false,
-                RequestOptions::STREAM => $streamed,
-                $timeout => $left,
-                ...$this->peerCheck,
-            ]);
+            $answer = $this->reached($request, $call, $streamed, $this->baseUrl->reachedAt());
         } catch (TransferException $nothingAnswered) {
             throw new FatalRequestException($nothingAnswered, $pendingRequest);
         }
@@ -137,7 +132,73 @@ final readonly class StackSender implements Sender
     }
 
     /**
-     * The peer check, where the address carries a pin.
+     * What the first of these addresses to take a connection answered, or the
+     * stack's own address where there are none.
+     *
+     * An address that took no connection was sent nothing, so the next is asked in its place.
+     *
+     * @param  list<string>  $addresses
+     *
+     * @throws TransferException
+     */
+    private function reached(#[SensitiveParameter] RequestInterface $request, Call $call, bool $streamed, array $addresses): ResponseInterface
+    {
+        $address = array_shift($addresses);
+
+        try {
+            return $this->answered($request, $call, $streamed, $address);
+        } catch (ConnectException $notConnected) {
+            if ($addresses === []) {
+                throw $notConnected;
+            }
+
+            return $this->reached($request, $call, $streamed, $addresses);
+        }
+    }
+
+    /**
+     * What was answered at `$address`, asked by the name the request carries, or
+     * at the request's own host where there is none.
+     *
+     * An encrypted name goes through {@see NamedPeer}, since the transport holds
+     * a certificate to the host it connects to and to no other name.
+     *
+     * @throws TransferException
+     */
+    private function answered(#[SensitiveParameter] RequestInterface $request, Call $call, bool $streamed, ?string $address): ResponseInterface
+    {
+        $left = $call->secondsLeft();
+        $uri = $request->getUri();
+
+        if ($left <= 0.0) {
+            throw new TransferException(self::OUT_OF_TIME, $request);
+        }
+
+        if ($address !== null && $uri->getScheme() === 'https') {
+            return new NamedPeer($this->getFactoryCollection())->answer($request, $address, $call, $streamed);
+        }
+
+        if ($address !== null) {
+            $request = $request->withUri($uri->withHost($address), true);
+        }
+
+        $timeout = RequestOptions::TIMEOUT;
+
+        if ($streamed) {
+            $timeout = RequestOptions::READ_TIMEOUT;
+        }
+
+        return $this->transport->getGuzzleClient()->send($request, [
+            RequestOptions::ALLOW_REDIRECTS => false,
+            RequestOptions::HTTP_ERRORS => false,
+            RequestOptions::STREAM => $streamed,
+            $timeout => $left,
+            ...$this->peerCheck,
+        ]);
+    }
+
+    /**
+     * The peer check, where the address carries a pin, and no proxy where it carries none.
      *
      * The digest is compared while the connection is being set up, so a peer
      * that does not match is dropped before a request carrying the token is
@@ -145,12 +206,12 @@ final readonly class StackSender implements Sender
      * trust store, which holds no opinion about a certificate a stack signed
      * itself.
      *
-     * @return array{}|array{verify: false, stream_context: array{ssl: array{peer_fingerprint: array{sha256: string}}}}
+     * @return array{proxy: ''}|array{verify: false, stream_context: array{ssl: array{peer_fingerprint: array{sha256: string}}}}
      */
     private function heldTo(?CertificatePin $pin): array
     {
         if (! $pin instanceof CertificatePin) {
-            return [];
+            return [RequestOptions::PROXY => ''];
         }
 
         return [

@@ -21,7 +21,8 @@ use function stream_set_timeout;
  */
 final readonly class ChunkedReader
 {
-    private const int CHUNK_BYTES = 8192;
+    /** The most bytes one read takes. */
+    public const int CHUNK_BYTES = 8192;
 
     /**
      * @param  resource  $handle

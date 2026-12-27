@@ -6,6 +6,7 @@ use Lemonfiber\Sdk\Exception\ConfigurationProblem;
 use Lemonfiber\Sdk\Http\BaseUrl;
 use Lemonfiber\Sdk\Http\CertificatePin;
 use Lemonfiber\Sdk\Http\HostResolver;
+use Lemonfiber\Sdk\Tests\Support\Resolving;
 
 it('builds an address from a port on this machine', function (): void {
     expect(BaseUrl::onPort(7777)->toString())->toBe('http://127.0.0.1:7777');
@@ -93,20 +94,7 @@ it('refuses an address carrying anything beyond a host, a port and a path', func
  */
 function resolvingTo(array $addresses): HostResolver
 {
-    return new readonly class ($addresses) implements HostResolver {
-        /**
-         * @param list<string> $addresses
-         */
-        public function __construct(private array $addresses) {}
-
-        /**
-         * @return list<string>
-         */
-        public function addressesFor(string $host): array
-        {
-            return $this->addresses;
-        }
-    };
+    return new Resolving($addresses);
 }
 
 it('accepts a name that resolves to loopback', function (string $host, array $to): void {
@@ -228,4 +216,19 @@ it('knows an address anywhere else for somewhere else', function (BaseUrl $base,
     'another scheme, its port unsaid' => [BaseUrl::fromString('http://127.0.0.1'), 'https://127.0.0.1/api/status'],
     'another host, pinned' => [BaseUrl::pinned('https://192.168.1.42:8443', CertificatePin::fromSha256(str_repeat('a', 64))), 'https://192.168.1.43:8443/api/status'],
     'an address that cannot be read' => [BaseUrl::onPort(9000), 'http:///api/status'],
+]);
+
+it('reaches a name at each address it resolved to when it was given, once and in order', function (): void {
+    $address = BaseUrl::fromString('http://localhost:7777', resolvingTo(['::1', '127.0.0.1', '::1', '127.0.0.2']));
+
+    expect($address->reachedAt())->toBe(['[::1]', '127.0.0.1', '127.0.0.2']);
+});
+
+it('reaches an address that is written out, or held to a pin, where it is written', function (BaseUrl $address): void {
+    expect($address->reachedAt())->toBe([]);
+})->with([
+    'a port on this machine' => [fn(): BaseUrl => BaseUrl::onPort(9000)],
+    'a loopback address' => [fn(): BaseUrl => BaseUrl::fromString('http://127.0.0.1:9000', resolvingTo(['127.0.0.2']))],
+    'the sixth version of loopback' => [fn(): BaseUrl => BaseUrl::fromString('http://[::1]:9000', resolvingTo(['127.0.0.2']))],
+    'a pinned name' => [fn(): BaseUrl => BaseUrl::pinned('https://stack.local:9000', aPin())],
 ]);
