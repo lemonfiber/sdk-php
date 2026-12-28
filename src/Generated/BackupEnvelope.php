@@ -16,7 +16,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * The `backup` envelope, shaped as the contract describes it.
  *
  * @phpstan-import-type Scope from Shapes
- * @phpstan-type BackupReport array{pace: Pace, path: string, pruned: list<string>, rehearsed: bool, scope: Scope, sensitive: bool}
+ * @phpstan-type BackupReport array{missing: list<string>, pace: Pace, path: string, pruned: list<string>, rehearsed: bool, scope: Scope, sensitive: bool}
  * @phpstan-type Pace array{brisk: bool, budget: int, moved: int}
  * @phpstan-type Data BackupReport
  */

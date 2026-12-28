@@ -20,18 +20,18 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-import-type PluginProving from Shapes
  * @phpstan-import-type StackEdit from Shapes
  * @phpstan-import-type StackMoveTaken from Shapes
+ * @phpstan-import-type SubstitutionUnran from Shapes
  * @phpstan-import-type Unchecked from Shapes
  * @phpstan-import-type Unclaimed from Shapes
  * @phpstan-import-type Unstopped from Shapes
  * @phpstan-import-type Unvetted from Shapes
+ * @phpstan-import-type UpdateChange from Shapes
  * @phpstan-import-type Volume from Shapes
  * @phpstan-import-type Wiring from Shapes
  * @phpstan-type Ending 'updated'|'not-fetched'|'not-started'|'not-reached'
- * @phpstan-type Jump 'major'|'minor'|'patch'|'untellable'
  * @phpstan-type Room array{found: 'measured', volume: Volume}|array{found: 'unverified', reason: string}
- * @phpstan-type StackUpdateReport array{applied: list<UpdateApplied>, backup?: string|null, changelog: Notes, changes: list<UpdateChange>, claimed?: list<Wiring>, confirmed: bool, guards?: list<StackMoveTaken>, halted?: string|null, held?: list<string>, in_flight: list<string>, moved?: list<StackMoveTaken>, moves?: list<MoveOffered>, offer: string, proved?: list<PluginProving>, pulled_into?: Room|null, rehearsed: bool, stack_edits: list<StackEdit>, state: UpdateState, stopped?: list<string>, unasked?: string|null, unchecked?: list<Unchecked>, unclaimed?: list<Unclaimed>, unstopped?: list<Unstopped>, unvetted?: Unvetted|null}
+ * @phpstan-type StackUpdateReport array{applied: list<UpdateApplied>, backup?: string|null, changelog: Notes, changes: list<UpdateChange>, claimed?: list<Wiring>, confirmed: bool, guards?: list<StackMoveTaken>, halted?: string|null, held?: list<string>, in_flight: list<string>, left_stopped?: list<string>, moved?: list<StackMoveTaken>, moves?: list<MoveOffered>, offer: string, proved?: list<PluginProving>, pulled_into?: Room|null, rehearsed: bool, stack_edits: list<StackEdit>, state: UpdateState, stayed_down?: list<SubstitutionUnran>, stopped?: list<string>, unasked?: string|null, unchecked?: list<Unchecked>, unclaimed?: list<Unclaimed>, unstopped?: list<Unstopped>, unvetted?: Unvetted|null}
  * @phpstan-type UpdateApplied array{detail?: string|null, ending: Ending, from: string, reversal: UpdateReversal, service: string, to: string}
- * @phpstan-type UpdateChange array{because: string, current: string, irreversible: bool, jump: Jump, refused: bool, service: string, target: string}
  * @phpstan-type UpdateReversal 'rollback'|'restore'
  * @phpstan-type UpdateState 'current'|'updates-available'|'updated'|'partial'|'failed'
  * @phpstan-type Data StackUpdateReport

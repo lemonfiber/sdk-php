@@ -52,6 +52,7 @@ enum RefusalCode: string
     case NotARevocation = 'ASK-14';
     case NotRun = 'AUTOMATION-1';
     case QueryRefused = 'AUTOMATION-2';
+    case NothingToKeep = 'BACKUP-8';
     case BundleNotHeld = 'BUNDLE-8';
     case NoWatchData = 'CLEANUP-1';
     case PlanChanged = 'CLEANUP-2';
@@ -116,6 +117,7 @@ enum RefusalCode: string
     case MountUnowned = 'LIFE-17';
     case UnclaimedStopped = 'LIFE-18';
     case UnclaimedRunning = 'LIFE-19';
+    case RestartUnmet = 'LIFE-20';
     case NoSuchDashboard = 'METRICS-1';
     case NoSuchRange = 'METRICS-2';
     case OfferMoved = 'MIGRATE-1';
@@ -281,6 +283,8 @@ enum RefusalCode: string
     case ServiceUnegressed = 'STACK-18';
     case ServiceOwed = 'STACK-19';
     case ServiceWaiting = 'STACK-21';
+    case FenceUnheld = 'STACK-22';
+    case ProjectUnreadable = 'STACK-23';
     case RootRefused = 'STORAGE-9';
     case MovedForGood = 'UNDO-5';
     case UpdateMoved = 'UPDATE-5';
