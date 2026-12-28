@@ -19,6 +19,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\UriInterface;
 use Saloon\Contracts\Sender;
 use Saloon\Data\FactoryCollection;
+use Saloon\Enums\Method;
 use Saloon\Exceptions\Request\FatalRequestException;
 use Saloon\Http\PendingRequest;
 use Saloon\Http\Response;
@@ -54,6 +55,10 @@ use function sprintf;
  * on an address held to a pin; over plain HTTP the transport's own bounds
  * apply to a stream. An attempt with nothing left is not made, and is raised
  * as nothing answering.
+ *
+ * **Whatever is not a read goes out once.** Its connection is its own, since the
+ * transport sends a request again by itself where a connection it had used before
+ * closed without an answer, and the stack may have carried the first one out.
  */
 final readonly class StackSender implements Sender
 {
@@ -188,13 +193,29 @@ final readonly class StackSender implements Sender
             $timeout = RequestOptions::READ_TIMEOUT;
         }
 
-        return $this->transport->getGuzzleClient()->send($request, [
+        return $this->transportFor($request)->getGuzzleClient()->send($request, [
             RequestOptions::ALLOW_REDIRECTS => false,
             RequestOptions::HTTP_ERRORS => false,
             RequestOptions::STREAM => $streamed,
             $timeout => $left,
             ...$this->peerCheck,
         ]);
+    }
+
+    /**
+     * The transport a request is sent through: one of its own for whatever is not a
+     * read, so no connection used before is there to be used again.
+     *
+     * The handler a pinned address is sent through opens a connection for every
+     * request already.
+     */
+    private function transportFor(#[SensitiveParameter] RequestInterface $request): GuzzleSender
+    {
+        if ($request->getMethod() === Method::GET->value || $this->baseUrl->pin() instanceof CertificatePin) {
+            return $this->transport;
+        }
+
+        return new GuzzleSender();
     }
 
     /**

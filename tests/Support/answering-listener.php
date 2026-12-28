@@ -7,7 +7,10 @@ declare(strict_types=1);
 // answers, until long after any wait a test gives a call is over; given the
 // status 1 it hangs up without answering; given the status 2 it answers with a
 // picture stating no length, sends `body` bytes of it, and holds the connection
-// open as status 0 does. Started as:
+// open as status 0 does; given the status 3 it answers the first request it hears,
+// keeps that connection open for more, and hangs up on every later request, over
+// whichever connection it came, writing after each head which connection that was.
+// Started as:
 //
 //   answering-listener.php <tcp|tls> <host> <heard-file> <status> <location or -> <body> <name>
 //
@@ -109,9 +112,21 @@ if ($status === '0') {
     $waitsFor = 1;
 }
 
+// The connection status 3 answered over and keeps open.
+$kept = null;
+$answeredOne = false;
+
 // Until the test that started it ends it.
 for (;;) {
-    $accepted = stream_socket_accept($listening, $waitsFor);
+    $ready = array_filter([$listening, $kept]);
+    $none = null;
+
+    if ($kept !== null && stream_select($ready, $none, $none, $waitsFor) > 0 && in_array($kept, $ready, true)) {
+        $accepted = $kept;
+        $kept = null;
+    } else {
+        $accepted = stream_socket_accept($listening, $waitsFor);
+    }
 
     foreach ($held as $at => [$connection, $heardAt]) {
         if (microtime(true) - $heardAt >= $holdsFor) {
@@ -151,6 +166,24 @@ for (;;) {
         fwrite($accepted, "HTTP/1.1 200 Answered\r\nContent-Type: image/png\r\nConnection: close\r\n\r\n");
         fwrite($accepted, str_repeat('x', (int) $body));
         $held[] = [$accepted, microtime(true)];
+
+        continue;
+    }
+
+    if ($status === '3') {
+        if ($head !== '') {
+            file_put_contents($heard, sprintf("Came-From: %s\n\n", stream_socket_get_name($accepted, true)), FILE_APPEND);
+        }
+
+        if (! $answeredOne && $head !== '') {
+            $answeredOne = true;
+            fwrite($accepted, str_replace(['HTTP/1.1 3 ', "Connection: close\r\n"], ['HTTP/1.1 200 ', ''], $answer));
+            $kept = $accepted;
+
+            continue;
+        }
+
+        fclose($accepted);
 
         continue;
     }

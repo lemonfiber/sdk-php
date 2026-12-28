@@ -111,6 +111,18 @@ final class AnsweringListener
     }
 
     /**
+     * A peer that answers the first request it hears, keeps that connection open, and hangs up on every later request, over plain TCP or, encrypted, presenting its own certificate.
+     */
+    public static function answeringOnce(bool $encrypted = false): self
+    {
+        if ($encrypted) {
+            return self::start('tls', 'https', '127.0.0.1', 3, '-', self::AN_ENVELOPE);
+        }
+
+        return self::start('tcp', 'http', '127.0.0.1', 3, '-', self::AN_ENVELOPE);
+    }
+
+    /**
      * A peer that answers with a picture stating no length, sends that many bytes of it, and then holds the connection open.
      */
     public static function streamingAPicture(int $bytes): self
