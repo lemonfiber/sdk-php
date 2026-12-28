@@ -95,6 +95,7 @@ enum RefusalCode: string
     case FormsConflict = 'FORM-3';
     case AnotherReading = 'GONE-2';
     case NotScheduled = 'HOST-7';
+    case InUse = 'KEPT-2';
     case BadName = 'KEY-1';
     case NotAScope = 'KEY-2';
     case NotAPurpose = 'KEY-3';
@@ -287,6 +288,8 @@ enum RefusalCode: string
     case ProjectUnreadable = 'STACK-23';
     case RootRefused = 'STORAGE-9';
     case MovedForGood = 'UNDO-5';
+    case NoSuchService = 'UPDATE-2';
+    case StillTransferring = 'UPDATE-3';
     case UpdateMoved = 'UPDATE-5';
     case NoSuchFiller = 'WIRE-1';
     case CannotFill = 'WIRE-2';

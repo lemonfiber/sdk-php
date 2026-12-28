@@ -157,6 +157,7 @@ final class ClosedWords
         'UpdateState' => ['current', 'updates-available', 'updated', 'partial', 'failed'],
         'UserFrom' => ['set', 'part-set', 'stack-owner'],
         'VideoKind' => ['tv', 'movies'],
+        'WakesState' => ['on-time', 'late', 'unknown'],
         'WalkthroughState' => ['offered', 'skipped', 'searching', 'grabbing', 'downloading', 'importing', 'complete', 'failed', 'abandoned'],
         'WalkthroughStep' => ['choosing', 'searching', 'grabbing', 'downloading', 'importing', 'scanning', 'available'],
         'WatchPath' => ['household', 'internal'],

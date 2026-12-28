@@ -24,6 +24,7 @@ final class UpdateAction extends ActionRequest
 
     /**
      * @param  bool  $wait  Whether anything still downloading is let finish before the stop.
+     * @param  bool  $interrupt  Whether anything still downloading is interrupted, which an update asks to be told.
      * @param  string|null  $service  The one service to act on instead of the whole stack.
      * @param  string|null  $offer  Carries the operator's yes. What was read before answering — the offer a repair's yes was read in, the listing a restore's was, what a replacement would stop — as it named itself.
      * @param  bool  $confirm  Carries the operator's yes. Whether a cost the action would incur was agreed to in advance.
@@ -31,6 +32,7 @@ final class UpdateAction extends ActionRequest
      */
     public function __construct(
         public readonly bool $wait = false,
+        public readonly bool $interrupt = false,
         public readonly ?string $service = null,
         public readonly ?string $offer = null,
         public readonly bool $confirm = false,
@@ -65,6 +67,7 @@ final class UpdateAction extends ActionRequest
     {
         return [
             'wait' => $this->wait,
+            'interrupt' => $this->interrupt,
             'service' => $this->service,
             'offer' => $this->offer,
             'confirm' => $this->confirm,
