@@ -67,6 +67,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type HouseholdReport array{allows?: string|null, available: bool, filtering?: string|null, findings: list<Obstacle>, members: list<HouseholdMember>, noted: list<string>, policy?: Policy|null, rehearsed: bool}
  * @phpstan-type Installed 'homebrew'|'scoop'|'winget'|'cargo'|'distribution'|'installer'|'elsewhere'|'image'|'untellable'
  * @phpstan-type Instant int
+ * @phpstan-type Jump 'major'|'minor'|'patch'|'untellable'
  * @phpstan-type KeyPurpose 'home-assistant'|'mcp'|'other'
  * @phpstan-type Level 'unknown'|'ample'|'advisory'|'warning'|'critical'|'exhausted'
  * @phpstan-type Limit array{as: 'unlimited'}|array{as: 'share', at: int}|array{as: 'absolute', at: int}
@@ -80,7 +81,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type MemberStanding 'invited'|'expired'|'declined'|'active'|'suspended'
  * @phpstan-type Metered array{down: int, excludes: string, incomplete: list<string>, month: string, up: int}
  * @phpstan-type Moment 'onset'|'resolved'
- * @phpstan-type MoveOffered array{approvals?: list<string>, configured_by?: string|null, plugin: string, service: string, taking?: list<PluginTaking>}
+ * @phpstan-type MoveOffered array{approvals?: list<string>, changes?: list<UpdateChange>, configured_by?: string|null, from?: string|null, plugin: string, service: string, shipped_in?: string|null, taking?: list<PluginTaking>, withdrawn?: string|null}
  * @phpstan-type MovedReport array{from: int, service: string, to: int}
  * @phpstan-type MusicChoice array{format: string, means: string, note: string, scope: string, size_per_hour: string, targets: string}
  * @phpstan-type MusicUnit 'album'|'artist'
@@ -121,7 +122,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type Reason 'no-indexers'|'indexers-failed'|'nothing-matched'|'none-met-the-preset'|'tunnel-down'|'not-grabbed'|'stalled'|'import-failed'|'no-media-server'|'not-visible'
  * @phpstan-type Refusal array{because: string, named: string}
  * @phpstan-type Refused array{at?: Instant|null, expired?: bool, reason: string, told?: Passed|null}
- * @phpstan-type Release array{carried?: string|null, delivers?: string|null, groups: list<Group>, patches?: string|null, released_on?: string|null, tag: string, user_facing: bool, version: string, withdrawn?: string|null}
+ * @phpstan-type Release array{carried?: string|null, delivers?: string|null, groups: list<Group>, notices?: list<string>, patches?: string|null, released_on?: string|null, tag: string, user_facing: bool, version: string, withdrawn?: string|null}
  * @phpstan-type ReleaseSummary array{delivers?: string|null, patches?: string|null, released_on?: string|null, user_facing: bool, version: string, withdrawn?: string|null}
  * @phpstan-type Remedy array{action: string, detail?: string|null}
  * @phpstan-type RequestState 'waiting-for-approval'|'declined'|'failed'|'getting'|'partly-here'|'here'|'gone'
@@ -148,11 +149,12 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type Sharing array{acting?: string|null, applied: bool, cap?: Cap|null, capacity?: Capacity|null, cautions: list<string>, clients: list<Holding>, down: BandwidthReading, means: string, metered?: Metered|null, ratio?: string|null, reached?: Reached|null, rehearsed: bool, respite: RespiteStanding, respite_says?: string|null, restraint: Restraint, rhythm?: Rhythm|null, untouched: list<string>, up: BandwidthReading, zone?: string|null}
  * @phpstan-type Source 'declared'|'observed'
  * @phpstan-type StackEdit array{diff: string, path: string}
- * @phpstan-type StackMoveTaken array{plugin: string, service: string, taken: bool, why?: string|null}
+ * @phpstan-type StackMoveTaken array{from?: string|null, plugin: string, service: string, taken: bool, why?: string|null}
  * @phpstan-type StackProtocol 'usenet'|'torrent'
  * @phpstan-type Stage 'not-monitored'|'monitored'|'searching'|'found'|'grabbed'|'downloading'|'downloaded'|'importing'|'imported'|'available'
  * @phpstan-type Stance 'unchanged'|'pending'|'blocked'|'applied'
  * @phpstan-type StepCame 'answered'|'skipped'|'not-reached'|'unreachable'|'refused'|'withheld'|'declined'|'unexpected'|'uncaptured'|'oversized'
+ * @phpstan-type SubstitutionUnran array{because: string, service: string}
  * @phpstan-type Term array{also_called: list<string>, deep?: string|null, forms: list<string>, short: string, word: string}
  * @phpstan-type TitleKind 'tv'|'movies'|'music'|'books'|'comics'|'audiobooks'|'podcasts'
  * @phpstan-type TitleUnit 'album'|'artist'|'book'|'author'|'series'
@@ -171,6 +173,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type UnsupportedReport array{because: string, what: string}
  * @phpstan-type Unvetted array{overlay: string, services: list<string>}
  * @phpstan-type UpInstallOffered array{approvals?: list<string>, offer?: string|null, plugin: string, taking?: list<PluginTaking>, why?: string|null}
+ * @phpstan-type UpdateChange array{because: string, current: string, irreversible: bool, jump: Jump, refused: bool, service: string, target: string}
  * @phpstan-type UpdateReport array{afterwards: string, asked?: string|null, at?: string|null, carries: string, changed?: string|null, command?: string|null, configuration?: string|null, installed: Installed, instead?: string|null, offered?: string|null, owner?: string|null, replaceable?: bool|null, running: string, standing: SelfUpdateStanding, untold?: string|null}
  * @phpstan-type Validation array{observed: string, outcome: 'valid'}|array{detail: string, outcome: 'rejected'}|array{detail: string, outcome: 'unreachable'}|array{detail: string, outcome: 'degraded'}
  * @phpstan-type ValueOrigin array{origin: 'bundled'}|array{origin: 'operator'}|array{named: string, origin: 'plugin'}|array{origin: 'unknown', why: string}|array{named: string, origin: 'overridden', replaced: mixed}|array{named: string, origin: 'orphaned'}

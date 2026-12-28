@@ -25,7 +25,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-type UninstallConfidence array{complete: bool, unread: list<string>}
  * @phpstan-type UninstallLeft array{by_hand: string, name: string, why: string}
  * @phpstan-type UninstallManifest array{agreement: string, backup?: string|null, bytes: int, coming: list<Coming>, confidence: UninstallConfidence, foreign: list<Foreign>, items: list<Item>, keeps: string, outside: list<Outside>, removes: string, tier: Tier, volume?: string|null}
- * @phpstan-type UninstallRemoval array{state: 'surveyed'}|array{state: 'confirmed'}|array{credentials: list<string>, gone: list<string>, state: 'complete'}|array{credentials: list<string>, gone: list<string>, left: list<UninstallLeft>, state: 'partial'}
+ * @phpstan-type UninstallRemoval array{state: 'surveyed'}|array{state: 'confirmed'}|array{credentials: list<string>, gone: list<string>, not_backed_up: bool, state: 'complete'}|array{credentials: list<string>, gone: list<string>, left: list<UninstallLeft>, not_backed_up: bool, state: 'partial'}
  * @phpstan-type Data Uninstall
  */
 final class UninstallEnvelope

@@ -17,7 +17,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  *
  * @phpstan-import-type CarryingReport from Shapes
  * @phpstan-import-type Stance from Shapes
- * @phpstan-type AdoptReport array{back_up: list<string>, backed_up?: string|null, project?: string|null, refusal?: string|null, rehearsed: bool, stance: Stance, upgrades: list<CarryingReport>}
+ * @phpstan-type AdoptReport array{back_up: list<string>, backed_up?: string|null, not_backed_up: list<string>, project?: string|null, refusal?: string|null, rehearsed: bool, stance: Stance, upgrades: list<CarryingReport>}
  * @phpstan-type Data AdoptReport
  */
 final class AdoptionEnvelope
