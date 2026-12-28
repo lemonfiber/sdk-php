@@ -81,7 +81,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type MemberStanding 'invited'|'expired'|'declined'|'active'|'suspended'
  * @phpstan-type Metered array{down: int, excludes: string, incomplete: list<string>, month: string, up: int}
  * @phpstan-type Moment 'onset'|'resolved'
- * @phpstan-type MoveOffered array{approvals?: list<string>, changes?: list<UpdateChange>, configured_by?: string|null, from?: string|null, plugin: string, service: string, shipped_in?: string|null, taking?: list<PluginTaking>, withdrawn?: string|null}
+ * @phpstan-type MoveOffered array{approvals?: list<string>, changes?: list<UpdateChange>, configured_by?: string|null, from?: string|null, interrupts?: list<string>, plugin: string, service: string, shipped_in?: string|null, taking?: list<PluginTaking>, withdrawn?: string|null}
  * @phpstan-type MovedReport array{from: int, service: string, to: int}
  * @phpstan-type MusicChoice array{format: string, means: string, note: string, scope: string, size_per_hour: string, targets: string}
  * @phpstan-type MusicUnit 'album'|'artist'
@@ -94,7 +94,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type Passed array{at?: Instant|null, to: list<string>}
  * @phpstan-type Period 'active'|'quiet'
  * @phpstan-type Pinned array{fingerprint: string}
- * @phpstan-type Plan array{dropped: list<Dropped>, filtered: list<Filtered>, footprint: Footprint, forms: list<string>, installing?: list<UpInstallOffered>, offer?: string|null, profiles: list<string>, running?: list<string>|null, services: list<string>, vanished?: list<Vanished>}
+ * @phpstan-type Plan array{dropped: list<Dropped>, filtered: list<Filtered>, footprint: Footprint, forms: list<string>, installing?: list<UpInstallOffered>, offer?: string|null, profiles: list<string>, restarts?: list<string>, running?: list<string>|null, services: list<string>, vanished?: list<Vanished>}
  * @phpstan-type PluginConstraint 'status'|'json'|'json_has_keys'|'json_types'|'json_at_least'|'json_array_min'|'json_is_absent'|'content_type'|'body_starts_with'|'exit'|'stdout_starts_with'
  * @phpstan-type PluginEvidence 'recordings'|'service'
  * @phpstan-type PluginFailingAsDeclared array{constraint: PluginConstraint, fixture: string, held: string, place?: string|null, reason: string}
@@ -167,6 +167,8 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type UndoNoted array{because: string, target: string}
  * @phpstan-type UndoReversal array{ended?: list<CredentialGrantEnded>, given?: list<CredentialGranted>, left: list<UndoLeft>, noted?: list<UndoNoted>, rehearsed: bool, reversed: list<Undo>}
  * @phpstan-type Unfilled array{by: string, capability: string, files?: string|null, media_types?: list<string>, native?: Apis|null}
+ * @phpstan-type UninstallBackups array{alone: bool, archives: int, at: string, by_hand: string, bytes: int, marked: list<UninstallMarked>, newest?: string|null, newest_made?: Instant|null}
+ * @phpstan-type UninstallMarked array{made: Instant, name: string}
  * @phpstan-type Unit array{medium: 'music', unit: MusicUnit}|array{medium: 'books', unit: BookUnit}
  * @phpstan-type Unrated 'held-back'|'let-through'
  * @phpstan-type Unstopped array{because: string, service: string}
