@@ -39,12 +39,15 @@ final readonly class GeneratedSource
 
     private SchemaTypes $types;
 
+    private GoingAway $goingAway;
+
     public function __construct(
         private string $stamp,
         private int $version,
         private ShapePlan $plan,
     ) {
         $this->types = new SchemaTypes($plan);
+        $this->goingAway = new GoingAway();
     }
 
     /**
@@ -80,7 +83,7 @@ final readonly class GeneratedSource
                 /**
                  * The `%s` envelope, shaped as the contract describes it.
                  *
-                %s * @phpstan-type Data %s
+                %s%s * @phpstan-type Data %s
                  */
                 final class %sEnvelope
                 {
@@ -109,6 +112,7 @@ final readonly class GeneratedSource
                 PHP,
             $this->concealing($type . $aliases),
             $kind,
+            $this->goingAway->lines($this->plan->namedOn($name . 'Envelope')),
             $aliases,
             $type,
             $name,
@@ -136,11 +140,12 @@ final readonly class GeneratedSource
                 %s/**
                  * Every shape more than one kind carries, each named once and imported where it is used.
                  *
-                %s */
+                %s%s */
                 final class %s {}
 
                 PHP,
             $import,
+            $this->goingAway->lines($this->plan->namedOn(ShapePlan::SHARED)),
             $aliases,
             ShapePlan::SHARED,
         );

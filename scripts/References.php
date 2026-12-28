@@ -23,11 +23,11 @@ use function strval;
 final readonly class References
 {
     /**
-     * Keywords that describe a schema without constraining what it matches, the secret mark among them.
+     * Keywords that describe a schema without constraining what it matches, the secret mark and the one of a field going away among them.
      *
      * @var list<string>
      */
-    private const array ANNOTATIONS = ['description', 'title', 'default', 'examples', SecretMark::KEYWORD];
+    private const array ANNOTATIONS = ['description', 'title', 'default', 'examples', GoingAway::KEYWORD, SecretMark::KEYWORD];
 
     /**
      * Every reference in a schema with a constraint sitting beside it.

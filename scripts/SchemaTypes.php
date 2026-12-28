@@ -50,7 +50,7 @@ final readonly class SchemaTypes
         '$comment', '$defs', '$ref', '$schema', 'additionalProperties', 'anyOf', 'const', 'default', 'description',
         'enum', 'examples', 'exclusiveMaximum', 'exclusiveMinimum', 'format', 'items', 'maxItems', 'maxLength',
         'maximum', 'minItems', 'minLength', 'minimum', 'oneOf', 'pattern', 'prefixItems', 'properties', 'required',
-        'title', 'type', 'uniqueItems', SecretMark::KEYWORD,
+        'title', 'type', 'uniqueItems', GoingAway::KEYWORD, SecretMark::KEYWORD,
     ];
 
     /** What a property marked secret arrives as, holding the type the schema gives it. */

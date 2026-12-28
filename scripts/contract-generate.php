@@ -11,6 +11,7 @@ require_once __DIR__ . '/ActionSource.php';
 require_once __DIR__ . '/ClosedWordsSource.php';
 require_once __DIR__ . '/ConcealedArgument.php';
 require_once __DIR__ . '/GeneratedSource.php';
+require_once __DIR__ . '/GoingAway.php';
 require_once __DIR__ . '/HouseholdWords.php';
 require_once __DIR__ . '/KeyCallable.php';
 require_once __DIR__ . '/LineCap.php';
