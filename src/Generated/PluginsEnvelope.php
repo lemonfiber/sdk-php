@@ -31,6 +31,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-import-type StackMoveTaken from Shapes
  * @phpstan-import-type StepCame from Shapes
  * @phpstan-import-type UndoReversal from Shapes
+ * @phpstan-import-type Unsettled from Shapes
  * @phpstan-import-type Unvetted from Shapes
  * @phpstan-import-type Vouch from Shapes
  * @phpstan-import-type Waiting from Shapes
@@ -50,7 +51,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-type PluginGranting array{approval: string, asks?: string|null, credential: string, for: string, of?: string|null, owner: GrantOwner}
  * @phpstan-type PluginInstall array{against?: PluginEvidence|null, asks: list<Wired>, awaits?: list<string>, changes: list<PluginChange>, contests: list<WiringContest>, ended?: list<CredentialGrantEnded>, granting: list<PluginGranting>, overrides: list<PluginOverriding>, proofs: list<PluginProving>, recipes_ran: list<PluginRecipeRan>, recorded: bool, restarts: list<string>, reversed?: UndoReversal|null, secured?: string|null, sharing: list<PluginSharing>, taking: list<PluginTaking>, verified?: PluginVerification|null, waiting: list<Waiting>, would: PluginInstalled}
  * @phpstan-type PluginInstalled array{contributions?: list<Contribution>, declared?: PluginDeclaration, declined?: list<PluginGrant>, description?: string|null, forms?: list<string>, from?: string, granted?: list<PluginGrant>, images?: list<Vouch>, installed_at?: Instant|null, manifest?: string, marked?: list<PluginMark>, name?: string|null, owed?: list<string>, plugin: string, provides?: list<string>, recipes?: list<PluginRecipe>, request_proofs?: list<PluginRequestProof>, revision?: string, run_proofs?: list<PluginRunProof>, services: list<PluginPlaced>, signed?: string, tree?: string, version: string}
- * @phpstan-type PluginInstalls array{agreement?: string|null, demand?: PluginDemand|null, guards?: list<StackMoveTaken>, install?: PluginInstall|null, installed: list<PluginInstalled>, nonconforming?: list<PluginNonconforming>, proof?: PluginReproof|null, rehearsed: bool, removal?: PluginRemoval|null, sources?: list<PluginSource>, substituted?: list<PluginSubstituted>, unproxied?: bool, unvetted?: Unvetted|null, update?: PluginUpdate|null}
+ * @phpstan-type PluginInstalls array{agreement?: string|null, demand?: PluginDemand|null, guards?: list<StackMoveTaken>, install?: PluginInstall|null, installed: list<PluginInstalled>, nonconforming?: list<PluginNonconforming>, proof?: PluginReproof|null, rehearsed: bool, removal?: PluginRemoval|null, sources?: list<PluginSource>, substituted?: list<PluginSubstituted>, unproxied?: bool, unsettled?: list<Unsettled>, unvetted?: Unvetted|null, update?: PluginUpdate|null}
  * @phpstan-type PluginNonconforming array{at: Instant, capability: string, operation: string, plugin: string, why: string}
  * @phpstan-type PluginOverriding array{setting: string, why: string}
  * @phpstan-type PluginPair array{approval?: string, from?: string, origin: string, release?: string, to: string, value: string}

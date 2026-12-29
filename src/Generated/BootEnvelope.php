@@ -16,10 +16,11 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * The `boot` envelope, shaped as the contract describes it.
  *
  * @phpstan-import-type Forwarded from Shapes
+ * @phpstan-import-type Unsettled from Shapes
  * @phpstan-type BootOutcome 'passed'|'failed'|'waiting-for-install'
  * @phpstan-type BootReport array{booted_at?: int|null, declined?: string|null, failed_boots?: int|null, failing_since?: int|null, last_verified?: BootVerification|null, verified?: BootVerification|null}
  * @phpstan-type BootTunnel array{state: 'held'}|array{said: string, state: 'not-established'}|array{state: 'not-checked'}
- * @phpstan-type BootVerification array{against?: int|null, at: int, not_back?: list<string>, outcome: BootOutcome, port?: Forwarded|null, said?: string|null, tunnel: BootTunnel}
+ * @phpstan-type BootVerification array{against?: int|null, at: int, not_back?: list<string>, outcome: BootOutcome, port?: Forwarded|null, said?: string|null, tunnel: BootTunnel, unsettled?: list<Unsettled>}
  * @phpstan-type Data BootReport
  */
 final class BootEnvelope
