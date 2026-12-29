@@ -132,7 +132,7 @@ final class ClosedWords
         'SetupOutcome' => ['applied', 'abandoned', 'already-set-up'],
         'Shape' => ['pipeline', 'library-only'],
         'Shown' => ['claimed', 'demonstrated', 'unproven', 'refuted'],
-        'Sort' => ['container', 'network', 'image', 'path'],
+        'Sort' => ['container', 'network', 'image', 'path', 'job'],
         'Source' => ['declared', 'observed'],
         'StackProtocol' => ['usenet', 'torrent'],
         'Stage' => ['not-monitored', 'monitored', 'searching', 'found', 'grabbed', 'downloading', 'downloaded', 'importing', 'imported', 'available'],

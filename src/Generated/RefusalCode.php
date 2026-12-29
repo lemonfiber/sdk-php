@@ -96,6 +96,7 @@ enum RefusalCode: string
     case AnotherReading = 'GONE-2';
     case NotScheduled = 'HOST-7';
     case InUse = 'KEPT-2';
+    case JobStays = 'KEPT-3';
     case BadName = 'KEY-1';
     case NotAScope = 'KEY-2';
     case NotAPurpose = 'KEY-3';
@@ -119,6 +120,7 @@ enum RefusalCode: string
     case UnclaimedStopped = 'LIFE-18';
     case UnclaimedRunning = 'LIFE-19';
     case RestartUnmet = 'LIFE-20';
+    case RunStillGoing = 'LIFE-22';
     case NoSuchDashboard = 'METRICS-1';
     case NoSuchRange = 'METRICS-2';
     case OfferMoved = 'MIGRATE-1';

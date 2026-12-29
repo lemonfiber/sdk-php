@@ -19,6 +19,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-import-type PluginProving from Shapes
  * @phpstan-import-type StackMoveTaken from Shapes
  * @phpstan-import-type Unchecked from Shapes
+ * @phpstan-import-type Unsettled from Shapes
  * @phpstan-import-type Unstopped from Shapes
  * @phpstan-import-type Unvetted from Shapes
  * @phpstan-import-type Waiting from Shapes
@@ -33,7 +34,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-type SettingDefault array{of: 'core', value: string}|array{of: 'declared', value: string}|array{of: 'per-reader', readers: list<ReaderDefault>}|array{of: 'none'}
  * @phpstan-type SettingMove array{consequence?: string|null, default: SettingDefault, setting: string, value?: string|null, was?: string|null}
  * @phpstan-type SettingRead array{choices?: list<Choosable>|null, default?: string|null, description?: string|null, environment?: string|null, name: string, note?: string|null, readers: list<Reader>, value?: string|null, whose: Owner}
- * @phpstan-type SettingsReport array{change?: SettingChange|null, entered?: SecretEntered|null, guards?: list<StackMoveTaken>, rehearsed: bool, secrets: list<SecretRead>, settings: list<SettingRead>, unvetted?: Unvetted|null, waiting: list<Waiting>}
+ * @phpstan-type SettingsReport array{change?: SettingChange|null, entered?: SecretEntered|null, guards?: list<StackMoveTaken>, rehearsed: bool, secrets: list<SecretRead>, settings: list<SettingRead>, unsettled?: list<Unsettled>, unvetted?: Unvetted|null, waiting: list<Waiting>}
  * @phpstan-type Data SettingsReport
  */
 final class SettingsEnvelope

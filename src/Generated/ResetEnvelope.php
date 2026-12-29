@@ -17,9 +17,10 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  *
  * @phpstan-import-type StackEdit from Shapes
  * @phpstan-import-type StackMoveTaken from Shapes
+ * @phpstan-import-type Unsettled from Shapes
  * @phpstan-import-type Unstopped from Shapes
  * @phpstan-import-type Wiring from Shapes
- * @phpstan-type ResetReport array{confirmed: bool, guards?: list<StackMoveTaken>, not_put_back?: list<Wiring>, offer: string, rehearsed: bool, reverted: list<StackEdit>, reverted_connections: list<string>, unstopped?: list<Unstopped>}
+ * @phpstan-type ResetReport array{confirmed: bool, guards?: list<StackMoveTaken>, not_put_back?: list<Wiring>, offer: string, rehearsed: bool, reverted: list<StackEdit>, reverted_connections: list<string>, unsettled?: list<Unsettled>, unstopped?: list<Unstopped>}
  * @phpstan-type Data ResetReport
  */
 final class ResetEnvelope

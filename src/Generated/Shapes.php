@@ -154,6 +154,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type Stage 'not-monitored'|'monitored'|'searching'|'found'|'grabbed'|'downloading'|'downloaded'|'importing'|'imported'|'available'
  * @phpstan-type Stance 'unchanged'|'pending'|'blocked'|'applied'
  * @phpstan-type StepCame 'answered'|'skipped'|'not-reached'|'unreachable'|'refused'|'withheld'|'declined'|'unexpected'|'uncaptured'|'oversized'
+ * @phpstan-type StillGoing array{service: string, stop: string}
  * @phpstan-type SubstitutionUnran array{because: string, service: string}
  * @phpstan-type Term array{also_called: list<string>, deep?: string|null, forms: list<string>, short: string, word: string}
  * @phpstan-type TitleKind 'tv'|'movies'|'music'|'books'|'comics'|'audiobooks'|'podcasts'
@@ -171,6 +172,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type UninstallMarked array{made: Instant, name: string}
  * @phpstan-type Unit array{medium: 'music', unit: MusicUnit}|array{medium: 'books', unit: BookUnit}
  * @phpstan-type Unrated 'held-back'|'let-through'
+ * @phpstan-type Unsettled array{remedy: Remedy, step: string, why: string}
  * @phpstan-type Unstopped array{because: string, service: string}
  * @phpstan-type UnsupportedReport array{because: string, what: string}
  * @phpstan-type Unvetted array{overlay: string, services: list<string>}
