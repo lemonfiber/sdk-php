@@ -14,10 +14,10 @@
 #
 #   gates   gates / gates
 #   pin-only pin-only / pin-only
-#   ci               checks, tests and coverage, mutation / verdict,
-#                    backward compatibility
+#   ci               checks, tests and coverage, mutation / verdict
 #   sonar            gate / gate
 #   contract-drift   contract-drift / drift
+#   backward-compatibility  backward compatibility
 #
 # `SonarCloud Code Analysis` is required too and is posted by the SonarCloud app
 # rather than by a workflow, so it cannot be waited for by name; `gate / gate`
@@ -32,7 +32,7 @@
 name: awaiting-maintainer
 on:
   workflow_run:
-    workflows: [gates, pin-only, ci, sonar, contract-drift, codeql]
+    workflows: [gates, pin-only, ci, sonar, contract-drift, backward-compatibility, codeql]
     types: [completed]
   pull_request_review:
     types: [submitted]
