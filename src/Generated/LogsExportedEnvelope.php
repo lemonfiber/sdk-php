@@ -15,7 +15,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
 /**
  * The `logs-exported` envelope, shaped as the contract describes it.
  *
- * @phpstan-type LogsExported array{path: string, rehearsed: bool}
+ * @phpstan-type LogsExported array{path: string, rehearsed: bool, unreplaced: string}
  * @phpstan-type Data LogsExported
  */
 final class LogsExportedEnvelope

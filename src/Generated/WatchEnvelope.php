@@ -15,7 +15,9 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
 /**
  * The `watch` envelope, shaped as the contract describes it.
  *
- * @phpstan-type SupervisionReport array{forms: list<string>, reason: string, rehearsed: bool, stopped: bool, would?: Vigil|null}
+ * @phpstan-import-type Unstopped from Shapes
+ * @phpstan-type SupervisionReport array{forms: list<string>, outside: list<Unguarded>, reason: string, rehearsed: bool, services: list<string>, stopped: bool, unstopped: list<Unstopped>, would?: Vigil|null}
+ * @phpstan-type Unguarded array{command: list<string>, service: string}
  * @phpstan-type Vigil array{command: list<string>, every: int, root: string}
  * @phpstan-type Data SupervisionReport
  */

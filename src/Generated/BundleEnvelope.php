@@ -21,7 +21,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-type Filenames bool
  * @phpstan-type Piece array{body: string, name: string}
  * @phpstan-type Taken array{at: Instant, lemonfiber: string, stack: string}
- * @phpstan-type Terms array{filenames: Filenames, revealed: list<string>, window: string}
+ * @phpstan-type Terms array{filenames: Filenames, revealed: list<string>, unreplaced: string, window: string}
  * @phpstan-type Data Bundle
  */
 final class BundleEnvelope

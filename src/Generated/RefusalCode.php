@@ -95,6 +95,7 @@ enum RefusalCode: string
     case FormsConflict = 'FORM-3';
     case AnotherReading = 'GONE-2';
     case NotScheduled = 'HOST-7';
+    case SignsInItself = 'INVITE-12';
     case InUse = 'KEPT-2';
     case JobStays = 'KEPT-3';
     case BadName = 'KEY-1';
