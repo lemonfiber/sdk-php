@@ -29,6 +29,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type ChangelogState 'current'|'pending'|'stale'
  * @phpstan-type Choosable array{description?: string|null, needs: array<string, list<string>>, open: bool, value: string}
  * @phpstan-type Chosen array{chosen: 'derived'}|array{chosen: 'named', door: string}|array{chosen: 'refused', door: Refusal}
+ * @phpstan-type ChosenAt 'page'|'app'|'media-server'
  * @phpstan-type Code string
  * @phpstan-type Condition 'inactive'|'degraded'|'partial'|'active'
  * @phpstan-type ConflictReport array{held_by: string, port: int, wanted_by: string}
@@ -63,7 +64,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type GrantOwner 'service'|'operator'
  * @phpstan-type Group array{entries: list<Entry>, title: string}
  * @phpstan-type Holding array{answer: Answer, client: string, pulling?: Pulling|null}
- * @phpstan-type HouseholdMember array{access: MemberAccess, asking?: MemberAsking|null, claimed: bool, last_seen?: Instant|null, name: string, requests: list<MemberRequest>, standing: MemberStanding, to_hand_over: list<string>}
+ * @phpstan-type HouseholdMember array{access: MemberAccess, asking?: MemberAsking|null, chosen?: PasswordChosen|null, claimed: bool, code_used?: Instant|null, invited_at?: Instant|null, last_seen?: Instant|null, link_until?: Instant|null, locked?: MemberLocked|null, name: string, requests: list<MemberRequest>, standing: MemberStanding, to_hand_over: list<string>, way_in?: WayIn|null, way_said?: string|null}
  * @phpstan-type HouseholdReport array{allows?: string|null, available: bool, filtering?: string|null, findings: list<Obstacle>, members: list<HouseholdMember>, noted: list<string>, policy?: Policy|null, rehearsed: bool, signs_in_itself?: SignsInItself|null}
  * @phpstan-type Installed 'homebrew'|'scoop'|'winget'|'cargo'|'distribution'|'installer'|'elsewhere'|'image'|'untellable'
  * @phpstan-type Instant int
@@ -72,11 +73,13 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type Level 'unknown'|'ample'|'advisory'|'warning'|'critical'|'exhausted'
  * @phpstan-type Limit array{as: 'unlimited'}|array{as: 'share', at: int}|array{as: 'absolute', at: int}
  * @phpstan-type Line array{detail: string, said: string, step: WalkthroughStep}
+ * @phpstan-type LockedHow 'held'|'left-off'|'not-told'
  * @phpstan-type MediaKind 'tv'|'movies'
  * @phpstan-type Medium 'film'|'series'|'episode'|'other'
  * @phpstan-type MemberAccess array{administrator: bool, age_limit?: int|null, disabled: bool, every_library: bool, libraries: list<string>, rated?: Rated|null, restriction: Restriction, unrated: Unrated}
  * @phpstan-type MemberAct 'play'|'ask'|'live-tv'|'sign-in'
  * @phpstan-type MemberAsking array{films: Counted, frees_up?: Instant|null, policy: Policy, standing: AskingStanding, television: Counted}
+ * @phpstan-type MemberLocked array{at: Instant, said: string, standing: LockedHow, until: Instant}
  * @phpstan-type MemberRequest array{also_asked?: list<string>, arrived?: Instant|null, asked?: Instant|null, estimate?: Estimate|null, id: string, kind?: TitleKind|null, media?: string|null, refused?: Refused|null, shelf_id?: string|null, state?: RequestState|null, title?: string|null, unit?: TitleUnit|null, waiting_days?: int|null, year?: int|null}
  * @phpstan-type MemberStanding 'invited'|'expired'|'declined'|'active'|'suspended'
  * @phpstan-type Metered array{down: int, excludes: string, incomplete: list<string>, month: string, up: int}
@@ -92,6 +95,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type Pairing array{caution?: string|null, compare: string, material: PairingMaterial, replacing: string, until: Instant, written: string}
  * @phpstan-type PairingMaterial array{address: string, expires: Instant, fingerprint: string, stack: string}
  * @phpstan-type Passed array{at?: Instant|null, to: list<string>}
+ * @phpstan-type PasswordChosen array{at: Instant, by: ChosenAt}
  * @phpstan-type Period 'active'|'quiet'
  * @phpstan-type Pinned array{fingerprint: string}
  * @phpstan-type Plan array{dropped: list<Dropped>, filtered: list<Filtered>, footprint: Footprint, forms: list<string>, installing?: list<UpInstallOffered>, offer?: string|null, profiles: list<string>, restarts?: list<string>, running?: list<string>|null, services: list<string>, vanished?: list<Vanished>}
@@ -138,7 +142,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type ScheduledService array{fired: bool, health: RunHealth, id: string, last?: ScheduledRun|null, name: string, running: bool, skipped: int}
  * @phpstan-type Scope array{scope: 'whole_stack'}|array{name: string, scope: 'service'}|array{project: string, scope: 'existing', trees: list<Tree>}
  * @phpstan-type SeedSeverity array{severity: 'informational'}|array{breakage: string, remediation: string, severity: 'warning'}
- * @phpstan-type SeedState array{state: 'wired'}|array{left?: string|null, service: string, state: 'restarted'}|array{state: 'already-wired'}|array{state: 'drifted'}|array{path: string, state: 'kept'}|array{state: 'stale'}|array{ours: string, state: 'conflicted', yours?: string|null}|array{state: 'adopted'}|array{state: 'unmanaged'}|array{ours?: string|null, state: 'would-wire', yours?: string|null}|array{state: 'would-adopt'}|array{state: 'taken-back'}|array{state: 'would-take-back'}|array{reason: string, state: 'observed'}|array{reason: string, state: 'unmatched'}|array{credential: string, cure: string, state: 'not-granted'}|array{reason: string, state: 'skipped'}|array{detail: string, state: 'failed'}|array{reason: string, state: 'refused'}
+ * @phpstan-type SeedState array{state: 'wired'}|array{left?: string|null, service: string, state: 'restarted'}|array{state: 'already-wired'}|array{state: 'drifted'}|array{path: string, state: 'kept'}|array{state: 'stale'}|array{ours: string, state: 'conflicted', yours?: string|null}|array{state: 'adopted'}|array{state: 'unmanaged'}|array{ours?: string|null, state: 'would-wire', yours?: string|null}|array{state: 'would-adopt'}|array{state: 'taken-back'}|array{state: 'would-take-back'}|array{reason: string, state: 'observed'}|array{reason: string, state: 'unmatched'}|array{credential: string, cure: string, state: 'not-granted'}|array{reason: string, state: 'left-off'}|array{reason: string, state: 'skipped'}|array{detail: string, state: 'failed'}|array{reason: string, state: 'refused'}
  * @phpstan-type SeedingStanding array{standing: 'never_imported'}|array{ratio: int, standing: 'seeding'}|array{standing: 'left_alone'}
  * @phpstan-type SelfUpdateStanding 'current'|'update-available'|'managed-externally'|'check-failed'
  * @phpstan-type Service array{criticality: Criticality, depends_on: list<string>, describes: string, exit?: int|null, forms: list<string>, id: string, name: string, profile: string, state: ServiceState}
@@ -191,6 +195,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type Waiting array{service: string, wants: list<Wanted>}
  * @phpstan-type WalkthroughStep 'choosing'|'searching'|'grabbing'|'downloading'|'importing'|'scanning'|'available'
  * @phpstan-type Wanted array{choices?: list<string>|null, description?: string|null, kind: 'setting', setting: string}|array{kind: 'secret', secret: string}|array{kind: 'service', service: string}|array{kind: 'beside', service: string}
+ * @phpstan-type WayIn 'invited'|'password'|'code'|'open'|'not-known'
  * @phpstan-type WhenExceeded 'pause'|'throttle'|'continue'
  * @phpstan-type Whose 'stack'|'operator'
  * @phpstan-type Wired array{by: string, origin: ValueOrigin, reaches: Reaches}
