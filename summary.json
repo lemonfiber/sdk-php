@@ -1,7 +1,7 @@
 {
     "format": 1,
-    "commit": "84eb3a261181d5105219f1d3764d13fb9bb9870d",
-    "time": "2026-12-30T07:59:33Z",
+    "commit": "3e9d822ce5b38bd885f4070f12f744a718951560",
+    "time": "2026-12-30T23:03:40Z",
     "verdict": "passed",
     "score": 100.0,
     "trees": [
@@ -93,61 +93,51 @@
         {
             "path": "src/ActionRequest.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
             "path": "src/Admission.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
             "path": "src/Admitted.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
             "path": "src/Base64Url.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
             "path": "src/BundleFile.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
             "path": "src/Client.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
             "path": "src/CodeIssued.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
             "path": "src/Concealed.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
             "path": "src/Contract/Api.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
             "path": "src/DeviceAttestation.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         }
     ]
