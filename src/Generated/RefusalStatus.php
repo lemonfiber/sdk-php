@@ -94,6 +94,7 @@ final class RefusalStatus
             RefusalCode::FormsConflict => 400,
             RefusalCode::AnotherReading => 400,
             RefusalCode::NotScheduled => 404,
+            RefusalCode::SignsInItself => 409,
             RefusalCode::InUse => 409,
             RefusalCode::JobStays => 409,
             RefusalCode::BadName => 400,

@@ -17,7 +17,9 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  *
  * @phpstan-import-type MemberAct from Shapes
  * @phpstan-type PlayOrigin string
- * @phpstan-type StackStanding array{members_mint: bool, plays_from?: PlayOrigin|null, reaches: list<string>, stack?: string|null, stalled: list<MemberAct>, switched_off: list<string>, told: bool, waiting: bool}
+ * @phpstan-type StackStanding array{members_mint: bool, plays_from?: PlayOrigin|null, reaches: list<string>, stack?: string|null, stalled: list<MemberAct>, switched_off: list<string>, told: bool, unready?: list<Unready>, waiting: bool}
+ * @phpstan-type Unready array{action: Unserved, said: string}
+ * @phpstan-type Unserved 'play'|'invite'
  * @phpstan-type Data StackStanding
  */
 final class StandingEnvelope

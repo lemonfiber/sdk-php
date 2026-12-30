@@ -94,6 +94,7 @@ final class RefusalDescription
             RefusalCode::FormsConflict => 'Raised when forms that cannot be combined are named together.',
             RefusalCode::AnotherReading => 'Raised when an agreement names a reading of this machine that is not the one standing now.',
             RefusalCode::NotScheduled => 'Raised when the service named to run on its schedule is no run-and-exit service.',
+            RefusalCode::SignsInItself => 'Said where the media server the household watches from holds none of the accounts lemonfiber makes. An invitation there would be an account in another media server, and the address of one the household does not reach.',
             RefusalCode::InUse => 'Raised when everything kept was to be removed while a service still runs.',
             RefusalCode::JobStays => 'Raised when everything kept was to be removed while a job would not come off this machine.',
             RefusalCode::BadName => 'Raised when a key is asked for under a word that cannot name one.',

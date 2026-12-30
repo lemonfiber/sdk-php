@@ -13,7 +13,7 @@ namespace Lemonfiber\Sdk\Generated;
  *
  * @phpstan-type Action array{does: 'remove', id: string, resource: string}|array{does: 'restore', key: string, value?: string|null, wrote: string}|array{does: 'delete', path: string}|array{does: 'withdraw', key: string, owner: string, path: string, written: int}|array{does: 'rewind', path: string, previous: string, written: int}|array{does: 'reseed', path: string, plugin: string, secret: string, written: int}|array{does: 'move-back', from: string, to: string}|array{does: 'rename-back', from: string, to: string}|array{does: 'keep-copy', to: string, volume: string}|array{current: string, does: 'repin', previous: string}|array{does: 'reconfigure', field: string, id: string, resource: string, value?: string|null}|array{does: 'revoke', name: string}|array{does: 'reinstate', name: string}|array{does: 'revoke-device', name: string}|array{does: 'reinstate-device', name: string}|array{does: 'push-endpoint', name: string}|array{does: 'keep-metadata', serial: int}|array{does: 'let-in', member: string}|array{does: 'leave-cleaned', path: string}|array{does: 'resettle', filed?: string|null, name: string, recorded?: string|null, value?: string|null}|array{does: 'regrab', kind: VideoKind, release: string, title: CuratorId}|array{does: 'unask', kept: string, reference: string, unit: Unit, whole: bool}|array{does: 'regrant', give: bool, grant: PluginGrant, plugin: string}|array{does: 'rehold', earlier?: string|null, filed?: string|null, kept?: string|null, name: string}|array{does: 'unreplaced', service: string}|array{does: 'unrepinned'}|array{does: 'unmoved', service: string}|array{does: 'run', running: bool, service: string}|array{does: 'unrouted', service: string}|array{curator: string, does: 'unsynced'}|array{does: 'leave', path: string}
  * @phpstan-type Address array{caution?: string|null, url: string}
- * @phpstan-type Alert array{affected: list<string>, check: string, exit?: int|null, id?: string|null, kind: string, meaning: string, moment: Moment, notification?: 'problem'|'completion'|'update'|'backup'|'request'|'member'|'ready', remedies: list<string>, severity: ProblemSeverity, summary: string}
+ * @phpstan-type Alert array{affected: list<string>, check: string, exit?: int|null, id?: string|null, kind: string, meaning: string, moment: Moment, notification?: 'problem'|'completion'|'update'|'backup'|'request'|'member'|'ready', remedies: list<Remedy>, severity: ProblemSeverity, summary: string}
  * @phpstan-type Answer array{answered: 'held', down: BandwidthHeld, period?: Period|null, up: BandwidthHeld}|array{answered: 'silent', said: string}
  * @phpstan-type Apis string|list<string>
  * @phpstan-type AskingStanding 'unlimited'|'within-quota'|'near-quota'|'quota-exhausted'
@@ -64,7 +64,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type Group array{entries: list<Entry>, title: string}
  * @phpstan-type Holding array{answer: Answer, client: string, pulling?: Pulling|null}
  * @phpstan-type HouseholdMember array{access: MemberAccess, asking?: MemberAsking|null, claimed: bool, last_seen?: Instant|null, name: string, requests: list<MemberRequest>, standing: MemberStanding, to_hand_over: list<string>}
- * @phpstan-type HouseholdReport array{allows?: string|null, available: bool, filtering?: string|null, findings: list<Obstacle>, members: list<HouseholdMember>, noted: list<string>, policy?: Policy|null, rehearsed: bool}
+ * @phpstan-type HouseholdReport array{allows?: string|null, available: bool, filtering?: string|null, findings: list<Obstacle>, members: list<HouseholdMember>, noted: list<string>, policy?: Policy|null, rehearsed: bool, signs_in_itself?: SignsInItself|null}
  * @phpstan-type Installed 'homebrew'|'scoop'|'winget'|'cargo'|'distribution'|'installer'|'elsewhere'|'image'|'untellable'
  * @phpstan-type Instant int
  * @phpstan-type Jump 'major'|'minor'|'patch'|'untellable'
@@ -147,6 +147,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type SettingReport array{key: string, origin: ValueOrigin, secret: bool, value: string}
  * @phpstan-type Shape 'pipeline'|'library-only'
  * @phpstan-type Sharing array{acting?: string|null, applied: bool, cap?: Cap|null, capacity?: Capacity|null, cautions: list<string>, clients: list<Holding>, down: BandwidthReading, means: string, metered?: Metered|null, ratio?: string|null, reached?: Reached|null, rehearsed: bool, respite: RespiteStanding, respite_says?: string|null, restraint: Restraint, rhythm?: Rhythm|null, untouched: list<string>, up: BandwidthReading, zone?: string|null}
+ * @phpstan-type SignsInItself array{address?: string|null, said: string}
  * @phpstan-type Source 'declared'|'observed'
  * @phpstan-type StackEdit array{diff: string, path: string}
  * @phpstan-type StackMoveTaken array{from?: string|null, plugin: string, service: string, taken: bool, why?: string|null}

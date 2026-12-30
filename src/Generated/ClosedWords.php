@@ -153,6 +153,7 @@ final class ClosedWords
         'TraceConfidence' => ['certain', 'uncertain'],
         'TraceOutcome' => ['grabbed', 'download-failed', 'imported', 'removed'],
         'Unrated' => ['held-back', 'let-through'],
+        'Unserved' => ['play', 'invite'],
         'UpdateReversal' => ['rollback', 'restore'],
         'UpdateState' => ['current', 'updates-available', 'updated', 'partial', 'failed'],
         'UserFrom' => ['set', 'part-set', 'stack-owner'],

@@ -23,7 +23,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-import-type Unvetted from Shapes
  * @phpstan-type LeftBehind array{capability: string, kind: string, said: string}
  * @phpstan-type Substitution array{asked_by: list<string>, capability: string, leaves_behind: list<LeftBehind>, leaves_unfilled: list<Unfilled>, now: string, setting: string, starts: list<string>, stops: list<string>, was?: string|null, why?: string|null}
- * @phpstan-type SubstitutionReport array{agreement: string, applied: bool, ended?: list<CredentialGrantEnded>, guards?: list<StackMoveTaken>, rehearsed: bool, substitution: Substitution, unran?: list<SubstitutionUnran>, unsettled?: list<Unsettled>, unvetted?: Unvetted|null}
+ * @phpstan-type SubstitutionReport array{agreement: string, applied: bool, ended?: list<CredentialGrantEnded>, guards?: list<StackMoveTaken>, rehearsed: bool, signing_in?: string|null, substitution: Substitution, unran?: list<SubstitutionUnran>, unsettled?: list<Unsettled>, unvetted?: Unvetted|null}
  * @phpstan-type Data SubstitutionReport
  */
 final class SubstitutionEnvelope
