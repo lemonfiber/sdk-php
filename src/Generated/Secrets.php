@@ -21,7 +21,7 @@ final class Secrets
     public const array HELD = [
         'admission' => ['fields' => ['token' => true]],
         'grant' => ['fields' => ['token' => true]],
-        'invitation' => ['fields' => ['decline' => true, 'join' => true]],
+        'invitation' => ['fields' => ['code' => true, 'decline' => true, 'join' => true, 'link' => true]],
         'key-claim' => ['fields' => ['link' => true]],
         'minted-key' => ['fields' => ['secret' => true]],
         'play' => ['fields' => ['stream_from' => true]],
