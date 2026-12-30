@@ -106,6 +106,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type PluginMark array{proofs?: list<PluginMarkedProof>|null, service: string, stands: PluginMarkStands}
  * @phpstan-type PluginMarkStands array{is: 'stopped'}|array{because?: string|null, is: 'running'}
  * @phpstan-type PluginMarkedProof array{came_to: PluginVerdict, establishes: string, of: string, proof: string}
+ * @phpstan-type PluginNonconforming array{at: Instant, capability: string, operation: string, plugin: string, why: string}
  * @phpstan-type PluginProving array{asks: string, came_to?: PluginVerdict|null, establishes: string, of?: string|null, proof: string, why: string}
  * @phpstan-type PluginShape 'egress-guard'|'render'
  * @phpstan-type PluginTaking array{approval: string, devices: list<string>, grants: list<string>, grouped: bool, service: string, shape: PluginShape}
