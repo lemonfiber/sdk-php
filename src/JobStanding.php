@@ -41,9 +41,8 @@ use Lemonfiber\Sdk\Generated\Kind;
  * lemonfiber wrote; a name this run never handed out arrives as
  * {@see Exception\NoSuchJob}.
  *
- * The action the name was for is not carried here. It is on the `job` envelope
- * {@see Client::repair()} already answered with, which is where a caller holds
- * it.
+ * The action the name was for is carried while the work is going and where it
+ * ended. Finished work names it by the kind of what it came to.
  *
  * @phpstan-import-type JobEnding from EndedEnvelope
  */
@@ -62,6 +61,11 @@ final readonly class JobStanding
         public string $job,
         private ?Envelope $outcome,
         private string|UnrecognisedWord|null $ending,
+        /**
+         * The action the work carries out, as lemonfiber named it, and none
+         * for work that finished.
+         */
+        public ?string $action = null,
     ) {}
 
     /**
@@ -74,7 +78,7 @@ final readonly class JobStanding
     public static function of(string $job, int $status, Envelope $envelope): self
     {
         if ($envelope->kind === Kind::Ended->value) {
-            return new self($job, null, self::endingIn($envelope->data));
+            return new self($job, null, self::endingIn($envelope->data), self::actionIn($envelope->data));
         }
 
         if ($envelope->kind !== Kind::Job->value) {
@@ -85,7 +89,7 @@ final readonly class JobStanding
             throw UnreadableResponse::namedAt($status);
         }
 
-        return new self($job, null, null);
+        return new self($job, null, null, self::actionIn($envelope->data));
     }
 
     /**
@@ -112,6 +116,18 @@ final readonly class JobStanding
         }
 
         return $ended($this->ending);
+    }
+
+    /**
+     * The action a payload names, or none where it names none in text.
+     */
+    private static function actionIn(mixed $data): ?string
+    {
+        if (is_array($data) && is_string($data['action'] ?? null)) {
+            return $data['action'];
+        }
+
+        return null;
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Lemonfiber\Sdk\Refusal;
 use Lemonfiber\Sdk\Remedy;
+use Lemonfiber\Sdk\Tests\Support\VendoredDefinition;
 
 /**
  * A problem document as lemonfiber writes one, changed where a case says.
@@ -107,4 +108,35 @@ it('reads nothing from a document the contract does not describe', function (mix
 
 it('reads a wait of nothing as no wait left, not as none named', function (): void {
     expect(Refusal::from(aProblemDocument(['retry_after' => 0]))?->retryAfter())->toBe(0);
+});
+
+it('hands on every step of a run that stopped part-way, a word it was not generated with among them', function (): void {
+    $steps = [
+        ['came' => 'answered', 'landed' => true, 'recipe' => 'welcome', 'step' => 'send'],
+        ['came' => 'mislaid', 'landed' => false, 'recipe' => 'welcome', 'step' => 'ask'],
+    ];
+
+    expect(Refusal::from(aProblemDocument(['steps' => $steps]))?->steps())->toBe($steps)
+        ->and(VendoredDefinition::fields('error', 'ProblemStep'))->toEqualCanonicalizing(array_keys($steps[0]))
+        ->and(Refusal::from(aProblemDocument())?->steps())->toBe([]);
+});
+
+it('reads no refusal from steps the contract does not describe', function (mixed $steps): void {
+    expect(Refusal::from(aProblemDocument(['steps' => $steps])))->toBeNull();
+})->with([
+    'not a list' => [['send' => []]],
+    'not a table' => ['send'],
+    'a step that is not a table' => [['send']],
+    'a step that does not say whether it landed' => [[['came' => 'answered', 'recipe' => 'welcome', 'step' => 'send']]],
+    'a step without a name' => [[['came' => 'answered', 'landed' => true, 'recipe' => 'welcome']]],
+]);
+
+it('has a method for every field the contract gives a problem', function (): void {
+    $fields = VendoredDefinition::fields('error', 'Problem');
+
+    expect($fields)->not->toBe([]);
+
+    foreach ($fields as $field) {
+        expect(method_exists(Refusal::class, lcfirst(str_replace('_', '', ucwords((string) $field, '_')))))->toBeTrue((string) $field);
+    }
 });

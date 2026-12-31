@@ -6,6 +6,7 @@ use Lemonfiber\Sdk\Contract\Api;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\JobStanding;
+use Lemonfiber\Sdk\Tests\Support\VendoredDefinition;
 use Lemonfiber\Sdk\UnrecognisedWord;
 
 const A_NAME = 'k3n9v2xq';
@@ -115,4 +116,20 @@ it('carries the name the work goes by, whichever standing it is in', function ()
     expect(JobStanding::of(A_NAME, 202, namedWork())->job)->toBe(A_NAME)
         ->and(JobStanding::of(A_NAME, 200, endedWork('released'))->job)->toBe(A_NAME)
         ->and(JobStanding::of(A_NAME, 200, whatItCameTo())->job)->toBe(A_NAME);
+});
+
+it('hands on every field the contract gives work that is going and work that ended', function (): void {
+    $going = JobStanding::of(A_NAME, 202, new Envelope(Api::VERSION, 'job', ['job' => A_NAME, 'action' => 'repair']));
+    $ended = JobStanding::of(A_NAME, 200, new Envelope(Api::VERSION, 'ended', ['job' => A_NAME, 'action' => 'repair', 'ended' => 'quiet']));
+
+    expect(VendoredDefinition::fields('job', 'Started'))->toEqualCanonicalizing(['action', 'job'])
+        ->and(VendoredDefinition::fields('ended', 'Ended'))->toEqualCanonicalizing(['action', 'ended', 'job'])
+        ->and([$going->job, $going->action])->toBe([A_NAME, 'repair'])
+        ->and([$ended->job, $ended->action, wordFor($ended)])->toBe([A_NAME, 'repair', 'ended: quiet']);
+});
+
+it('names no action where the payload names none in text, and none for work that finished', function (): void {
+    expect(JobStanding::of(A_NAME, 202, new Envelope(Api::VERSION, 'job', ['job' => A_NAME, 'action' => 7]))->action)->toBeNull()
+        ->and(JobStanding::of(A_NAME, 202, new Envelope(Api::VERSION, 'job', null))->action)->toBeNull()
+        ->and(JobStanding::of(A_NAME, 200, whatItCameTo())->action)->toBeNull();
 });
