@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lemonfiber\Sdk\Tests\Support;
 
+use function array_keys;
 use function dirname;
 use function in_array;
 use function is_array;
@@ -51,6 +52,22 @@ final class VendoredDefinition
         }
 
         return $tags;
+    }
+
+    /**
+     * The name of every property the definition lists.
+     *
+     * @return list<array-key>
+     */
+    public static function fields(string $kind, string $definition): array
+    {
+        $properties = self::of($kind, $definition)['properties'] ?? null;
+
+        if (! is_array($properties)) {
+            throw new LogicException($kind . ' gives ' . $definition . ' no properties');
+        }
+
+        return array_keys($properties);
     }
 
     /**

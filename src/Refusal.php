@@ -6,6 +6,7 @@ namespace Lemonfiber\Sdk;
 
 use function array_is_list;
 use function is_array;
+use function is_bool;
 use function is_int;
 use function is_string;
 
@@ -16,7 +17,8 @@ use UnexpectedValueException;
  *
  * Every field the `error` envelope carries is here, as it arrived: the code,
  * how much it matters, where it stands, the sentence, what it means, what to
- * do, the technical detail and the problem beneath it. A field lemonfiber left
+ * do, the technical detail, the problem beneath it and what each step of a run
+ * came to. A field lemonfiber left
  * out is absent here too, and nothing is filled in for it.
  *
  * A document missing a field the contract requires, or carrying one in a
@@ -27,6 +29,7 @@ final readonly class Refusal
 {
     /**
      * @param list<Remedy> $remedies
+     * @param list<array{came: string, landed: bool, recipe: string, step: string}> $steps
      */
     private function __construct(
         private string $code,
@@ -38,6 +41,7 @@ final readonly class Refusal
         private ?string $detail,
         private ?self $cause,
         private ?int $retryAfter,
+        private array $steps,
     ) {}
 
     /**
@@ -133,6 +137,21 @@ final readonly class Refusal
     }
 
     /**
+     * Every step a run declares, in order, each with what it came to, where the
+     * problem ended a run of steps part-way, and none otherwise.
+     *
+     * What a step came to is the word as it arrived, one this client was not
+     * generated with among them. A step that landed reached somewhere other
+     * than the plugin's own services, which going back cannot undo.
+     *
+     * @return list<array{came: string, landed: bool, recipe: string, step: string}>
+     */
+    public function steps(): array
+    {
+        return $this->steps;
+    }
+
+    /**
      * @throws UnexpectedValueException
      */
     private static function read(mixed $data): self
@@ -156,6 +175,7 @@ final readonly class Refusal
                 default => self::read($cause),
             },
             self::optionalSeconds($data, 'retry_after'),
+            self::stepsIn($data),
         );
     }
 
@@ -184,6 +204,38 @@ final readonly class Refusal
         }
 
         return $remedies;
+    }
+
+    /**
+     * @param  array<mixed> $data
+     * @return list<array{came: string, landed: bool, recipe: string, step: string}>
+     *
+     * @throws UnexpectedValueException
+     */
+    private static function stepsIn(array $data): array
+    {
+        $listed = self::optional($data, 'steps') ?? [];
+
+        if (! is_array($listed) || ! array_is_list($listed)) {
+            throw new UnexpectedValueException('A problem lists its steps.');
+        }
+
+        $steps = [];
+
+        foreach ($listed as $step) {
+            if (! is_array($step) || ! is_bool($step['landed'] ?? null)) {
+                throw new UnexpectedValueException('A step is a table that says whether it landed.');
+            }
+
+            $steps[] = [
+                'came' => self::text($step, 'came'),
+                'landed' => $step['landed'],
+                'recipe' => self::text($step, 'recipe'),
+                'step' => self::text($step, 'step'),
+            ];
+        }
+
+        return $steps;
     }
 
     /**
