@@ -94,13 +94,7 @@ final class AdmissionRequest extends Request implements HasBody, ReadsItsAnswer
     #[Override]
     public function createDtoFromResponse(#[SensitiveParameter] Response $response): Admitted
     {
-        $data = AdmissionEnvelope::in(new EnvelopeReader()->read($response->body()))->data;
-
-        // Absent and present-and-null are one answer on this field, which is
-        // what the schema says of it: optional there, nullable in the type, and
-        // either way of leaving it out names the operator. `??` reads both
-        // without asking which of the two a stack chose to send.
-        return Admitted::of(Concealed::revealed($data['token']), $data['until'], $data['member'] ?? null);
+        return Admitted::from(AdmissionEnvelope::in(new EnvelopeReader()->read($response->body()))->data);
     }
 
     /**

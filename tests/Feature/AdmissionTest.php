@@ -11,6 +11,8 @@ use Lemonfiber\Sdk\Exception\TooManyAttempts;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\Generated\RefusalCode;
 use Lemonfiber\Sdk\Http\AdmissionRequest;
+use Lemonfiber\Sdk\Http\CodeFinishRequest;
+use Lemonfiber\Sdk\WaitingCode;
 use Saloon\Contracts\Body\BodyRepository;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
@@ -85,6 +87,33 @@ it('carries the member a session is for', function (): void {
     ));
 
     expect($door->open(A_PASSWORD)->member)->toBe('a7f3');
+});
+
+it('hands on every field the contract gives the answer, by a password and by a code alike', function (): void {
+    $said = ['member' => 'a7f3', 'name' => 'Ana', 'token' => 'a-session', 'until' => 1789380000];
+    $listed = json_decode((string) file_get_contents(__DIR__ . '/../../contract/web-api/defs/Admitted.json'), true, flags: JSON_THROW_ON_ERROR);
+    $body = json_encode(['api_version' => 1, 'kind' => 'admission', 'data' => $said], JSON_THROW_ON_ERROR);
+
+    $fields = [];
+
+    if (is_array($listed) && is_array($listed['properties'] ?? null)) {
+        $fields = array_keys($listed['properties']);
+    }
+
+    expect($fields)->toEqualCanonicalizing(array_keys($said));
+
+    $answer = MockResponse::make($body);
+    $door = Admission::onPort(9000, aWait())
+        ->withMockClient(new MockClient([AdmissionRequest::class => $answer, CodeFinishRequest::class => $answer]));
+
+    foreach ([$door->open(A_PASSWORD), $door->finishByCode(WaitingCode::of('a-handle'))] as $admitted) {
+        expect(get_object_vars($admitted))->toEqualCanonicalizing([
+            'token' => 'a-session',
+            'untilEpochSeconds' => 1789380000,
+            'member' => 'a7f3',
+            'name' => 'Ana',
+        ])->and(get_object_vars($admitted))->toHaveCount(count($said));
+    }
 });
 
 it('reads a body with no member as the operator', function (): void {

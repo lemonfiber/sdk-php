@@ -122,8 +122,8 @@ it('says the rest of what it holds where it is dumped', function (): void {
     $action = new RestartAction();
     $attempt = IdempotencyKey::fromString('one');
 
-    expect(Admitted::of('a-session', 1789380000, 'ana')->__debugInfo())
-        ->toBe(['token' => Concealed::HIDDEN, 'untilEpochSeconds' => 1789380000, 'member' => 'ana'])
+    expect(Admitted::of('a-session', 1789380000, 'ana', 'Ana')->__debugInfo())
+        ->toBe(['token' => Concealed::HIDDEN, 'untilEpochSeconds' => 1789380000, 'member' => 'ana', 'name' => 'Ana'])
         ->and(new CodeIssued('ABCD', 'https://plex.tv/link', 1789380000, $waiting)->__debugInfo())
         ->toBe(['code' => Concealed::HIDDEN, 'approveAt' => 'https://plex.tv/link', 'lapsesAtEpochSeconds' => 1789380000, 'waiting' => $waiting])
         ->and(new AdmissionRequest('a password', 'ana', 'a-claim')->__debugInfo())
