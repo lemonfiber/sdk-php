@@ -24,9 +24,11 @@ final class ForgetAction extends ActionRequest
 
     /**
      * @param  bool  $confirm  Carries the operator's yes. Whether a cost the action would incur was agreed to in advance.
+     * @param  string|null  $unseen  The listing of everything lemonfiber keeps, as it named itself, that is agreed to be removed though Docker does not say whether a service still runs. An answer of its own that no other stands for.
      */
     public function __construct(
         public readonly bool $confirm = false,
+        public readonly ?string $unseen = null,
     ) {}
 
     public function action(): string
@@ -57,6 +59,7 @@ final class ForgetAction extends ActionRequest
     {
         return [
             'confirm' => $this->confirm,
+            'unseen' => $this->unseen,
         ];
     }
 }

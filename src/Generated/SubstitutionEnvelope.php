@@ -15,15 +15,17 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
 /**
  * The `substitution` envelope, shaped as the contract describes it.
  *
+ * @phpstan-import-type CreatedAgain from Shapes
  * @phpstan-import-type CredentialGrantEnded from Shapes
  * @phpstan-import-type StackMoveTaken from Shapes
  * @phpstan-import-type SubstitutionUnran from Shapes
  * @phpstan-import-type Unfilled from Shapes
  * @phpstan-import-type Unsettled from Shapes
  * @phpstan-import-type Unvetted from Shapes
+ * @phpstan-type Along array{called: string, capability: string, was?: string|null}
  * @phpstan-type LeftBehind array{capability: string, kind: string, said: string}
- * @phpstan-type Substitution array{asked_by: list<string>, capability: string, leaves_behind: list<LeftBehind>, leaves_unfilled: list<Unfilled>, now: string, setting: string, starts: list<string>, stops: list<string>, was?: string|null, why?: string|null}
- * @phpstan-type SubstitutionReport array{agreement: string, applied: bool, ended?: list<CredentialGrantEnded>, guards?: list<StackMoveTaken>, rehearsed: bool, signing_in?: string|null, substitution: Substitution, unran?: list<SubstitutionUnran>, unsettled?: list<Unsettled>, unvetted?: Unvetted|null}
+ * @phpstan-type Substitution array{along: list<Along>, asked_by: list<string>, capability: string, leaves_behind: list<LeftBehind>, leaves_unfilled: list<Unfilled>, now: string, setting: string, starts: list<string>, starts_called: list<string>, stops: list<string>, stops_called: list<string>, was?: string|null, why?: string|null}
+ * @phpstan-type SubstitutionReport array{agreement: string, applied: bool, created_again?: list<CreatedAgain>, ended?: list<CredentialGrantEnded>, guards?: list<StackMoveTaken>, rehearsed: bool, signing_in?: string|null, substitution: Substitution, unran?: list<SubstitutionUnran>, unsettled?: list<Unsettled>, unvetted?: Unvetted|null, watched?: string|null}
  * @phpstan-type Data SubstitutionReport
  */
 final class SubstitutionEnvelope

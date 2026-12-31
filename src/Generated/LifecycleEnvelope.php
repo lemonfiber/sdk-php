@@ -17,6 +17,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  *
  * @phpstan-import-type Condition from Shapes
  * @phpstan-import-type ConflictReport from Shapes
+ * @phpstan-import-type CreatedAgain from Shapes
  * @phpstan-import-type Forwarded from Shapes
  * @phpstan-import-type MoveOffered from Shapes
  * @phpstan-import-type Plan from Shapes
@@ -34,7 +35,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-import-type Waiting from Shapes
  * @phpstan-import-type Wiring from Shapes
  * @phpstan-type LeftOver array{cut_off?: bool, remove: string, service: string}
- * @phpstan-type LifecycleReport array{action: string, claimed?: list<Wiring>, command: list<string>, compose_said?: string|null, condition?: Condition|null, fencing?: string|null, forwarded?: Forwarded|null, forwarding?: string|null, guards?: list<StackMoveTaken>, held?: string|null, installing?: list<UpInstallOffered>, left_over?: list<LeftOver>, moves?: list<MoveOffered>, networks_created?: list<string>, networks_recreated?: list<string>, offer?: string|null, outside_fence?: list<string>, passing?: string|null, plan: Plan, port_conflicts?: list<ConflictReport>, proved?: list<PluginProving>, rehearsed: bool, rendering?: string|null, restarts: list<string>, secured?: string|null, services: list<Service>, stack_edits: list<StackEdit>, status?: int|null, still_going?: list<StillGoing>, stopped?: list<string>, swept?: list<string>, switched?: Switched|null, unasked?: string|null, unchecked?: list<Unchecked>, unclaimed?: list<Unclaimed>, unegressed?: list<string>, unfenced?: list<string>, unrendered?: list<string>, unsettled?: list<Unsettled>, unstopped?: list<Unstopped>, unvetted?: Unvetted|null, unwatched?: string|null, waiting?: list<Waiting>, watched?: string|null}
+ * @phpstan-type LifecycleReport array{action: string, claimed?: list<Wiring>, command: list<string>, compose_said?: string|null, condition?: Condition|null, created_again?: list<CreatedAgain>, fencing?: string|null, forwarded?: Forwarded|null, forwarding?: string|null, guards?: list<StackMoveTaken>, held?: string|null, installing?: list<UpInstallOffered>, left_over?: list<LeftOver>, moves?: list<MoveOffered>, narrowed?: string|null, networks_created?: list<string>, networks_recreated?: list<string>, offer?: string|null, outside_fence?: list<string>, passing?: string|null, plan: Plan, port_conflicts?: list<ConflictReport>, proved?: list<PluginProving>, rehearsed: bool, rendering?: string|null, restarts: list<string>, secured?: string|null, services: list<Service>, stack_edits: list<StackEdit>, status?: int|null, still_going?: list<StillGoing>, stopped?: list<string>, swept?: list<string>, switched?: Switched|null, unasked?: string|null, unchecked?: list<Unchecked>, unclaimed?: list<Unclaimed>, unegressed?: list<string>, unfenced?: list<string>, unrendered?: list<string>, unsettled?: list<Unsettled>, unstopped?: list<Unstopped>, unvetted?: Unvetted|null, unwatched?: string|null, waiting?: list<Waiting>, watched?: string|null}
  * @phpstan-type Switched array{kept: list<string>, started: list<string>, stop_command?: list<string>|null, stopped: list<string>}
  * @phpstan-type Data LifecycleReport
  */

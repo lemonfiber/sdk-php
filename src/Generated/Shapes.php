@@ -34,6 +34,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type Condition 'inactive'|'degraded'|'partial'|'active'
  * @phpstan-type ConflictReport array{held_by: string, port: int, wanted_by: string}
  * @phpstan-type Counted array{limit?: int|null, period?: string|null, remaining?: int|null, used: int}
+ * @phpstan-type CreatedAgain array{running: bool, service: string}
  * @phpstan-type CredentialGrantEnded array{grant: CredentialGranted, held: bool, rotate: string}
  * @phpstan-type CredentialGrantState 'granted'|'waiting'
  * @phpstan-type CredentialGranted array{asks?: string|null, at?: Instant|null, credential: string, for: string, of?: string|null, owner: GrantOwner, plugin: string, state: CredentialGrantState}
