@@ -98,6 +98,7 @@ enum RefusalCode: string
     case SignsInItself = 'INVITE-12';
     case InUse = 'KEPT-2';
     case JobStays = 'KEPT-3';
+    case UseUnknown = 'KEPT-4';
     case BadName = 'KEY-1';
     case NotAScope = 'KEY-2';
     case NotAPurpose = 'KEY-3';
@@ -303,6 +304,7 @@ enum RefusalCode: string
     case AlreadyFills = 'WIRE-7';
     case VpnDeclined = 'WIRE-8';
     case MediaShared = 'WIRE-9';
+    case MediaUnserved = 'WIRE-10';
     case NotASearch = 'WISH-1';
     case NotAPlace = 'WISH-2';
     case NotAskable = 'WISH-3';
