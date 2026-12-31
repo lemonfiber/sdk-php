@@ -65,9 +65,7 @@ final class CodeFinishRequest extends Request implements HasBody, ReadsItsAnswer
         $envelope = new EnvelopeReader()->read($response->body());
 
         if ($envelope->kind === Kind::Admission->value) {
-            $data = AdmissionEnvelope::in($envelope)->data;
-
-            return Admitted::of(Concealed::revealed($data['token']), $data['until'], $data['member'] ?? null);
+            return Admitted::from(AdmissionEnvelope::in($envelope)->data);
         }
 
         $data = SignInCodeEnvelope::in($envelope)->data;

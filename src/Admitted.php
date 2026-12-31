@@ -8,6 +8,7 @@ use function get_debug_type;
 use function is_int;
 
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
+use Lemonfiber\Sdk\Generated\AdmissionEnvelope;
 use SensitiveParameter;
 
 /**
@@ -26,6 +27,8 @@ use SensitiveParameter;
  * timezone is a rendering decision belonging to whoever shows something to
  * somebody, and nothing a caller decides with this — whether a session has
  * expired — changes with where the reader is standing.
+ *
+ * @phpstan-import-type Data from AdmissionEnvelope
  */
 final readonly class Admitted
 {
@@ -52,12 +55,17 @@ final readonly class Admitted
          * the one place every application has to share.
          */
         public ?string $member,
+        /**
+         * That member's display name as the media server holds it, where the
+         * session is a member's.
+         */
+        public ?string $name,
     ) {}
 
     /**
      * What is said of the session: everything but the token that opens it.
      *
-     * @return array{token: string, untilEpochSeconds: int, member: string|null}
+     * @return array{token: string, untilEpochSeconds: int, member: string|null, name: string|null}
      */
     public function __debugInfo(): array
     {
@@ -65,6 +73,7 @@ final readonly class Admitted
             'token' => Concealed::HIDDEN,
             'untilEpochSeconds' => $this->untilEpochSeconds,
             'member' => $this->member,
+            'name' => $this->name,
         ];
     }
 
@@ -87,12 +96,32 @@ final readonly class Admitted
      *
      * @throws UnreadableResponse
      */
-    public static function of(#[SensitiveParameter] string $token, mixed $until, ?string $member = null): self
+    public static function of(#[SensitiveParameter] string $token, mixed $until, ?string $member = null, ?string $name = null): self
     {
         if (! is_int($until)) {
             throw UnreadableResponse::endingUnreadable(get_debug_type($until));
         }
 
-        return new self($token, $until, $member);
+        return new self($token, $until, $member, $name);
+    }
+
+    /**
+     * Every field the `admission` payload carries, whichever way of signing
+     * in it answered.
+     *
+     * Absent and present-and-null are one answer on the optional fields.
+     *
+     * @param Data $data
+     *
+     * @throws UnreadableResponse
+     */
+    public static function from(#[SensitiveParameter] array $data): self
+    {
+        return self::of(
+            Concealed::revealed($data['token']),
+            $data['until'],
+            $data['member'] ?? null,
+            $data['name'] ?? null,
+        );
     }
 }
