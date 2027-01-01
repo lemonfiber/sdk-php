@@ -1,7 +1,7 @@
 {
     "format": 1,
-    "commit": "d67777ad2e8e67e5b522e15a9839521a9ba07bc6",
-    "time": "2027-01-01T13:24:37Z",
+    "commit": "cd5b1925f71993c6fe5b75e677aa09bd48faba1d",
+    "time": "2027-01-01T23:03:31Z",
     "verdict": "passed",
     "score": 100.0,
     "trees": [
@@ -93,13 +93,11 @@
         {
             "path": "src/ActionRequest.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
             "path": "src/Admission.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
@@ -111,43 +109,36 @@
         {
             "path": "src/Base64Url.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
             "path": "src/BundleFile.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
             "path": "src/Client.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
             "path": "src/CodeIssued.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
             "path": "src/Concealed.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
             "path": "src/Contract/Api.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         },
         {
             "path": "src/DeviceAttestation.php",
             "score": 100.0,
-            "base": 100.0,
             "notKilled": 0
         }
     ]
