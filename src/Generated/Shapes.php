@@ -179,7 +179,9 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type UndoDeleting array{became?: UndoDeleted|null, bytes?: int|null, files?: int|null, reference: string, target: string, title: string, uncounted?: string|null, unit: Unit}
  * @phpstan-type UndoLeft array{because: string, target: string}
  * @phpstan-type UndoNoted array{because: string, target: string}
- * @phpstan-type UndoReversal array{deletes?: list<UndoDeleting>, ended?: list<CredentialGrantEnded>, given?: list<CredentialGranted>, left: list<UndoLeft>, noted?: list<UndoNoted>, offer?: string|null, rehearsed: bool, reversed: list<Undo>}
+ * @phpstan-type UndoReversal array{deletes?: list<UndoDeleting>, ended?: list<CredentialGrantEnded>, given?: list<CredentialGranted>, left: list<UndoLeft>, noted?: list<UndoNoted>, offer?: string|null, rehearsed: bool, reversed: list<Undo>, unsettled?: list<Unsettled>, update?: UndoneUpdate|null, watched?: string|null}
+ * @phpstan-type UndoneService array{accounts: bool, goes_back_to?: Instant|null, service: string}
+ * @phpstan-type UndoneUpdate array{from: string, plugin: string, services: list<UndoneService>, to: string}
  * @phpstan-type Unfilled array{by: string, capability: string, files?: string|null, media_types?: list<string>, native?: Apis|null}
  * @phpstan-type UninstallBackups array{alone: bool, archives: int, at: string, by_hand: string, bytes: int, marked: list<UninstallMarked>, newest?: string|null, newest_made?: Instant|null}
  * @phpstan-type UninstallMarked array{made: Instant, name: string}

@@ -23,7 +23,8 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-type Preview array{agreement: string, downgrade: bool, manifest: BackupManifest, relocation?: Relocation|null}
  * @phpstan-type Relocation array{now: string, was: string}
  * @phpstan-type Restoration array{data_location?: DataLocation|null, done?: RestoreReport|null, rehearsed: bool, would: Preview}
- * @phpstan-type RestoreReport array{from_version: string, relocated?: Relocation|null, scope: Scope}
+ * @phpstan-type RestoreReport array{from_version: string, relocated?: Relocation|null, scope: Scope, set_aside: list<RestoreSetAside>}
+ * @phpstan-type RestoreSetAside array{at: string, plugin: string}
  * @phpstan-type Data Restoration
  */
 final class RestoreEnvelope

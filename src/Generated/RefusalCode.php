@@ -118,7 +118,6 @@ enum RefusalCode: string
     case RestartMoved = 'LIFE-10';
     case MountLinked = 'LIFE-11';
     case OfflineInstallMoved = 'LIFE-12';
-    case OfflineInstallUnanswered = 'LIFE-13';
     case OfflineInstallUnheld = 'LIFE-14';
     case OfflineInstallUnread = 'LIFE-15';
     case PullThrottled = 'LIFE-16';
@@ -301,7 +300,10 @@ enum RefusalCode: string
     case DeletionMoved = 'UNDO-7';
     case NoSuchService = 'UPDATE-2';
     case StillTransferring = 'UPDATE-3';
+    case CaptureLeftItDown = 'UPDATE-4';
     case UpdateMoved = 'UPDATE-5';
+    case BackupNotMade = 'UPDATE-6';
+    case CutOff = 'UPDATE-7';
     case NoSuchFiller = 'WIRE-1';
     case CannotFill = 'WIRE-2';
     case NothingAsks = 'WIRE-3';
