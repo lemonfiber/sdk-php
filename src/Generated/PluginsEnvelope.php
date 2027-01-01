@@ -34,6 +34,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-import-type UndoReversal from Shapes
  * @phpstan-import-type Unsettled from Shapes
  * @phpstan-import-type Unvetted from Shapes
+ * @phpstan-import-type UpdateChange from Shapes
  * @phpstan-import-type Vouch from Shapes
  * @phpstan-import-type Waiting from Shapes
  * @phpstan-import-type Wired from Shapes
@@ -83,7 +84,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-type PluginStopping array{host: string, said?: string|null, steps?: list<PluginStopped>}
  * @phpstan-type PluginSubstituted array{capability: string, plugin: string, service: string}
  * @phpstan-type PluginUnfilled array{capability: string, filled_by: string}
- * @phpstan-type PluginUpdate array{from: string, install: PluginInstall, interrupts: list<string>, plugin: string, reshipped: list<PluginReshipped>, restored?: PluginRestored|null, stopped?: string|null, to: string, went_back: UndoReversal}
+ * @phpstan-type PluginUpdate array{from: string, install: PluginInstall, interrupts: list<string>, plugin: string, reshipped: list<PluginReshipped>, restored?: PluginRestored|null, steps?: list<UpdateChange>, stopped?: string|null, to: string, went_back: UndoReversal}
  * @phpstan-type PluginVerification array{broke: list<PluginChangedCheck>, unsettled: list<PluginChangedCheck>}
  * @phpstan-type RecordedWith string|int|bool
  * @phpstan-type Schedule array{default: string, setting: string}
