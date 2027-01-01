@@ -16,7 +16,8 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * The `history` envelope, shaped as the contract describes it.
  *
  * @phpstan-import-type Instant from Shapes
- * @phpstan-type ChangeReport array{alongside: int, at: Instant, because?: string|null, did: string, instead?: string|null, operation: string, reversal: ChangeReversal, target: string}
+ * @phpstan-import-type UndoDeleting from Shapes
+ * @phpstan-type ChangeReport array{alongside: int, at: Instant, because?: string|null, deleted?: UndoDeleting|null, deletes_files: bool, did: string, instead?: string|null, operation: string, reversal: ChangeReversal, target: string}
  * @phpstan-type ChangeReversal 'whole'|'partial'|'none'
  * @phpstan-type HistoryReport array{changes: list<ChangeReport>, horizon: string}
  * @phpstan-type Data HistoryReport

@@ -13,6 +13,7 @@ namespace Lemonfiber\Sdk\Generated;
  */
 enum Kind: string
 {
+    case AdministratorReset = 'administrator-reset';
     case Admission = 'admission';
     case Adoption = 'adoption';
     case Alert = 'alert';

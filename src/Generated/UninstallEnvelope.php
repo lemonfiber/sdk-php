@@ -17,6 +17,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  *
  * @phpstan-import-type StillGoing from Shapes
  * @phpstan-import-type UninstallBackups from Shapes
+ * @phpstan-import-type Unread from Shapes
  * @phpstan-type Coming array{name: string, progress: int}
  * @phpstan-type Foreign array{at: string, bytes: int, files: int}
  * @phpstan-type Item array{bytes?: int|null, kept?: string|null, name: string, secret: bool, sort: Sort, what: string}
@@ -26,7 +27,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-type Uninstall array{manifest: UninstallManifest, rehearsed: bool, removal: UninstallRemoval, still_going?: list<StillGoing>}
  * @phpstan-type UninstallConfidence array{complete: bool, unread: list<string>}
  * @phpstan-type UninstallLeft array{by_hand: string, name: string, why: string}
- * @phpstan-type UninstallManifest array{agreement: string, backup?: string|null, backups?: UninstallBackups|null, bytes: int, coming: list<Coming>, confidence: UninstallConfidence, foreign: list<Foreign>, items: list<Item>, keeps: string, outside: list<Outside>, removes: string, tier: Tier, volume?: string|null}
+ * @phpstan-type UninstallManifest array{agreement: string, backup?: string|null, backups?: UninstallBackups|null, bytes: int, coming: list<Coming>, coming_unread?: list<Unread>, confidence: UninstallConfidence, foreign: list<Foreign>, items: list<Item>, keeps: string, outside: list<Outside>, removes: string, tier: Tier, volume?: string|null}
  * @phpstan-type UninstallRemoval array{state: 'surveyed'}|array{state: 'confirmed'}|array{backups?: UninstallBackups|null, credentials: list<string>, gone: list<string>, not_backed_up: bool, state: 'complete'}|array{backups?: UninstallBackups|null, credentials: list<string>, gone: list<string>, left: list<UninstallLeft>, not_backed_up: bool, state: 'partial'}
  * @phpstan-type Data Uninstall
  */

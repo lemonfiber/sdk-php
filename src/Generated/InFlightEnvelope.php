@@ -16,7 +16,8 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * The `in-flight` envelope, shaped as the contract describes it.
  *
  * @phpstan-import-type DashboardProtocol from Shapes
- * @phpstan-type InFlightReport array{downloads: list<Unfinished>}
+ * @phpstan-import-type Unread from Shapes
+ * @phpstan-type InFlightReport array{downloads: list<Unfinished>, unread?: list<Unread>}
  * @phpstan-type Unfinished array{name: string, progress: int, protocol: DashboardProtocol}
  * @phpstan-type Data InFlightReport
  */

@@ -15,7 +15,8 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
 /**
  * The `removal` envelope, shaped as the contract describes it.
  *
- * @phpstan-type HouseholdRemoval array{'asks-through-the-request-service': bool, confirmed: bool, findings: list<string>, name: string, offer: string, rehearsed: bool, requests: int, revoked: Revoked, 'watch-history': string}
+ * @phpstan-import-type TakenOut from Shapes
+ * @phpstan-type HouseholdRemoval array{'asks-through-the-request-service': bool, confirmed: bool, findings: list<string>, name: string, offer: string, 'own-account'?: string|null, rehearsed: bool, requests: int, revoked: Revoked, 'taken-out': TakenOut, 'watch-history': string}
  * @phpstan-type Revoked 'everywhere'|'media-server-only'|'nothing'
  * @phpstan-type Data HouseholdRemoval
  */
