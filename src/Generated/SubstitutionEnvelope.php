@@ -25,7 +25,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * @phpstan-type Along array{called: string, capability: string, was?: string|null}
  * @phpstan-type LeftBehind array{capability: string, kind: string, said: string}
  * @phpstan-type Substitution array{along: list<Along>, asked_by: list<string>, capability: string, leaves_behind: list<LeftBehind>, leaves_unfilled: list<Unfilled>, now: string, setting: string, starts: list<string>, starts_called: list<string>, stops: list<string>, stops_called: list<string>, was?: string|null, why?: string|null}
- * @phpstan-type SubstitutionReport array{agreement: string, applied: bool, created_again?: list<CreatedAgain>, ended?: list<CredentialGrantEnded>, guards?: list<StackMoveTaken>, rehearsed: bool, signing_in?: string|null, substitution: Substitution, unran?: list<SubstitutionUnran>, unsettled?: list<Unsettled>, unvetted?: Unvetted|null, watched?: string|null}
+ * @phpstan-type SubstitutionReport array{agreement: string, applied: bool, created_again?: list<CreatedAgain>, ended?: list<CredentialGrantEnded>, guards?: list<StackMoveTaken>, rehearsed: bool, restarts?: list<string>, signing_in?: string|null, substitution: Substitution, unran?: list<SubstitutionUnran>, unsettled?: list<Unsettled>, unvetted?: Unvetted|null, watched?: string|null}
  * @phpstan-type Data SubstitutionReport
  */
 final class SubstitutionEnvelope

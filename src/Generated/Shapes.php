@@ -65,7 +65,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type GrantOwner 'service'|'operator'
  * @phpstan-type Group array{entries: list<Entry>, title: string}
  * @phpstan-type Holding array{answer: Answer, client: string, pulling?: Pulling|null}
- * @phpstan-type HouseholdMember array{access: MemberAccess, asking?: MemberAsking|null, chosen?: PasswordChosen|null, claimed: bool, code_used?: Instant|null, invited_at?: Instant|null, last_seen?: Instant|null, link_until?: Instant|null, locked?: MemberLocked|null, name: string, requests: list<MemberRequest>, standing: MemberStanding, to_hand_over: list<string>, way_in?: WayIn|null, way_said?: string|null}
+ * @phpstan-type HouseholdMember array{accepted?: bool|null, access: MemberAccess, asking?: MemberAsking|null, chosen?: PasswordChosen|null, claimed: bool, code_used?: Instant|null, invited_at?: Instant|null, last_seen?: Instant|null, link_until?: Instant|null, locked?: MemberLocked|null, name: string, own_account?: string|null, requests: list<MemberRequest>, standing: MemberStanding, taken_out?: TakenOut|null, to_hand_over: list<string>, tried_at?: Instant|null, way_in?: WayIn|null, way_said?: string|null}
  * @phpstan-type HouseholdReport array{allows?: string|null, available: bool, filtering?: string|null, findings: list<Obstacle>, members: list<HouseholdMember>, noted: list<string>, policy?: Policy|null, rehearsed: bool, signs_in_itself?: SignsInItself|null}
  * @phpstan-type Installed 'homebrew'|'scoop'|'winget'|'cargo'|'distribution'|'installer'|'elsewhere'|'image'|'untellable'
  * @phpstan-type Instant int
@@ -106,9 +106,9 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type PluginGrant array{asks?: string|null, at?: Instant|null, credential: string, for: string, of?: string|null, owner?: GrantOwner}
  * @phpstan-type PluginMark array{proofs?: list<PluginMarkedProof>|null, service: string, stands: PluginMarkStands}
  * @phpstan-type PluginMarkStands array{is: 'stopped'}|array{because?: string|null, is: 'running'}
- * @phpstan-type PluginMarkedProof array{came_to: PluginVerdict, establishes: string, of: string, proof: string}
+ * @phpstan-type PluginMarkedProof array{came_to: PluginVerdict, establishes: string, of: string, proof: string, said?: list<string>}
  * @phpstan-type PluginNonconforming array{at: Instant, capability: string, operation: string, plugin: string, why: string}
- * @phpstan-type PluginProving array{asks: string, came_to?: PluginVerdict|null, establishes: string, of?: string|null, proof: string, why: string}
+ * @phpstan-type PluginProving array{asks: string, came_to?: PluginVerdict|null, establishes: string, of?: string|null, proof: string, said?: list<string>, why: string}
  * @phpstan-type PluginShape 'egress-guard'|'render'
  * @phpstan-type PluginTaking array{approval: string, devices: list<string>, grants: list<string>, grouped: bool, service: string, shape: PluginShape}
  * @phpstan-type PluginVerdict array{outcome: 'passed'}|array{faults: list<string>, outcome: 'failed'}|array{outcome: 'unproven', why: string}|array{declared: list<PluginFailingAsDeclared>, outcome: 'failing-as-declared'}|array{outcome: 'open', why: string}
@@ -133,6 +133,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type Remedy array{action: string, detail?: string|null}
  * @phpstan-type RequestState 'waiting-for-approval'|'declined'|'failed'|'getting'|'partly-here'|'here'|'gone'
  * @phpstan-type Requirement array{feature: string, shipped_in: list<string>, url?: string|null, withdrawn?: bool}
+ * @phpstan-type ResetSignedOut array{how: SignedOutHow, place: SignedOutOf, said: string}
  * @phpstan-type Resolved array{is: 'unlimited'}|array{bytes_per_second: int, is: 'at'}|array{is: 'unmeasured'}
  * @phpstan-type RespiteStanding array{standing: 'none'}|array{seconds: int, standing: 'in-force'}|array{seconds: int, standing: 'expired'}
  * @phpstan-type Restraint 'unlimited'|'limited'|'scheduled-active'|'scheduled-quiet'|'overridden'|'cap-warning'|'cap-exceeded'
@@ -153,6 +154,8 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type SettingReport array{key: string, origin: ValueOrigin, secret: bool, value: string}
  * @phpstan-type Shape 'pipeline'|'library-only'
  * @phpstan-type Sharing array{acting?: string|null, applied: bool, cap?: Cap|null, capacity?: Capacity|null, cautions: list<string>, clients: list<Holding>, down: BandwidthReading, means: string, metered?: Metered|null, ratio?: string|null, reached?: Reached|null, rehearsed: bool, respite: RespiteStanding, respite_says?: string|null, restraint: Restraint, rhythm?: Rhythm|null, untouched: list<string>, up: BandwidthReading, zone?: string|null}
+ * @phpstan-type SignedOutHow 'signed-out'|'still-signed-in'|'not-known'
+ * @phpstan-type SignedOutOf 'media-server'|'lemonfiber'|'request-service'
  * @phpstan-type SignsInItself array{address?: string|null, said: string}
  * @phpstan-type Source 'declared'|'observed'
  * @phpstan-type StackEdit array{diff: string, path: string}
@@ -163,6 +166,7 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type StepCame 'answered'|'skipped'|'not-reached'|'unreachable'|'refused'|'withheld'|'declined'|'unexpected'|'uncaptured'|'oversized'
  * @phpstan-type StillGoing array{service: string, stop: string}
  * @phpstan-type SubstitutionUnran array{because: string, service: string}
+ * @phpstan-type TakenOut 'deleted'|'kept'|'not-known'
  * @phpstan-type Term array{also_called: list<string>, deep?: string|null, forms: list<string>, short: string, word: string}
  * @phpstan-type TitleKind 'tv'|'movies'|'music'|'books'|'comics'|'audiobooks'|'podcasts'
  * @phpstan-type TitleUnit 'album'|'artist'|'book'|'author'|'series'
@@ -171,14 +175,18 @@ namespace Lemonfiber\Sdk\Generated;
  * @phpstan-type Unchecked array{adapter: string, service: string, why: string}
  * @phpstan-type Unclaimed array{adapter?: string|null, service: string, why: string}
  * @phpstan-type Undo array{action: Action, target: string}
+ * @phpstan-type UndoDeleted array{outcome: 'gone'}|array{bytes: int, files: int, outcome: 'kept'}|array{outcome: 'unread', why: string}
+ * @phpstan-type UndoDeleting array{became?: UndoDeleted|null, bytes?: int|null, files?: int|null, reference: string, target: string, title: string, uncounted?: string|null, unit: Unit}
  * @phpstan-type UndoLeft array{because: string, target: string}
  * @phpstan-type UndoNoted array{because: string, target: string}
- * @phpstan-type UndoReversal array{ended?: list<CredentialGrantEnded>, given?: list<CredentialGranted>, left: list<UndoLeft>, noted?: list<UndoNoted>, rehearsed: bool, reversed: list<Undo>}
+ * @phpstan-type UndoReversal array{deletes?: list<UndoDeleting>, ended?: list<CredentialGrantEnded>, given?: list<CredentialGranted>, left: list<UndoLeft>, noted?: list<UndoNoted>, offer?: string|null, rehearsed: bool, reversed: list<Undo>}
  * @phpstan-type Unfilled array{by: string, capability: string, files?: string|null, media_types?: list<string>, native?: Apis|null}
  * @phpstan-type UninstallBackups array{alone: bool, archives: int, at: string, by_hand: string, bytes: int, marked: list<UninstallMarked>, newest?: string|null, newest_made?: Instant|null}
  * @phpstan-type UninstallMarked array{made: Instant, name: string}
  * @phpstan-type Unit array{medium: 'music', unit: MusicUnit}|array{medium: 'books', unit: BookUnit}
  * @phpstan-type Unrated 'held-back'|'let-through'
+ * @phpstan-type Unread array{because: UnreadBecause, protocol: DashboardProtocol, service: string}
+ * @phpstan-type UnreadBecause 'silent'|'refused'|'unasked'
  * @phpstan-type Unsettled array{remedy: Remedy, step: string, why: string}
  * @phpstan-type Unstopped array{because: string, service: string}
  * @phpstan-type UnsupportedReport array{because: string, what: string}

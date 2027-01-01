@@ -17,7 +17,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  *
  * @phpstan-import-type Violation from Shapes
  * @phpstan-type Conformed array{cases: list<Judged>, conforms: bool, id: string, refusals: list<Violation>}
- * @phpstan-type Judged array{case: string, contract: string, recording: string, verdict: Verdict}
+ * @phpstan-type Judged array{case: string, contract: string, recording: string, unshown?: string|null, verdict: Verdict}
  * @phpstan-type Verdict array{outcome: 'passed'}|array{faults: list<string>, outcome: 'failed'}|array{outcome: 'unrecorded'}|array{outcome: 'unproven', why: string}
  * @phpstan-type Data Conformed
  */

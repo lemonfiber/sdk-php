@@ -34,6 +34,10 @@ enum RefusalCode: string
     case NotACodeRequest = 'ADMIT-18';
     case NoSession = 'ADMIT-19';
     case WakeUnasked = 'ADMIT-20';
+    case ClaimedAlready = 'ADMIT-21';
+    case ChooseFirst = 'ADMIT-22';
+    case ClaimUnanswered = 'ADMIT-23';
+    case ResetUnfinished = 'ADMIT-24';
     case NoLine = 'ANNOUNCE-1';
     case NoSuchFilter = 'ANNOUNCE-2';
     case NoSuchAction = 'ASK-1';
@@ -123,6 +127,7 @@ enum RefusalCode: string
     case UnclaimedRunning = 'LIFE-19';
     case RestartUnmet = 'LIFE-20';
     case RunStillGoing = 'LIFE-22';
+    case ClientSilent = 'LIFE-23';
     case NoSuchDashboard = 'METRICS-1';
     case NoSuchRange = 'METRICS-2';
     case OfferMoved = 'MIGRATE-1';
@@ -292,6 +297,8 @@ enum RefusalCode: string
     case ProjectUnreadable = 'STACK-23';
     case RootRefused = 'STORAGE-9';
     case MovedForGood = 'UNDO-5';
+    case DeletesFiles = 'UNDO-6';
+    case DeletionMoved = 'UNDO-7';
     case NoSuchService = 'UPDATE-2';
     case StillTransferring = 'UPDATE-3';
     case UpdateMoved = 'UPDATE-5';

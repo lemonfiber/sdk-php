@@ -19,9 +19,10 @@ final class Secrets
      * @var array<string, array<string, mixed>>
      */
     public const array HELD = [
+        'administrator-reset' => ['fields' => ['password' => true]],
         'admission' => ['fields' => ['token' => true]],
         'grant' => ['fields' => ['token' => true]],
-        'invitation' => ['fields' => ['code' => true, 'decline' => true, 'join' => true, 'link' => true]],
+        'invitation' => ['fields' => ['code' => true, 'join' => true, 'link' => true]],
         'key-claim' => ['fields' => ['link' => true]],
         'minted-key' => ['fields' => ['secret' => true]],
         'play' => ['fields' => ['stream_from' => true]],

@@ -17,7 +17,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  * The `minted-key` envelope, shaped as the contract describes it.
  *
  * @phpstan-import-type KeyPurpose from Shapes
- * @phpstan-type MintedKey array{address?: string|null, caution?: string|null, name: string, pin?: string|null, purpose: KeyPurpose, scope: string, secret: Concealed<Secret>}
+ * @phpstan-type MintedKey array{address?: string|null, caution?: string|null, logs?: string|null, name: string, pin?: string|null, purpose: KeyPurpose, scope: string, secret: Concealed<Secret>}
  * @phpstan-type Secret string
  * @phpstan-type Data MintedKey
  */

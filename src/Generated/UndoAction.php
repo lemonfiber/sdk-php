@@ -12,6 +12,8 @@ use Lemonfiber\Sdk\ActionRequest;
 
 /**
  * The `undo` action, as the contract lists it.
+ *
+ * `offer` carries the operator's yes to what it would cost.
  */
 final class UndoAction extends ActionRequest
 {
@@ -22,9 +24,11 @@ final class UndoAction extends ActionRequest
 
     /**
      * @param  int<0, max>|null  $at  When the run to put back was made, as the history writes it.
+     * @param  string|null  $offer  Carries the operator's yes. What was read before answering — the offer a repair's yes was read in, the listing a restore's was, what a replacement would stop — as it named itself.
      */
     public function __construct(
         public readonly ?int $at = null,
+        public readonly ?string $offer = null,
     ) {}
 
     public function action(): string
@@ -37,7 +41,7 @@ final class UndoAction extends ActionRequest
      */
     public function consent(): array
     {
-        return [];
+        return ['offer'];
     }
 
     /**
@@ -55,6 +59,7 @@ final class UndoAction extends ActionRequest
     {
         return [
             'at' => $this->at,
+            'offer' => $this->offer,
         ];
     }
 }

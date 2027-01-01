@@ -18,14 +18,12 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
  *
  * @phpstan-import-type Instant from Shapes
  * @phpstan-import-type Policy from Shapes
+ * @phpstan-import-type ResetSignedOut from Shapes
  * @phpstan-import-type Unrated from Shapes
- * @phpstan-type Invitation array{address: string, applied?: InvitationApplied|null, caution?: string|null, code?: Concealed<string>|null, decline?: Concealed<string>|null, encrypted?: bool|null, hours: int, join?: Concealed<string>|null, link?: Concealed<string>|null, link_until?: Instant|null, linked: Linked, name: string, rehearsed: bool, signed_out: list<ResetSignedOut>, standing: InvitationStanding, suspended: list<string>, unjoinable?: string|null, with_code: bool, withdrawn: list<string>}
+ * @phpstan-type Invitation array{address: string, applied?: InvitationApplied|null, caution?: string|null, code?: Concealed<string>|null, encrypted?: bool|null, hours: int, join?: Concealed<string>|null, link?: Concealed<string>|null, link_until?: Instant|null, linked: Linked, name: string, own_account?: string|null, rehearsed: bool, shared_before: bool, signed_out: list<ResetSignedOut>, standing: InvitationStanding, suspended: list<string>, unjoinable?: string|null, with_code: bool, withdrawn: list<string>}
  * @phpstan-type InvitationApplied array{asking?: Policy|null, filtering: string, libraries: list<string>, limit?: string|null, requesting: Linked, unrated: Unrated}
  * @phpstan-type InvitationStanding 'made'|'waiting'|'joined'|'reset'
  * @phpstan-type Linked 'made'|'not-yet'|'not-tried'
- * @phpstan-type ResetSignedOut array{how: SignedOutHow, place: SignedOutOf, said: string}
- * @phpstan-type SignedOutHow 'signed-out'|'still-signed-in'|'not-known'
- * @phpstan-type SignedOutOf 'media-server'|'lemonfiber'|'request-service'
  * @phpstan-type Data Invitation
  */
 final class InvitationEnvelope

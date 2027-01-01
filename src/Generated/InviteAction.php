@@ -27,6 +27,7 @@ final class InviteAction extends ActionRequest
      * @param  list<string>  $libraries  The libraries an invitation lets them open, by the names the media server gives those libraries. Empty is every one.
      * @param  int<0, max>|null  $ageLimit  The age above which an invitation has the media server hold things back.
      * @param  string|null  $unrated  What is to happen to content the media server has no rating for.  A word rather than a switch, because the choice has a cost either way and a switch has a default nobody can see: `block` holds unrated content back, and `allow` lets it through. Carried as it was written and read next door, so a word this build does not know is refused by name rather than falling to whichever answer the shape happened to default to.
+     * @param  bool  $withCode  Whether a one-time code is given beside the personal link, for a device nobody can type a password on.
      * @param  bool  $confirm  Carries the operator's yes. Whether a cost the action would incur was agreed to in advance.
      */
     public function __construct(
@@ -34,6 +35,7 @@ final class InviteAction extends ActionRequest
         public readonly array $libraries = [],
         public readonly ?int $ageLimit = null,
         public readonly ?string $unrated = null,
+        public readonly bool $withCode = false,
         public readonly bool $confirm = false,
     ) {}
 
@@ -68,6 +70,7 @@ final class InviteAction extends ActionRequest
             'libraries' => $this->libraries,
             'age_limit' => $this->ageLimit,
             'unrated' => $this->unrated,
+            'with_code' => $this->withCode,
             'confirm' => $this->confirm,
         ];
     }
